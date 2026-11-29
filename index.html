@@ -798,7 +798,7 @@ function exCardPlan(ex,i,n,inf){
    <button class="ib" data-act="mv" data-d="-1" ${i===0?'disabled':''} aria-label="Move up">${ICON.up}</button>
    <button class="ib" data-act="mv" data-d="1" ${i===n-1?'disabled':''} aria-label="Move down">${ICON.down}</button>
    <button class="ib" data-act="rmex" aria-label="Remove exercise">${ICON.x}</button></div>
-  ${isCardio(ex)?cardioBody(ex,i,null,false):`${bwRow(ex,false)}
+  ${isCardio(ex)?cardioBody(ex,i,null,false):`${angleRow(ex)}${bwRow(ex,false)}
   <table class="sets"><thead><tr><th title="Tap a set number for set types">Set ▾</th><th>${loadHead(ex)}</th><th>Reps</th><th></th></tr></thead><tbody>
   ${(lbls=>ex.sets.map((s,j)=>`<tr data-set="${j}" class="${s.t==='w'?'wu':''}"><td>${setNum(s,lbls[j],i,j)}</td>
    <td>${loadCell(ex,s,j,false)}</td>
@@ -922,7 +922,7 @@ function vLog(){
    <div class="exh"><button class="nm nmb" data-act="toggleex" aria-expanded="${open}"><b>${esc(dispName(e))}${isCur?'<span class="now">Now</span>':''}</b><small>${ssTag(inf)}${open?`${esc(e.muscle)}${isCardio(e)?(e.sets.length>1?' · rest '+fmtRest(e.rest):''):` · ${midSS(inf)?'straight into next':'rest '+fmtRest(e.rest)}`}`:`<span class="${dn+skc===e.sets.length?'okc':''}">${dn}/${e.sets.length} ${isCardio(e)?(e.sets.length>1?'intervals':'interval'):'sets'} done${skc?` · ${skc} skipped`:''}</span>`}</small></button>${isCur?'':`<span class="chev${open?' up':''}" aria-hidden="true">${ICON.down}</span>`}
    <button class="swp" data-act="swap" aria-label="Replace ${esc(e.name)}">${ICON.swap}Replace</button>
    ${s.freestyle||!e.planned?`<button class="ib" data-act="rmex" aria-label="Remove exercise">${ICON.x}</button>`:''}</div>
-   ${open&&isCardio(e)?cardioBody(e,i,cur,true):''}${open&&!isCardio(e)?`${sugBanner(e,i)}${bwRow(e,true)}
+   ${open&&isCardio(e)?cardioBody(e,i,cur,true):''}${open&&!isCardio(e)?`${sugBanner(e,i)}${angleRow(e)}${bwRow(e,true)}
    <table class="sets${rpeOn()?' rpe':''}"><thead><tr><th title="Tap a set number for set types">Set ▾</th><th>${loadHead(e)}</th><th>Reps</th>${rpeOn()?'<th>RPE</th>':''}<th>Done</th></tr></thead><tbody>
    ${(lbls=>e.sets.map((x,j)=>`<tr data-set="${j}" class="${x.done?'done':''}${x.skipped?' skip':''}${x.t==='w'?' wu':''}${cur&&cur.ei===i&&cur.si===j&&cur.di<0?' nx':''}"><td>${setNum(x,lbls[j],i,j)}${effTag(e,x)}</td>
     <td>${loadCell(e,x,j,true)}</td>
@@ -2189,7 +2189,7 @@ store.init().then(render);
 <script>
 /* Banked web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.11.29.222408';
+ var APP_VERSION='2026.11.29.225243';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
