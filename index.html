@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BNKD</title>
-<meta name="description" content="BNKD gym log. Earn every rep.">
+<meta name="description" content="BNKD gym log. Lift, move, flow.">
 <meta name="theme-color" content="#0B0B0A">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -57,6 +57,7 @@ button{cursor:pointer}
 .hero p{margin:0;color:var(--muted)}
 .logo{background:#000;border-radius:14px;margin:12px 0 12px;display:flex;justify-content:center;padding:10px 14px;border:1px solid #2a2720;box-shadow:inset 0 0 0 1px rgba(201,160,74,.08)}
 .slogan{display:flex;justify-content:center;align-items:center;gap:12px;text-align:center;font-family:var(--body);font-weight:400;text-transform:uppercase;letter-spacing:.34em;font-size:13px;color:var(--fg)}
+.slogan i{width:4px;height:4px;border-radius:50%;background:var(--gold);flex:none}
 .slogan::before,.slogan::after{content:"";width:18px;height:1px;background:var(--gold);flex:none}
 .logo{flex-direction:column;align-items:center;gap:14px;padding:30px 14px 26px}
 .logo .mark{width:86px;height:86px;display:block}
@@ -65,7 +66,7 @@ button{cursor:pointer}
 .mbtn{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .mbtn:active{transform:scale(.99)}
 /* Category marks use the BNKD ring as a mask, filled with each category colour */
-.plate{width:40px;height:40px;flex:none;background:var(--c);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cpath%20d%3D%22M60%2016A44%2044%200%201%201%2020.1%2041.4%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2215%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2234.8%22%20cy%3D%2224%22%20r%3D%2210%22%20fill%3D%22%23000%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cpath%20d%3D%22M60%2016A44%2044%200%201%201%2020.1%2041.4%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2215%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2234.8%22%20cy%3D%2224%22%20r%3D%2210%22%20fill%3D%22%23000%22/%3E%3C/svg%3E") center/contain no-repeat}
+.plate{width:40px;height:40px;flex:none;background:radial-gradient(circle at 29% 20%,var(--d,var(--gold)) 0 4.6px,transparent 4.9px),var(--c);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cpath%20d%3D%22M60%2016A44%2044%200%201%201%2020.1%2041.4%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2215%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2234.8%22%20cy%3D%2224%22%20r%3D%2210%22%20fill%3D%22%23000%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cpath%20d%3D%22M60%2016A44%2044%200%201%201%2020.1%2041.4%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2215%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2234.8%22%20cy%3D%2224%22%20r%3D%2210%22%20fill%3D%22%23000%22/%3E%3C/svg%3E") center/contain no-repeat}
 .mbtn b{display:block;font-family:var(--display);font-size:24px;font-weight:700;text-transform:uppercase;line-height:1.05}
 .mbtn span{color:var(--muted);font-size:14px}
 .mbtn .txt{flex:1;min-width:0}
@@ -744,11 +745,11 @@ function vHome(){
  const vol=s.filter(x=>x.finished>wk).reduce((a,x)=>a+volume(x),0);
  const today=new Date().toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long'});
  const resume=S.session?`<button class="mbtn" data-act="resume" style="border-color:var(--cur)"><div class="plate" style="--c:var(--cur)"></div><div class="txt"><b>Resume workout</b><span>${esc(S.session.name)} · started ${new Date(S.session.started).toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit'})}</span></div></button>`:'';
- return profBar()+`<div class="hero"><div class="hrow" style="align-items:center"><div class="date">${esc(today)}</div><button class="gear" data-act="nav" data-v="settings" aria-label="Settings">${ICON.gear}</button></div><div class="logo" role="img" aria-label="BNKD"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="bnkdGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EBCB7C"/><stop offset=".55" stop-color="#C9A04A"/><stop offset="1" stop-color="#94701F"/></linearGradient></defs><path d="M60 16A44 44 0 1 1 20.1 41.4" fill="none" stroke="#ECE6D8" stroke-width="13" stroke-linecap="round"/><circle cx="34.8" cy="24" r="8.5" fill="url(#bnkdGold)"/></svg><div class="lwm">BNKD</div></div><p>${store.mode==='loading'?'Loading your workouts…':'<span class="slogan">Earn every rep</span>'}</p></div>
- <div class="menu"><button class="mbtn" data-act="nav" data-v="bank"><div class="plate" style="--c:linear-gradient(160deg,var(--fg) 0 48%,var(--gold) 58% 66%,var(--cur) 76%)"></div><div class="txt"><b>Bank Balance</b><span>${esc(bankSub())}</span></div></button>${resume}
+ return profBar()+`<div class="hero"><div class="hrow" style="align-items:center"><div class="date">${esc(today)}</div><button class="gear" data-act="nav" data-v="settings" aria-label="Settings">${ICON.gear}</button></div><div class="logo" role="img" aria-label="BNKD"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="bnkdGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EBCB7C"/><stop offset=".55" stop-color="#C9A04A"/><stop offset="1" stop-color="#94701F"/></linearGradient></defs><path d="M60 16A44 44 0 1 1 20.1 41.4" fill="none" stroke="#ECE6D8" stroke-width="13" stroke-linecap="round"/><circle cx="34.8" cy="24" r="8.5" fill="url(#bnkdGold)"/></svg><div class="lwm">BNKD</div></div><p>${store.mode==='loading'?'Loading your workouts…':'<span class="slogan">Lift<i></i>Move<i></i>Flow</span>'}</p></div>
+ <div class="menu"><button class="mbtn" data-act="nav" data-v="bank"><div class="plate" style="--c:var(--fg)"></div><div class="txt"><b>Bank Balance</b><span>${esc(bankSub())}</span></div></button>${resume}
   <button class="mbtn" data-act="nav" data-v="choose"><div class="plate" style="--c:var(--p-red)"></div><div class="txt"><b>Choose Workout</b><span>${t.length?t.length+' saved · by type':'Popular workouts to start from'}</span></div></button>
   <button class="mbtn" data-act="nav" data-v="create"><div class="plate" style="--c:var(--p-blue)"></div><div class="txt"><b>Create Workout</b><span>Build a plan by category</span></div></button>
-  <button class="mbtn" data-act="freestyle"><div class="plate" style="--c:var(--p-yellow)"></div><div class="txt"><b>Freestyle Workout</b><span>Add exercises as you go</span></div></button>
+  <button class="mbtn" data-act="freestyle"><div class="plate" style="--c:var(--p-yellow);--d:var(--fg)"></div><div class="txt"><b>Freestyle Workout</b><span>Add exercises as you go</span></div></button>
   <button class="mbtn" data-act="nav" data-v="history"><div class="plate" style="--c:var(--p-green)"></div><div class="txt"><b>Banked Workouts</b><span>${s.length?s.length+' logged session'+(s.length>1?'s':''):'Every finished session lands here'}</span></div></button>
  </div>
  ${weekCard()}
@@ -757,7 +758,7 @@ function vHome(){
 
 function vCreate(){
  return bar('Create Workout')+`<p style="margin:0 0 14px;color:var(--muted)">Choose a category. CrossFit is coming in a later stage.</p>
- <div class="cats">${CATS.map(c=>`<button class="cat" ${c.ready?`data-act="newplan" data-k="${c.k}"`:'disabled'}><div class="plate" style="--c:${c.c}"></div><div><b>${c.n}</b><br><small>${c.d}</small></div><span class="tag ${c.ready?'on':''}">${c.ready?'Ready':'Soon'}</span></button>`).join('')}</div>`;
+ <div class="cats">${CATS.map(c=>`<button class="cat" ${c.ready?`data-act="newplan" data-k="${c.k}"`:'disabled'}><div class="plate" style="--c:${c.c}${/yellow/.test(c.c)?';--d:var(--fg)':''}"></div><div><b>${c.n}</b><br><small>${c.d}</small></div><span class="tag ${c.ready?'on':''}">${c.ready?'Ready':'Soon'}</span></button>`).join('')}</div>`;
 }
 
 /* ---------- Supersets: ex.ss = linked to the next exercise ---------- */
@@ -1561,7 +1562,7 @@ function tplNeeds(w){if(w.hyrox){const n=new Set(); hyBlocks(w.hyrox).forEach(b=
 function fitsNow(w){const have=curEquip(); if(!have) return true; return canDo({equip:tplNeeds(w),name:''});}
 function vChoose(){const n=store.list('template').length;
  return bar('Choose Workout')+`<p class="warn" style="margin:0 0 12px">Pick a type. ${n?n+' saved workout'+(n>1?'s':'')+'.':'Each type has popular workouts to start from.'}</p>
- <div class="menu" style="margin-top:0">${CCATS.map(c=>{const k=tplsOf(c.k).length; return `<button class="mbtn" data-act="ccat" data-k="${c.k}"><div class="plate" style="--c:${c.c}"></div><div class="txt"><b>${c.n}</b><span>${c.k==='yoga'?YOGA_V.length+' follow-along videos':k?k+' saved':'Popular workouts to start from'}</span></div><span class="chev">${ICON.right}</span></button>`;}).join('')}</div>
+ <div class="menu" style="margin-top:0">${CCATS.map(c=>{const k=tplsOf(c.k).length; return `<button class="mbtn" data-act="ccat" data-k="${c.k}"><div class="plate" style="--c:${c.c}${/yellow/.test(c.c)?';--d:var(--fg)':''}"></div><div class="txt"><b>${c.n}</b><span>${c.k==='yoga'?YOGA_V.length+' follow-along videos':k?k+' saved':'Popular workouts to start from'}</span></div><span class="chev">${ICON.right}</span></button>`;}).join('')}</div>
  <button class="btn dash" data-act="nav" data-v="import" style="margin-top:14px">Import a plan from AI</button>`;}
 function popCard(w,i){const needs=tplNeeds(w), fit=fitsNow(w);
  return `<div class="card pop" data-pop="${i}"><h4>${esc(w.name)}</h4><p class="warn" style="margin:4px 0 8px">${esc(w.desc)}</p>
@@ -2191,7 +2192,7 @@ store.init().then(render);
 <script>
 /* BNKD web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.11.30.050215';
+ var APP_VERSION='2026.11.30.131814';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;

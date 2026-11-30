@@ -1,7 +1,7 @@
 {
   "name": "BNKD",
   "short_name": "BNKD",
-  "description": "Gym log for weights, cardio, circuits, Hyrox and yoga. Earn every rep.",
+  "description": "Gym log for weights, cardio, circuits, Hyrox and yoga. Lift, move, flow.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
