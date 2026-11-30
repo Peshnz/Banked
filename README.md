@@ -1,6 +1,6 @@
-# Banked
+# BNKD
 
-Gym log app: weights, cardio, mixed, circuits, Hyrox and yoga. *Earn every rep.*
+BNKD (Banked) gym log app: weights, cardio, mixed, circuits, Hyrox and yoga. *Earn every rep.*
 
 Live at **https://peshnz.github.io/banked/** — open it on your phone and use "Add to Home screen" to install it.
 
