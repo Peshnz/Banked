@@ -1729,8 +1729,8 @@ function vBank(){const G=store.list('goal').sort((a,b)=>(a.created||0)-(b.create
 /* ---------- Muscle loading (working sets per muscle group) ---------- */
 const MG=['Chest','Back','Shoulders','Arms','Legs','Core'];
 function sessionsPlusLive(){const L=[...store.list('session')]; if(S.session&&!S.session.hy) L.push({...S.session,finished:Date.now()}); return L;}
-/* Load from every pillar, in set-equivalents. Lifting: working sets (secondary muscle and drops = half).
-   Move: 10 min of cardio = 1, split by activity. Flow: 15 min of yoga = 1, by focus. Hybrid: its lifts and cardio as above, Hyrox runs and stations by station. */
+/* Muscle load per exercise, then summed. Lifting exercise: working sets (secondary muscle and drops = half) -> Lift.
+   Cardio exercise: 10 min = 1, split by activity -> Move. Hyrox runs/SkiErg/row -> Move, other stations -> Lift. Yoga ignored. */
 const PIL_OF=t=>t==='weights'?'lift':t==='cardio'?'move':t==='yoga'?'flow':'hybrid';
 const PIL_COL={lift:'var(--p-red)',move:'var(--p-blue)',flow:'var(--p-purple)',hybrid:'var(--p-yellow)'};
 function cardioMap(e){const pr=cardioOf(e), n=String(e.name||'');
@@ -1745,22 +1745,22 @@ const HY_MAP={ski:{Back:1,Shoulders:.5,Arms:.5},push:{Legs:1.5,Chest:.3},pull:{B
 function muscleLoad(days){const since=Date.now()-days*864e5, out=Object.fromEntries(MG.map(g=>[g,{sets:0,last:0,by:{lift:0,move:0,flow:0,hybrid:0}}]));
  const add=(g,n,t,cnt,pil)=>{const o=out[g]; if(!o||!n) return; if(cnt){o.sets+=n; o.by[pil]+=n;} if(t>o.last) o.last=t;};
  const spread=(map,n,t,cnt,pil)=>Object.entries(map).forEach(([g,w])=>add(g,n*w,t,cnt,pil));
- sessionsPlusLive().forEach(s=>{const cnt=s.finished>=since, t=s.finished, pil=s.yoga?'flow':PIL_OF(s.type||'weights');
-  if(s.yoga){const fo=(s.yoga.fo||[]).filter(f=>YOGA_MAP[f]), u=(+s.yoga.m||0)/15; if(fo.length) fo.forEach(f=>spread(YOGA_MAP[f],u/fo.length,t,cnt,pil)); else spread({Core:.3,Legs:.3,Back:.2,Shoulders:.2},u,t,cnt,pil); return;}
-  if(s.hy&&s.hy.laps){s.hy.laps.forEach(l=>{if(l.ms==null) return; if(l.kind==='run') spread({Legs:.5,Core:.15},(l.m||1000)/1000,t,cnt,pil); else if(l.kind==='st'&&HY_MAP[l.k]){const st=HSTK[l.k]; spread(HY_MAP[l.k],st&&st.a?l.amt/st.a:1,t,cnt,pil);}}); return;}
+ sessionsPlusLive().forEach(s=>{const cnt=s.finished>=since, t=s.finished;
+  if(s.yoga) return;
+  if(s.hy&&s.hy.laps){s.hy.laps.forEach(l=>{if(l.ms==null) return; if(l.kind==='run') spread({Legs:.5,Core:.15},(l.m||1000)/1000,t,cnt,'move'); else if(l.kind==='st'&&HY_MAP[l.k]){const st=HSTK[l.k]; spread(HY_MAP[l.k],st&&st.a?l.amt/st.a:1,t,cnt,['ski','row'].includes(l.k)?'move':'lift');}}); return;}
   (s.exercises||[]).forEach(e=>{
-   if(isCardio(e)){const m=cardioMins(e); if(m) spread(cardioMap(e),m/10,t,cnt,pil); return;}
+   if(isCardio(e)){const m=cardioMins(e); if(m) spread(cardioMap(e),m/10,t,cnt,'move'); return;}
    const n=e.sets.reduce((a,x)=>a+(x.done&&x.t!=='w'?1+0.5*(x.drops||[]).filter(d=>d.done).length:0),0); if(!n) return;
    const parts=String(e.muscle||'').split('/');
-   if(parts[0]==='Full Body'){['Legs','Back','Chest','Shoulders'].forEach(g=>add(g,n*0.5,t,cnt,pil)); return;}
-   add(parts[0],n,t,cnt,pil); if(parts[1]) add(parts[1],n*0.5,t,cnt,pil);});});
+   if(parts[0]==='Full Body'){['Legs','Back','Chest','Shoulders'].forEach(g=>add(g,n*0.5,t,cnt,'lift')); return;}
+   add(parts[0],n,t,cnt,'lift'); if(parts[1]) add(parts[1],n*0.5,t,cnt,'lift');});});
  return out;}
 function ago(t){const d=Math.floor((weekStart(Date.now())*0+new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5); return d<=0?'today':d===1?'yesterday':d+' days ago';}
-function muscleCard(id){id=id||'mload'; const open=id==='mload'?S.mopen:S.mhopen, M=muscleLoad(7), max=Math.max(25,...MG.map(g=>M[g].sets)), ok=MG.filter(g=>M[g].sets>=10&&M[g].sets<=20).length, P=['lift','move','flow','hybrid'], PN={lift:'Lift',move:'Move',flow:'Flow',hybrid:'Hybrid'};
+function muscleCard(id){id=id||'mload'; const open=id==='mload'?S.mopen:S.mhopen, M=muscleLoad(7), max=Math.max(25,...MG.map(g=>M[g].sets)), ok=MG.filter(g=>M[g].sets>=10&&M[g].sets<=20).length, P=['lift','move'], PN={lift:'Lift',move:'Move'};
  return `<details class="card bcfg" id="${id}" ${open?'open':''} style="margin-top:12px"><summary><span><b>Muscle loading</b><small>Last 7 days · ${ok} of ${MG.length} groups in the 10–20 range</small></span><span class="chev" aria-hidden="true">${ICON.down}</span></summary>
   <div class="bcb"><div class="mleg">${P.map(k=>`<span><i style="background:${PIL_COL[k]}"></i>${PN[k]}</span>`).join('')}</div>
   ${MG.map(g=>{const v=M[g]; return `<div class="mrow"><span class="mn">${g}</span><div class="mbar"><i class="mband" style="left:${10/max*100}%;width:${10/max*100}%"></i><span class="mstack" style="width:${Math.min(100,v.sets/max*100)}%">${P.filter(k=>v.by[k]>0).map(k=>`<i style="flex:${v.by[k].toFixed(3)};background:${PIL_COL[k]}" title="${PN[k]} ${fmtN(v.by[k])}"></i>`).join('')}</span></div><span class="mv">${fmtN(v.sets)}</span><small class="ml">${v.last?ago(v.last):'not yet'}</small></div>`;}).join('')}
-  <p class="warn" style="margin:10px 0 0">Counts every session from Lift, Move, Flow and Hybrid in set-equivalents. A working set counts as 1, and a secondary muscle or a drop as half. Ten minutes of cardio counts as 1, split across the muscles it uses. Fifteen minutes of yoga counts as 1, by its focus. Hyrox runs and stations count by station. The shaded band is 10–20 a week, the range most research points to for muscle growth.</p></div></details>`;}
+  <p class="warn" style="margin:10px 0 0">Worked out exercise by exercise, then added up, whatever workout it was in. Lifting exercises: each working set counts as 1, and a secondary muscle or a drop as half. Cardio exercises: 10 minutes counts as 1, split across the muscles it uses. Hyrox runs and stations count as their own exercises. Yoga isn't counted. The shaded band is 10–20 a week, the range most research points to for muscle growth.</p></div></details>`;}
 /* ---------- Progress charts ---------- */
 function e1Series(name){const pts=[]; store.list('session').forEach(s=>{if(s.circ) return; let b=0; s.exercises.forEach(e=>{if(e.name!==name||isCardio(e)) return; e.sets.forEach(x=>{if(!x.done||x.t==='w') return; const w=isBW(e)?(+s.bw?eff(e,x,s.bw):0):+x.kg||0, v=e1rm(w,+x.reps||0); if(v>b) b=v;});}); if(b) pts.push({t:s.finished,v:b});}); return pts.sort((a,b)=>a.t-b.t);}
 function lineChart(pts){if(pts.length<2) return `<p class="warn" style="margin:8px 0">${pts.length?'One session so far. Bank another to see the line.':'No sets logged yet.'}</p>`;
@@ -2239,7 +2239,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.01.212900';
+ var APP_VERSION='2026.12.01.214631';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
