@@ -475,6 +475,19 @@ tr.dadd .lnk{font-size:14px;margin-right:16px;padding:6px 0}
 .sform{margin-top:8px}
 .chk{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:15px}
 .chk input{width:20px;height:20px;accent-color:var(--accent)}
+.calh{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.calh b{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-size:20px}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cw{text-align:center;font-size:11px;color:var(--muted);font-weight:600;padding-bottom:2px}
+.cd{aspect-ratio:1/1.05;background:var(--surface);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:2px}
+.cd b{font-family:var(--mono);font-size:14px;font-weight:500}
+.cd.td{border-color:var(--cur)}.cd.td b{color:var(--cur)}
+.cd.sel{background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--accent)}
+.cdots{display:flex;gap:3px;height:6px}
+.cdots i,.cleg i{width:6px;height:6px;border-radius:50%;display:inline-block}
+i.lg{background:var(--good)}i.sc{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.cleg{display:flex;gap:16px;margin:10px 0 0;font-size:12px;color:var(--muted)}.cleg span{display:flex;align-items:center;gap:6px}
+.lgrow{width:100%;text-align:left}
 .gear{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
 .gear svg{width:20px;height:20px}
 .lst{padding:0 14px}
@@ -786,6 +799,12 @@ function schedOcc(days){const today=kdate(dkey(Date.now())), out=[];
   if(!sc.weekly){const diff=Math.round((start-today)/864e5); if(diff>=-7&&diff<days&&!done.includes(sc.date)) out.push({sc,w,k:sc.date,d:start,missed:diff<0}); return;}
   for(let i=0;i<days;i++){const d=new Date(today); d.setDate(d.getDate()+i); const k=dkey(d); if(d>=start&&d.getDay()===start.getDay()&&!done.includes(k)) out.push({sc,w,k,d,missed:false});}});
  return out.sort((a,b)=>a.d-b.d||String(a.sc.time||'99').localeCompare(String(b.sc.time||'99')));}
+function schedRange(a,b){const out=[], today=kdate(dkey(Date.now()));
+ store.list('sched').forEach(sc=>{const w=store.items[sc.tid]; if(!w) return; const start=kdate(sc.date), done=sc.done||[];
+  if(!sc.weekly){if(start>=a&&start<=b&&!done.includes(sc.date)) out.push({sc,w,k:sc.date,d:start,missed:start<today}); return;}
+  const d=new Date(Math.max(a,start)); d.setHours(0,0,0,0); while(d.getDay()!==start.getDay()) d.setDate(d.getDate()+1);
+  for(;d<=b;d.setDate(d.getDate()+7)){const k=dkey(d); if(!done.includes(k)&&d>=today) out.push({sc,w,k,d:new Date(d),missed:false});}});
+ return out.sort((x,y)=>x.d-y.d||String(x.sc.time||'99').localeCompare(String(y.sc.time||'99')));}
 function dayLbl(d){const t=kdate(dkey(Date.now())), n=Math.round((d-t)/864e5); return n===0?'Today':n===1?'Tomorrow':n===-1?'Yesterday':d.toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short'});}
 const pilOfType=t=>t==='weights'?'lift':t==='cardio'?'move':t==='yoga'?'flow':'hybrid';
 function fmtTime(t){if(!t) return ''; const [h,m]=t.split(':').map(Number); return new Date(2000,0,1,h,m).toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit'});}
@@ -796,15 +815,36 @@ function schedForm(){const f=S.schedForm, T=store.list('template').sort((a,b)=>a
   <label class="chk"><input type="checkbox" id="sc_wk" ${f.weekly?'checked':''}> Repeat every week</label>
   <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn sm ok" data-act="schedsave">Schedule</button><button class="btn sm" data-act="schedcancel">Cancel</button></div></div>`;}
 function schedSection(){const L=schedOcc(8), shown=L.slice(0,6);
- if(!L.length&&!S.schedForm) return `<button class="btn dash" data-act="schedopen" style="margin-top:14px">+ Schedule a workout</button>`;
- return `<div class="sec" style="margin-top:16px"><h3>Scheduled</h3>${S.schedForm?'':'<button class="lnk" data-act="schedopen">+ Schedule</button>'}</div>${S.schedForm?schedForm():''}
-  ${shown.map(o=>{const pk=pilOfType(o.w.type||'weights'), x=S.schedX===o.sc.id+'|'+o.k;
+ if(!L.length) return '';
+ return `<div class="sec" style="margin-top:16px"><h3>Scheduled</h3><button class="lnk" data-act="nav" data-v="cal">Calendar</button></div>
+  ${shown.map(schedRow).join('')}
+  ${L.length>shown.length?`<p class="warn" style="margin:6px 0 0">+${L.length-shown.length} more this week</p>`:''}`;}
+function schedRow(o){const pk=pilOfType(o.w.type||'weights'), x=S.schedX===o.sc.id+'|'+o.k;
    return `<div class="srow${o.k===dkey(Date.now())?' td':''}${o.missed?' ms':''}" data-sid="${o.sc.id}" data-k="${o.k}"><div class="sday"><b>${o.missed?'Missed':dayLbl(o.d)}</b><span>${o.missed?dayLbl(o.d):fmtTime(o.sc.time)}</span></div>
     <span class="ssym">${pillSym(pk)}</span><div class="sname"><b>${esc(o.w.name)}</b><span>${PILLARS.find(p=>p.k===pk).n}${o.sc.weekly?' · weekly':''}</span></div>
     ${x?`<div class="sx">${o.sc.weekly?'<button class="btn sm" data-act="schedskip">Skip this one</button><button class="btn sm dngo" data-act="schedstop">Stop repeating</button>':'<button class="btn sm dngo" data-act="schedstop">Remove</button>'}<button class="lnk" data-act="schedxno" style="color:var(--muted)">Keep</button></div>`
-     :`<button class="btn sm ok" data-act="schedstart">Start</button><button class="ib" data-act="schedx" aria-label="Skip or remove">${ICON.x}</button>`}</div>`;}).join('')}
-  ${L.length>shown.length?`<p class="warn" style="margin:6px 0 0">+${L.length-shown.length} more this week</p>`:''}`;}
+     :`<button class="btn sm ok" data-act="schedstart">Start</button><button class="ib" data-act="schedx" aria-label="Skip or remove">${ICON.x}</button>`}</div>`;}
 async function schedMarkDone(sid,k){const sc=store.items[sid]; if(!sc) return; if(!sc.weekly){await store.del(sid); return;} await store.put({...sc,done:[...new Set([...(sc.done||[]),k])].slice(-60)});}
+
+/* ---------- Calendar of scheduled and logged workouts ---------- */
+function vCal(){const m=new Date(S.calM||Date.now()); m.setDate(1); m.setHours(0,0,0,0); const y=m.getFullYear(), mo=m.getMonth(), first=new Date(y,mo,1), last=new Date(y,mo+1,0), todayK=dkey(Date.now()), sel=S.calDay||todayK;
+ const occ=schedRange(first,last), byDay={}; occ.forEach(o=>{(byDay[o.k]=byDay[o.k]||{s:[],l:[]}).s.push(o);});
+ store.list('session').forEach(x=>{const k=dkey(x.finished); if(x.finished>=first.getTime()&&x.finished<last.getTime()+864e5) (byDay[k]=byDay[k]||{s:[],l:[]}).l.push(x);});
+ const lead=(first.getDay()+6)%7, cells=[]; for(let i=0;i<lead;i++) cells.push('<span></span>');
+ for(let d=1;d<=last.getDate();d++){const k=dkey(new Date(y,mo,d)), v=byDay[k]||{s:[],l:[]};
+  cells.push(`<button class="cd${k===todayK?' td':''}${k===sel?' sel':''}" data-act="calday" data-k="${k}" aria-label="${new Date(y,mo,d).toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long'})}${v.s.length?', '+v.s.length+' scheduled':''}${v.l.length?', '+v.l.length+' logged':''}"><b>${d}</b><span class="cdots">${v.l.map(()=>'<i class="lg"></i>').join('')}${v.s.map(()=>'<i class="sc"></i>').join('')}</span></button>`);}
+ const sk=kdate(sel), sv=byDay[sel]||{s:[],l:[]}, inMonth=sk.getMonth()===mo&&sk.getFullYear()===y;
+ const sOcc=inMonth?sv.s:schedRange(sk,sk), sLog=inMonth?sv.l:store.list('session').filter(x=>dkey(x.finished)===sel);
+ const seen=new Set(), upcoming=schedRange(kdate(todayK),new Date(kdate(todayK).getTime()+60*864e5)).filter(o=>!seen.has(o.sc.id)&&seen.add(o.sc.id));
+ return bar('Calendar')+`<div class="calh"><button class="ib" data-act="calm" data-d="-1" aria-label="Previous month">${ICON.back}</button><b>${m.toLocaleDateString('en-NZ',{month:'long',year:'numeric'})}</b><button class="ib" data-act="calm" data-d="1" aria-label="Next month" style="transform:scaleX(-1)">${ICON.back}</button></div>
+ <div class="calg">${['M','T','W','T','F','S','S'].map(d=>`<span class="cw">${d}</span>`).join('')}${cells.join('')}</div>
+ <div class="cleg"><span><i class="sc"></i>Scheduled</span><span><i class="lg"></i>Logged</span></div>
+ <div class="sec"><h3>${dayLbl(sk)}</h3><button class="lnk" data-act="schedopen">+ Schedule</button></div>
+ ${S.schedForm?schedForm():''}
+ ${sOcc.map(schedRow).join('')}${sLog.map(x=>`<button class="srow lgrow" data-act="hist" data-id="${x.id}"><div class="sday"><b>Logged</b><span>${new Date(x.finished).toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit'})}</span></div><span class="ssym">${pillSym(x.yoga?'flow':pilOfType(x.type||'weights'))}</span><div class="sname"><b>${esc(x.name)}</b><span>${x.yoga?'Flow':PILLARS.find(p=>p.k===pilOfType(x.type||'weights')).n}</span></div><span class="chev">${ICON.right}</span></button>`).join('')}
+ ${!sOcc.length&&!sLog.length&&!S.schedForm?'<p class="warn" style="margin:6px 0 0">Nothing on this day.</p>':''}
+ <div class="sec"><h3>All scheduled</h3><span>${upcoming.length}</span></div>
+ ${upcoming.length?upcoming.slice(0,30).map(schedRow).join(''):'<p class="warn" style="margin:0">Nothing scheduled yet.</p>'}`;}
 
 const SYM={lift:'<svg viewBox="0 0 40 24"><path d="M9 12H31" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect fill="currentColor" x="4" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="32" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="9.5" y="7" width="3" height="10" rx="1.2"/><rect fill="currentColor" x="27.5" y="7" width="3" height="10" rx="1.2"/></svg>',move:'<svg viewBox="0 0 40 24"><path d="M6 9H20M10 15H24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".55"/><circle fill="currentColor" cx="30" cy="12" r="4.5"/></svg>',flow:'<svg viewBox="0 0 40 24"><path d="M4 14C9 6 14 6 20 12C26 18 31 18 36 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'};
 const PILLARS=[{k:'lift',n:'Lift',d:'Weights & strength',cats:['weights']},{k:'move',n:'Move',d:'Run, ride, row, swim',cats:['cardio']},{k:'flow',n:'Flow',d:'Yoga & mobility',cats:['yoga']},{k:'hybrid',n:'Hybrid',d:'Mixed, circuits, Hyrox',cats:['mixed','circuit','hyrox']}];
@@ -827,7 +867,8 @@ function vHome(){
 
  ${weekCard()}
  <div class="stats"><div><b>${thisWeek}</b><span>Last 7 days</span></div><div><b>${fmtVol(vol,true)}</b><span>Volume</span></div><div><b>${s.length}</b><span>All time</span></div></div>
- <button class="btn dash" data-act="nav" data-v="import" style="margin-top:18px">Import a plan from AI</button>`;
+ <div id="schedbox" style="margin-top:18px">${S.schedForm?schedForm():`<div class="row" style="gap:10px"><button class="btn dash" data-act="schedopen" style="flex:1">+ Schedule a workout</button><button class="btn dash" data-act="nav" data-v="cal" style="flex:none;padding-inline:16px" aria-label="Calendar">Calendar</button></div>`}</div>
+ <button class="btn dash" data-act="nav" data-v="import" style="margin-top:10px">Import a plan from AI</button>`;
 }
 
 function vCreate(){
@@ -1896,7 +1937,7 @@ async function csvCommit(){const c=S.csv; let r; try{r=parseHistoryCsv(c.text,c)
  for(const x of todo) await store.put(x);
  S.csv=null; S.stack=['home']; S.view='history'; render(); window.scrollTo(0,0); toast(`Imported ${todo.length} session${todo.length===1?'':'s'}${add.length?` and ${add.length} new exercise${add.length>1?'s':''}`:''}`);}
 
-const VIEWS={home:vHome,create:vCreate,build:vBuild,choose:vChoose,log:vLog,history:vHistory,hist:vHistDetail,settings:vSettings,lib:vLib,import:vImport,yoga:vYoga,chooseCat:vChooseCat,bank:vBank,csvimp:vCsvImport};
+const VIEWS={home:vHome,create:vCreate,build:vBuild,choose:vChoose,log:vLog,history:vHistory,hist:vHistDetail,settings:vSettings,lib:vLib,import:vImport,yoga:vYoga,chooseCat:vChooseCat,bank:vBank,cal:vCal,csvimp:vCsvImport};
 function render(){
  try{$app.innerHTML=(VIEWS[S.view]||vHome)(); renderRest();}
  catch(err){console.error(err); $app.innerHTML=bar('Something went wrong')+`<div class="empty"><b>This screen failed to load</b>Tell Claude this message: ${esc(err&&err.message||err)}<div class="row"><button class="btn pri" data-act="gohome">Back to home</button></div></div>`;}
@@ -2064,11 +2105,13 @@ document.addEventListener('click',async ev=>{
   case 'back': back(); break;
   case 'gohome': S.stack=[]; S.view='home'; S.confirm=null; render(); break;
   case 'nav': if(b.dataset.v==='choose') S.cfil=null; go(b.dataset.v); break;
-  case 'schedopen': S.schedForm={}; render(); break;
+  case 'schedopen': S.schedForm={date:S.view==='cal'&&S.calDay?S.calDay:undefined}; if(S.view==='cal'){render(); break;} render(); setTimeout(()=>{const f=$app.querySelector('.sform'); if(f) f.scrollIntoView({block:'center'});},60); break;
   case 'schedcancel': S.schedForm=null; render(); break;
   case 'schedtpl': S.schedForm={tid:w.id}; S.stack=[]; S.view='home'; render(); setTimeout(()=>{const f=$app.querySelector('.sform'); if(f) f.scrollIntoView({block:'center'});},60); break;
+  case 'calm': {const d=new Date(S.calM||Date.now()); d.setDate(1); d.setMonth(d.getMonth()+ +b.dataset.d); S.calM=d.getTime(); render(); break;}
+  case 'calday': S.calDay=b.dataset.k; S.schedForm=null; render(); break;
   case 'schedsave': {const tid=document.getElementById('sc_tid').value, date=document.getElementById('sc_date').value, time=document.getElementById('sc_time').value, weekly=document.getElementById('sc_wk').checked;
-   if(!tid||!date){toast('Pick a workout and a date'); break;} await store.put({id:uid('sc_'),kind:'sched',tid,date,time,weekly,done:[],created:Date.now()}); S.schedForm=null; render(); toast((store.items[tid]||{}).name+' scheduled'+(weekly?' every '+WD[kdate(date).getDay()]:' for '+dayLbl(kdate(date)))); break;}
+   if(!tid||!date){toast('Pick a workout and a date'); break;} await store.put({id:uid('sc_'),kind:'sched',tid,date,time,weekly,done:[],created:Date.now()}); S.schedForm=null; if(S.view==='cal'){S.calDay=date; S.calM=kdate(date).getTime();} render(); toast((store.items[tid]||{}).name+' scheduled'+(weekly?' every '+WD[kdate(date).getDay()]:' for '+dayLbl(kdate(date)))); break;}
   case 'schedx': {const r=b.closest('[data-sid]'); S.schedX=r.dataset.sid+'|'+r.dataset.k; render(); break;}
   case 'schedxno': S.schedX=null; render(); break;
   case 'schedskip': {const r=b.closest('[data-sid]'); await schedMarkDone(r.dataset.sid,r.dataset.k); S.schedX=null; render(); toast('Skipped'); break;}
@@ -2299,7 +2342,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.01.232832';
+ var APP_VERSION='2026.12.01.233531';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
