@@ -1,6 +1,6 @@
-# BNKD
+# LMF
 
-BNKD (Banked) gym log app: weights, cardio, mixed, circuits, Hyrox and yoga. *Lift · Move · Flow.*
+LMF (Lift · Move · Flow) training log: weights, cardio, mixed, circuits, Hyrox and yoga. *Lift · Move · Flow.*
 
 Live at **https://peshnz.github.io/banked/** — open it on your phone and use "Add to Home screen" to install it.
 
