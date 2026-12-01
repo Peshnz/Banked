@@ -440,6 +440,16 @@ tr.dadd .lnk{font-size:14px;margin-right:16px;padding:6px 0}
 .wkb span{font:10px var(--mono);color:var(--muted)}
 .wkb b{position:absolute;left:0;right:0;border-top:1.5px dashed var(--cur)}
 .opt.addnew{color:var(--accent);font-weight:600;border-top:1px dashed var(--line);margin-top:6px}
+.pillars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.pill{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 14px 14px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:136px}
+.pill:active{transform:scale(.985)}
+.psym{display:flex;align-items:center;height:30px;margin-bottom:8px;color:var(--gold)}
+.psym>svg{width:48px;height:29px;overflow:visible}
+.hsym{display:flex;gap:4px}.hsym svg{width:26px;height:16px;overflow:visible}
+.pill b{font-family:var(--display);font-size:26px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1}
+.pill .pd{font-size:14px;color:var(--fg);opacity:.85}
+.pill small{font-size:12px;color:var(--muted);margin-top:auto;padding-top:6px}
+.pillars+.menu{margin-top:14px}
 .gear{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
 .gear svg{width:20px;height:20px}
 .lst{padding:0 14px}
@@ -741,6 +751,10 @@ function bar(title,showBack=true){
 /* ---------- Views ---------- */
 function profBar(){const P=eqProfiles(), act=activeProf();
  return `<div class="pbar"><span class="pbl">Training at</span><div class="chips">${P.map(x=>`<button class="chip ${x.id===act?'on':''}" data-act="puseh" data-id="${x.id}" aria-pressed="${x.id===act}">${esc(x.n)}</button>`).join('')}<button class="chip ${act==='all'?'on':''}" data-act="puseh" data-id="all" aria-pressed="${act==='all'}">Any</button><button class="chip add" data-act="paddh" aria-label="Add or edit equipment profiles">+</button></div></div>`;}
+const SYM={lift:'<svg viewBox="0 0 40 24"><path d="M9 12H31" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect fill="currentColor" x="4" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="32" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="9.5" y="7" width="3" height="10" rx="1.2"/><rect fill="currentColor" x="27.5" y="7" width="3" height="10" rx="1.2"/></svg>',move:'<svg viewBox="0 0 40 24"><path d="M6 9H20M10 15H24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".55"/><circle fill="currentColor" cx="30" cy="12" r="4.5"/></svg>',flow:'<svg viewBox="0 0 40 24"><path d="M4 14C9 6 14 6 20 12C26 18 31 18 36 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'};
+const PILLARS=[{k:'lift',n:'Lift',d:'Weights & strength',cats:['weights']},{k:'move',n:'Move',d:'Run, ride, row, swim',cats:['cardio']},{k:'flow',n:'Flow',d:'Yoga & mobility',cats:['yoga']},{k:'hybrid',n:'Hybrid',d:'Mixed, circuits, Hyrox',cats:['mixed','circuit','hyrox']}];
+function pillSym(k){return k==='hybrid'?`<span class="hsym">${SYM.lift}${SYM.move}${SYM.flow}</span>`:SYM[k];}
+function pillSub(p){if(p.k==='flow') return YOGA_V.length+' follow-along videos'; const n=p.cats.reduce((a,c)=>a+tplsOf(c).length,0); return n?n+' saved workout'+(n>1?'s':''):'Popular workouts ready';}
 function vHome(){
  const t=store.list('template'), s=store.list('session');
  const wk=Date.now()-7*864e5;
@@ -749,11 +763,11 @@ function vHome(){
  const today=new Date().toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long'});
  const resume=S.session?`<button class="mbtn" data-act="resume" style="border-color:var(--cur)"><div class="plate" style="--c:var(--cur)"></div><div class="txt"><b>Resume workout</b><span>${esc(S.session.name)} · started ${new Date(S.session.started).toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit'})}</span></div></button>`:'';
  return profBar()+`<div class="hero"><div class="hrow" style="align-items:center"><div class="date">${esc(today)}</div><button class="gear" data-act="nav" data-v="settings" aria-label="Settings">${ICON.gear}</button></div><div class="logo" role="img" aria-label="LMF: Lift, Move, Flow"><div class="lmf"><div><svg viewBox="0 0 40 24"><path d="M9 12H31" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect fill="currentColor" x="4" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="32" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="9.5" y="7" width="3" height="10" rx="1.2"/><rect fill="currentColor" x="27.5" y="7" width="3" height="10" rx="1.2"/></svg><span>L</span></div><i></i><div><svg viewBox="0 0 40 24"><path d="M6 9H20M10 15H24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".55"/><circle fill="currentColor" cx="30" cy="12" r="4.5"/></svg><span>M</span></div><i></i><div><svg viewBox="0 0 40 24"><path d="M4 14C9 6 14 6 20 12C26 18 31 18 36 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>F</span></div></div></div><p>${store.mode==='loading'?'Loading your workouts…':'<span class="slogan">Lift<i></i>Move<i></i>Flow</span>'}</p></div>
- <div class="menu"><button class="mbtn" data-act="nav" data-v="bank"><div class="plate" style="--c:var(--fg)"></div><div class="txt"><b>Bank Balance</b><span>${esc(bankSub())}</span></div></button>${resume}
-  <button class="mbtn" data-act="nav" data-v="choose"><div class="plate" style="--c:var(--p-red)"></div><div class="txt"><b>Choose Workout</b><span>${t.length?t.length+' saved · by type':'Popular workouts to start from'}</span></div></button>
-  <button class="mbtn" data-act="nav" data-v="create"><div class="plate" style="--c:var(--p-blue)"></div><div class="txt"><b>Create Workout</b><span>Build a plan by category</span></div></button>
-  <button class="mbtn" data-act="freestyle"><div class="plate" style="--c:var(--p-yellow);--d:var(--fg)"></div><div class="txt"><b>Freestyle Workout</b><span>Add exercises as you go</span></div></button>
+ ${S.session?`<div class="menu">${resume}</div>`:''}
+ <div class="pillars">${PILLARS.map(p=>`<button class="pill" data-act="pillar" data-p="${p.k}"><span class="psym">${pillSym(p.k)}</span><b>${p.n}</b><span class="pd">${esc(p.d)}</span><small>${esc(pillSub(p))}</small></button>`).join('')}</div>
+ <div class="menu"><button class="mbtn" data-act="nav" data-v="bank"><div class="plate" style="--c:var(--fg)"></div><div class="txt"><b>Bank Balance</b><span>${esc(bankSub())}</span></div></button>
   <button class="mbtn" data-act="nav" data-v="history"><div class="plate" style="--c:var(--p-green)"></div><div class="txt"><b>Banked Workouts</b><span>${s.length?s.length+' logged session'+(s.length>1?'s':''):'Every finished session lands here'}</span></div></button>
+  <button class="mbtn" data-act="freestyle"><div class="plate" style="--c:var(--p-yellow);--d:var(--fg)"></div><div class="txt"><b>Freestyle Workout</b><span>Add anything as you go</span></div></button>
  </div>
  ${weekCard()}
  <div class="stats"><div><b>${thisWeek}</b><span>Last 7 days</span></div><div><b>${fmtVol(vol,true)}</b><span>Volume</span></div><div><b>${s.length}</b><span>All time</span></div></div>`;
@@ -1563,9 +1577,10 @@ function popular(k){const T=[];
 function tplNeeds(w){if(w.hyrox){const n=new Set(); hyBlocks(w.hyrox).forEach(b=>{if(b.kind==='st'){if(['ski'].includes(b.k)) n.add('skierg'); if(['push','pull'].includes(b.k)) n.add('sled'); if(b.k==='row') n.add('rower'); if(b.k==='farm') n.add('kettlebell|dumbbell'); if(b.k==='wb') n.add('med_ball'); if(b.k==='lunge') n.add('strongman|dumbbell');}}); return [...n];}
  const n=new Set(); w.exercises.forEach(e=>{const le=libEntry(e.name); (le?eqOf(le):[]).forEach(x=>n.add(x));}); return [...n].filter(x=>!x.includes('|')||!x.split('|').some(k=>n.has(k)));}
 function fitsNow(w){const have=curEquip(); if(!have) return true; return canDo({equip:tplNeeds(w),name:''});}
-function vChoose(){const n=store.list('template').length;
- return bar('Choose Workout')+`<p class="warn" style="margin:0 0 12px">Pick a type. ${n?n+' saved workout'+(n>1?'s':'')+'.':'Each type has popular workouts to start from.'}</p>
- <div class="menu" style="margin-top:0">${CCATS.map(c=>{const k=tplsOf(c.k).length; return `<button class="mbtn" data-act="ccat" data-k="${c.k}"><div class="plate" style="--c:${c.c}${/yellow/.test(c.c)?';--d:var(--fg)':''}"></div><div class="txt"><b>${c.n}</b><span>${c.k==='yoga'?YOGA_V.length+' follow-along videos':k?k+' saved':'Popular workouts to start from'}</span></div><span class="chev">${ICON.right}</span></button>`;}).join('')}</div>
+function vChoose(){const n=store.list('template').length, hy=S.cfil==='hybrid', C=hy?CCATS.filter(c=>['mixed','circuit','hyrox'].includes(c.k)):CCATS;
+ return bar(hy?'Hybrid':'Choose Workout')+`<p class="warn" style="margin:0 0 12px">${hy?'Workouts that use more than one: lifting with cardio, circuits and Hyrox.':`Pick a type. ${n?n+' saved workout'+(n>1?'s':'')+'.':'Each type has popular workouts to start from.'}`}</p>
+ <div class="menu" style="margin-top:0">${C.map(c=>{const k=tplsOf(c.k).length; return `<button class="mbtn" data-act="ccat" data-k="${c.k}"><div class="plate" style="--c:${c.c}${/yellow/.test(c.c)?';--d:var(--fg)':''}"></div><div class="txt"><b>${c.n}</b><span>${c.k==='yoga'?YOGA_V.length+' follow-along videos':k?k+' saved':'Popular workouts to start from'}</span></div><span class="chev">${ICON.right}</span></button>`;}).join('')}</div>
+ ${hy?`<button class="mbtn" data-act="freestyle" style="margin-top:10px;width:100%"><div class="plate" style="--c:var(--fg)"></div><div class="txt"><b>Freestyle</b><span>Mix anything as you go</span></div></button>`:''}
  <button class="btn dash" data-act="nav" data-v="import" style="margin-top:14px">Import a plan from AI</button>`;}
 function popCard(w,i){const needs=tplNeeds(w), fit=fitsNow(w);
  return `<div class="card pop" data-pop="${i}"><h4>${esc(w.name)}</h4><p class="warn" style="margin:4px 0 8px">${esc(w.desc)}</p>
@@ -1971,7 +1986,8 @@ document.addEventListener('click',async ev=>{
  switch(a){
   case 'back': back(); break;
   case 'gohome': S.stack=[]; S.view='home'; S.confirm=null; render(); break;
-  case 'nav': go(b.dataset.v); break;
+  case 'nav': if(b.dataset.v==='choose') S.cfil=null; go(b.dataset.v); break;
+  case 'pillar': {const k=b.dataset.p; if(k==='flow'){go('yoga'); break;} if(k==='hybrid'){S.cfil='hybrid'; go('choose'); break;} S.ccat=k==='lift'?'weights':'cardio'; go('chooseCat'); break;}
   case 'newplan': if(b.dataset.k==='yoga'){go('yoga'); break;} S.draft={id:uid('w_'),kind:'template',type:b.dataset.k,name:'',notes:'',exercises:[]}; if(b.dataset.k==='circuit') S.draft.circuit={format:'timed',rounds:4,work:40,rest:20,restRound:60,restStation:0}; if(b.dataset.k==='hyrox'){S.draft.hyrox=HY_DEF(); S.draft.name='Hyrox Race Sim';} go('build'); break;
   case 'pick': openPicker(null,b.dataset.k); break;
   case 'addopen': S.pick.addOpen=true; drawPicker(true); setTimeout(()=>{const el=$layer.querySelector('.sl .opt.custom'); if(el) el.scrollIntoView({block:'nearest'});},30); break;
@@ -2195,7 +2211,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.01.170224';
+ var APP_VERSION='2026.12.01.184748';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
