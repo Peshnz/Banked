@@ -768,7 +768,7 @@ function vHome(){
  return profBar()+`<div class="hero"><div class="hrow" style="align-items:center"><div class="date">${esc(today)}</div><button class="gear" data-act="nav" data-v="settings" aria-label="Settings">${ICON.gear}</button></div><div class="logo" role="img" aria-label="LMF: Lift, Move, Flow"><div class="lmf"><div><svg viewBox="0 0 40 24"><path d="M9 12H31" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect fill="currentColor" x="4" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="32" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="9.5" y="7" width="3" height="10" rx="1.2"/><rect fill="currentColor" x="27.5" y="7" width="3" height="10" rx="1.2"/></svg><span>L</span></div><i></i><div><svg viewBox="0 0 40 24"><path d="M6 9H20M10 15H24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".55"/><circle fill="currentColor" cx="30" cy="12" r="4.5"/></svg><span>M</span></div><i></i><div><svg viewBox="0 0 40 24"><path d="M4 14C9 6 14 6 20 12C26 18 31 18 36 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>F</span></div></div></div><p>${store.mode==='loading'?'Loading your workouts…':'<span class="slogan">Lift<i></i>Move<i></i>Flow</span>'}</p></div>
  ${S.session?`<div class="menu">${resume}</div>`:''}
  <div class="pillars">${PILLARS.map(p=>`<button class="pill" data-act="pillar" data-p="${p.k}"><span class="psym">${pillSym(p.k)}</span><b>${p.n}</b><span class="pd">${esc(p.d)}</span><small>${esc(pillSub(p))}</small></button>`).join('')}</div>
- <div class="menu"><button class="mbtn" data-act="nav" data-v="history"><div class="plate" style="--c:var(--p-green)"></div><div class="txt"><b>Banked Workouts</b><span>${s.length?s.length+' logged session'+(s.length>1?'s':''):'Every finished session lands here'}</span></div></button>
+ <div class="menu"><button class="mbtn" data-act="nav" data-v="history"><div class="plate" style="--c:var(--p-green)"></div><div class="txt"><b>Logged Workouts</b><span>${s.length?s.length+' logged session'+(s.length>1?'s':''):'Every finished session lands here'}</span></div></button>
   <button class="mbtn" data-act="freestyle"><div class="plate" style="--c:var(--p-yellow);--d:var(--fg)"></div><div class="txt"><b>Freestyle Workout</b><span>Add anything as you go</span></div></button>
  </div>
  ${weekCard()}
@@ -966,8 +966,8 @@ function elapsed(){if(!S.session) return ''; const m=Math.floor((Date.now()-S.se
 
 function vHistory(){
  const s=store.list('session').sort((a,b)=>b.finished-a.finished);
- if(!s.length) return bar('Banked Workouts')+`<div class="empty"><b>No sessions logged</b>Finish a workout and it shows up here with your sets, volume and time.<div class="row"><button class="btn pri" data-act="nav" data-v="choose">Choose workout</button></div></div>`;
- let html=bar('Banked Workouts')+pbCard(), month='';
+ if(!s.length) return bar('Logged Workouts')+`<div class="empty"><b>No sessions logged</b>Finish a workout and it shows up here with your sets, volume and time.<div class="row"><button class="btn pri" data-act="nav" data-v="choose">Choose workout</button></div></div>`;
+ let html=bar('Logged Workouts')+pbCard(), month='';
  s.forEach(x=>{
   const m=new Date(x.finished).toLocaleDateString('en-NZ',{month:'long',year:'numeric'});
   if(m!==month){month=m; html+=`<div class="sec"><h3>${esc(m)}</h3></div>`;}
@@ -2213,7 +2213,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.01.191223';
+ var APP_VERSION='2026.12.01.212446';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
