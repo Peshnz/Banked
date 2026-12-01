@@ -775,8 +775,7 @@ function vHome(){
  <div class="menu"><button class="mbtn" data-act="nav" data-v="history"><div class="plate" style="--c:var(--p-green)"></div><div class="txt"><b>Logged Workouts</b><span>${s.length?s.length+' logged session'+(s.length>1?'s':''):'Every finished session lands here'}</span></div></button>
  </div>
  ${muscleCard('mloadh')}
- <div class="menu" style="margin-top:12px"><button class="mbtn" data-act="freestyle"><div class="plate" style="--c:var(--p-yellow);--d:var(--fg)"></div><div class="txt"><b>Freestyle Workout</b><span>Add anything as you go</span></div></button>
- </div>
+
  ${weekCard()}
  <div class="stats"><div><b>${thisWeek}</b><span>Last 7 days</span></div><div><b>${fmtVol(vol,true)}</b><span>Volume</span></div><div><b>${s.length}</b><span>All time</span></div></div>`;
 }
@@ -1588,7 +1587,7 @@ function fitsNow(w){const have=curEquip(); if(!have) return true; return canDo({
 function vChoose(){const n=store.list('template').length, hy=S.cfil==='hybrid', C=hy?CCATS.filter(c=>['mixed','circuit','hyrox'].includes(c.k)):CCATS;
  return bar(hy?'Hybrid':'Choose Workout')+`<p class="warn" style="margin:0 0 12px">${hy?'Workouts that use more than one: lifting with cardio, circuits and Hyrox.':`Pick a type. ${n?n+' saved workout'+(n>1?'s':'')+'.':'Each type has popular workouts to start from.'}`}</p>
  <div class="menu" style="margin-top:0">${C.map(c=>{const k=tplsOf(c.k).length; return `<button class="mbtn" data-act="ccat" data-k="${c.k}"><div class="plate" style="--c:${c.c}${/yellow/.test(c.c)?';--d:var(--fg)':''}"></div><div class="txt"><b>${c.n}</b><span>${c.k==='yoga'?YOGA_V.length+' follow-along videos':k?k+' saved':'Popular workouts to start from'}</span></div><span class="chev">${ICON.right}</span></button>`;}).join('')}</div>
- ${hy?`<button class="mbtn" data-act="freestyle" style="margin-top:10px;width:100%"><div class="plate" style="--c:var(--fg)"></div><div class="txt"><b>Freestyle</b><span>Mix anything as you go</span></div></button>`:''}
+ ${hy?`<button class="mbtn" data-act="freestyle" data-k="mixed" style="margin-top:10px;width:100%"><div class="plate" style="--c:var(--fg)"></div><div class="txt"><b>Freestyle</b><span>Mix anything as you go</span></div></button>`:''}
  <button class="btn dash" data-act="nav" data-v="import" style="margin-top:14px">Import a plan from AI</button>`;}
 function popCard(w,i){const needs=tplNeeds(w), fit=fitsNow(w);
  return `<div class="card pop" data-pop="${i}"><h4>${esc(w.name)}</h4><p class="warn" style="margin:4px 0 8px">${esc(w.desc)}</p>
@@ -1597,7 +1596,7 @@ function popCard(w,i){const needs=tplNeeds(w), fit=fitsNow(w);
   <div class="acts"><button class="go" data-act="popstart">Start</button><button data-act="popsave">Save to my workouts</button></div></div>`;}
 function vChooseCat(){const k=S.ccat||'weights', c=CCATS.find(x=>x.k===k), T=tplsOf(k), P=popular(k); if(curEquip()) P.sort((a,b)=>fitsNow(b)-fitsNow(a)); S.popList=P;
  const saved=T.map(w=>tplCard(w)).join('');
-return bar(c?c.n:'Workouts')+(k==='weights'?`<button class="mbtn llv" data-act="nav" data-v="bank"><span class="psym">${SYM.lift}</span><div class="txt"><b>Lift Levels</b><span>${esc(bankSub())}</span></div><span class="chev">${ICON.right}</span></button>`:'')+(T.length?`<div class="sec" style="margin-top:0"><h3>Your workouts</h3><span>${T.length}</span></div>${saved}`:'')+
+return bar(c?c.n:'Workouts')+(k==='weights'?`<button class="mbtn llv" data-act="nav" data-v="bank"><span class="psym">${SYM.lift}</span><div class="txt"><b>Lift Levels</b><span>${esc(bankSub())}</span></div><span class="chev">${ICON.right}</span></button>`:'')+((k==='weights'||k==='cardio')?`<button class="mbtn" data-act="freestyle" data-k="${k}" style="margin-bottom:14px"><div class="plate" style="--c:var(--fg)"></div><div class="txt"><b>Freestyle</b><span>${k==='weights'?'Add lifts as you go':'Add runs, rides, rows and more as you go'}</span></div><span class="chev">${ICON.right}</span></button>`:'')+(T.length?`<div class="sec" style="margin-top:0"><h3>Your workouts</h3><span>${T.length}</span></div>${saved}`:'')+
   `<div class="row" style="margin:${T.length?'14px':'0'} 0 0;flex-wrap:wrap"><button class="btn dash" data-act="newplan" data-k="${k}">+ Create ${esc(c.n.toLowerCase())} workout</button></div>`+
   (P.length?(T.length?`<details class="card popd"><summary>Popular ${esc(c.n.toLowerCase())} workouts <span class="clock">${P.length}</span></summary>${P.map(popCard).join('')}</details>`
    :`<div class="sec"><h3>Popular to start with</h3><span>${P.length}</span></div>${P.map(popCard).join('')}`):'');}
@@ -1946,9 +1945,9 @@ function phFromLast(e){const p=lastFor(e.name);
   e.sets.forEach((x,j)=>{const q=p&&(p[j]||p[p.length-1]); x.done=false; cols.forEach(f=>{x[f]=''; let v=q?q[f]:''; if(f==='dist'&&lu) v=convDist(v,lu,unitOf(e)); x['ph'+cap(f)]=phv(v);});}); return;}
  e.sets.forEach((x,j)=>{const q=p&&(p[j]||p[p.length-1]); x.kg=''; x.reps=''; x.done=false; x.phKg=q?phv(q.kg):''; x.phReps=q?phv(q.reps):''; x.band=''; x.phBand=q?phv(q.band):''; if(q&&p[j]){if(q.t) x.t=q.t; if(q.drops&&q.drops.length) x.drops=q.drops.map(d=>({kg:'',reps:'',band:'',rp:!!d.rp,done:false,phKg:phv(d.kg),phReps:phv(d.reps),phBand:phv(d.band)}));}});
  if(p&&p[0]&&p[0].mode) e.bwMode=p[0].mode;}
-function startFrom(w){
+function startFrom(w,ft){
  if(w&&w.circuit){w=clone(w); w.exercises.forEach(e=>{const t=e.sets[0]||blankSet(e); e.sets=Array.from({length:w.circuit.rounds},()=>clone(t));});}
- S.session={id:uid('s_'),kind:'session',type:w?w.type:'mixed',templateId:w?w.id:null,name:w?w.name:'Freestyle',freestyle:!w,started:Date.now(),bw:'',phBw:(store.list('session').filter(x=>x.bw).sort((a,b)=>b.finished-a.finished)[0]||{}).bw||'',
+ S.session={id:uid('s_'),kind:'session',type:w?w.type:(ft||'mixed'),templateId:w?w.id:null,name:w?w.name:(ft==='weights'?'Lift Freestyle':ft==='cardio'?'Move Freestyle':'Hybrid Freestyle'),freestyle:!w,started:Date.now(),bw:'',phBw:(store.list('session').filter(x=>x.bw).sort((a,b)=>b.finished-a.finished)[0]||{}).bw||'',
   exercises:w?planToSession(w):[]};
  if(w&&w.circuit) S.session.circuit={...clone(w.circuit),phase:'ready',round:0,st:0};
  if(w&&w.hyrox) S.session.hy={cfg:clone(w.hyrox),laps:hyLaps(w.hyrox),i:0,phase:'ready'};
@@ -2155,7 +2154,7 @@ document.addEventListener('click',async ev=>{
   case 'cancel': S.confirm=null; render(); break;
   case 'start': if(S.session){S.confirm='start:'+w.id; render(); break;} startFrom(w); break;
   case 'replacestart': S.session=null; S.rest=null; saveActive(); startFrom(w); break;
-  case 'freestyle': if(S.session){go('log'); break;} startFrom(null); break;
+  case 'freestyle': if(S.session){go('log'); toast('Finish or discard your current workout first'); break;} startFrom(null,b.dataset.k||'mixed'); break;
   case 'resume': go('log'); break;
   case 'tick': {const e=S.session.exercises[ei], x=e.sets[si]; x.done=!x.done; x.skipped=false;
    if(x.done) resolveSet(e,x);
@@ -2239,7 +2238,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.01.214631';
+ var APP_VERSION='2026.12.01.232246';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
