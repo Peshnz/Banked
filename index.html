@@ -144,8 +144,8 @@ details.exprev summary::after{content:"";width:8px;height:8px;border-right:2px s
 details.exprev[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
 details.exprev ol{margin:0;padding:0 12px 10px;list-style:none;display:grid;gap:6px;font-size:14px}
 details.exprev li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:6px}
-details.exprev li span{flex:1;min-width:0}
-details.exprev li.nofit span,details.exprev li.nofit small{color:var(--danger)}
+details.exprev li>span:not(.sst){flex:1;min-width:0}details.exprev li .sst{flex:none}
+details.exprev li.nofit>span:not(.sst),details.exprev li.nofit small{color:var(--danger)}
 details.exprev li em{display:block;font-style:normal;font-size:12px;font-weight:500}
 details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12px;white-space:nowrap}
 .card .acts .go{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
@@ -669,6 +669,13 @@ const profName=()=>{const id=activeProf(); return id==='all'?'Any equipment':((e
 async function saveProfiles(P,active){const c=clone(cfg()); delete c.equip; await store.put({...c,profiles:P,prof:active===undefined?activeProf():active,id:'cfg',kind:'settings'});}
 function canDo(x){const have=curEquip(); if(!have) return true; const H=new Set(have); if(H.has('incline_bench')) H.add('bench');
  return eqOf(x).every(it=>it.split('|').some(k=>H.has(k)));}
+/* Equipment an exercise needs, even when its name isn't an exact library match (e.g. "Dumbbell Shoulder Press (Single Arm)") */
+const EQ_WORDS=[[/\bdumb ?bells?\b|\bdb\b/,'dumbbell'],[/\bbarbell\b|\bez[- ]?bar\b|\bbb\b/,'barbell'],[/\bkettlebells?\b|\bkb\b/,'kettlebell'],[/\bcable\b/,'cable'],[/\bsmith\b/,'smith'],[/\bbands?\b/,'bands'],[/\blandmine\b/,'landmine'],[/\btrx\b|\brings?\b/,'rings'],[/\blever\b|\bpull[- ]?ups?\b|\bchin[- ]?ups?\b|\bhanging\b|\btoes[- ]to[- ]bar\b/,'pullup_bar'],[/\bmachine\b/,'machine'],[/\bmed(icine)? ball\b|\bwall ball\b/,'med_ball'],[/\bsled\b/,'sled']];
+let _exq=new Map(), _exqL=null;
+function exEq(name){const L=lib(); if(L!==_exqL){_exq=new Map(); _exqL=L;} if(_exq.has(name)) return _exq.get(name); let le=libEntry(name);
+ if(!le){const base=String(name).replace(/\s*\([^)]*\)\s*/g,' ').replace(/\s+\d+\s*°/,'').trim(); le=libEntry(base); if(!le){const byKey={}; lib().forEach(x=>{byKey[nkey(x.name)]=x;}); le=byKey[nkey(base)]||libFind(base,[],byKey);}}
+ let r; if(le) r=eqOf(le); else {const n=' '+String(name).toLowerCase()+' '; r=[...new Set(EQ_WORDS.filter(([re])=>re.test(n)).map(([,k])=>k))];}
+ _exq.set(name,r); return r;}
 function missEq(x){const have=curEquip(); if(!have||!x) return []; const H=new Set(have); if(H.has('incline_bench')) H.add('bench'); return eqOf(x).filter(it=>!it.split('|').some(k=>H.has(k)));}
 const eqOn=()=>!!curEquip()&&S.eqf!==false;
 const eqOk=x=>!eqOn()||canDo(x);
@@ -1032,7 +1039,7 @@ function tplPreview(w){
  if(w.hyrox) return `<details class="exprev"><summary>Preview</summary><p class="exlist" style="margin:8px 0 0">${esc(hyDesc(w.hyrox))}</p></details>`;
  const L=w.exercises, info=ssInfo(L);
  const row=(e,k)=>{const n=e.sets.length, r=e.sets.map(x=>x.reps).filter(x=>x!==''&&x!=null), same=r.length===n&&r.every(x=>x==r[0]);
-  const miss=missEq(libEntry(e.name));
+  const miss=missEq({equip:exEq(e.name)});
   return `<li class="${miss.length?'nofit':''}">${ssTag(info[k])}<span>${esc(dispName(e))}${miss.length?`<em>Missing: ${esc(eqText(miss))}</em>`:''}</span><small>${same?n+' × '+esc(r[0]):n+' set'+(n===1?'':'s')}</small></li>`;};
  return `<details class="exprev"><summary>Preview · ${L.length} ${w.circuit?'station':'exercise'}${L.length===1?'':'s'}</summary><ol>${L.map(row).join('')}</ol></details>`;}
 function tplCard(w){
@@ -1780,7 +1787,7 @@ function popular(k){const T=[];
   T.push({name:'Wall Ball Practice',desc:'100 wall balls for time, the last station of the race.',type:'hyrox',hyrox:{...HY_DEF(),mode:'station',st:'wb',scale:1},exercises:[]});}
  return T;}
 function tplNeeds(w){if(w.hyrox){const n=new Set(); hyBlocks(w.hyrox).forEach(b=>{if(b.kind==='st'){if(['ski'].includes(b.k)) n.add('skierg'); if(['push','pull'].includes(b.k)) n.add('sled'); if(b.k==='row') n.add('rower'); if(b.k==='farm') n.add('kettlebell|dumbbell'); if(b.k==='wb') n.add('med_ball'); if(b.k==='lunge') n.add('strongman|dumbbell');}}); return [...n];}
- const n=new Set(); w.exercises.forEach(e=>{const le=libEntry(e.name); (le?eqOf(le):[]).forEach(x=>n.add(x));}); return [...n].filter(x=>!x.includes('|')||!x.split('|').some(k=>n.has(k)));}
+ const n=new Set(); w.exercises.forEach(e=>exEq(e.name).forEach(x=>n.add(x))); return [...n].filter(x=>!x.includes('|')||!x.split('|').some(k=>n.has(k)));}
 function fitsNow(w){const have=curEquip(); if(!have) return true; return canDo({equip:tplNeeds(w),name:''});}
 function vChoose(){const n=store.list('template').length, hy=S.cfil==='hybrid', C=hy?CCATS.filter(c=>['mixed','circuit','hyrox'].includes(c.k)):CCATS;
  return bar(hy?'Hybrid':'Choose Workout')+`<p class="warn" style="margin:0 0 12px">${hy?'Workouts that use more than one: lifting with cardio, circuits and Hyrox.':`Pick a type. ${n?n+' saved workout'+(n>1?'s':'')+'.':(showOn('pop')?'Each type has popular workouts to start from.':'')}`}</p>
@@ -2461,7 +2468,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.02.042600';
+ var APP_VERSION='2026.12.02.043031';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
