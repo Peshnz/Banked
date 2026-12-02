@@ -1257,6 +1257,11 @@ const ckey=n=>{const k=nkey(n); return CK[k]||k;};
 function eqKey(w){const raw=String(w).toLowerCase().trim(); if(EQL[raw]) return raw; const k=raw.replace(/[^a-z]/g,'').replace(/s$/,''); return EQ_ALIAS[k]||EQ_ALIAS[k+'s']||null;}
 function groupKey(m){const g=GROUPS.find(x=>x.toLowerCase()===String(m||'').toLowerCase().replace(/\s*\/\s*/g,'/').trim()); if(g) return g;
  const first=String(m||'').split(/[\/,&]| and /i)[0].trim().toLowerCase(); return GROUPS.find(x=>x.toLowerCase()===first)||'Custom';}
+/* Close-enough names for AI plans: "Incline Dumbbell Bench Press" -> Incline Dumbbell Press, "Shoulder Press" + dumbbells -> Dumbbell Shoulder Press */
+function libFind(n,eq,byKey){const t=[n.replace(/\b(incline|decline)\s+(dumbbell|barbell)\s+bench\s+press/i,'$1 $2 press'),n.replace(/\brope\s+/i,''),n.replace(/\bbicep\s+curl/i,'curl'),n.replace(/\bsingle[- ]arm\b/i,'single-arm')];
+ if(eq.includes('dumbbell')) t.push('Dumbbell '+n); if(eq.includes('barbell')) t.push('Barbell '+n);
+ t.push(n.replace(/^(dumbbell|barbell|cable|machine)\s+/i,''));
+ for(const c of t){const le=byKey[nkey(c)]; if(le&&le.load!=='cardio') return le;} return null;}
 function parseImport(text){
  let t=String(text||'').trim(); if(!t) throw new Error('Paste your AI\'s reply first.');
  const fence=t.match(/```(?:json)?\s*([\s\S]*?)```/i); if(fence) t=fence[1];
@@ -1295,11 +1300,11 @@ function parseImport(text){
     return ex;}
    let name=titleCase(String(e.name)); let angle=+e.angle||'';
    const am=name.match(/\s*(\d+)\s*°?\s*(deg|degrees?)?\s*$/i); if(am&&/incline|decline/i.test(name)){angle=angle||+am[1]; name=name.slice(0,am.index).trim();}
-   const k=nkey(name); let le=byKey[k]||newKeys[k];
+   const k=nkey(name); let le=byKey[k]||newKeys[k]||libFind(name,(e.equipment||[]).map(x=>String(x).toLowerCase()),byKey);
    const load=/body/i.test(e.type||'')?'bw':'w';
    if(le){ if(byKey[k]) matched++; name=le.name; }
    else{ const eq=[...new Set((e.equipment||[]).map(eqKey).filter(Boolean))];
-    le={name,muscle:groupKey(e.muscle),load,bwPct:load==='bw'?(BWPCT[name]||100):null,src:load==='bw'?'Imported':null,equip:eq};
+    le={name,muscle:groupKey(e.muscle),load,bwPct:load==='bw'?(BWPCT[name]||100):null,src:load==='bw'?'Imported':null,equip:eq.includes('cable')?eq.filter(x=>x!=='rope'):eq};
     newEx.push(le); newKeys[k]=le; }
    let sets=e.sets;
    if(!Array.isArray(sets)){const n=Math.max(1,Math.min(20,parseInt(sets)||3)); sets=Array.from({length:n},()=>({reps:e.reps,weight_kg:e.weight_kg}));}
@@ -1319,8 +1324,8 @@ function parseImport(text){
   const nc=exs.filter(x=>x.prof).length;
   if(w.circuit&&typeof w.circuit==='object'){const ci=w.circuit, f=/time/i.test(ci.format||'')&&/for/i.test(ci.format||'')?'fortime':/rep/i.test(ci.format||'')?'reps':'timed', near=(arr,v)=>arr.reduce((p,c)=>Math.abs(c-v)<Math.abs(p-v)?c:p,arr[0]);
    exs.forEach(x=>{x.sets=x.sets.slice(0,1); x.ss=false;});
-   out.push({name:w.week?nm+' · Week '+w.week:nm,notes:String(w.notes||''),type:'circuit',circuit:{format:f,rounds:Math.max(1,Math.min(30,parseInt(ci.rounds)||3)),work:near(C_WORK,+ci.work_seconds||40),rest:near(C_REST,+ci.rest_seconds||(f==='timed'?20:0)),restRound:near(C_RR,+ci.round_rest_seconds||0),restStation:f==='timed'?0:near(C_REST,+ci.station_rest_seconds||0)},exercises:exs}); return;}
-  out.push({name:w.week?nm+' · Week '+w.week:nm,notes:String(w.notes||''),type:nc===exs.length?'cardio':nc?'mixed':'weights',exercises:exs});
+   out.push({name:w.week&&!/\bweek\s*\d/i.test(nm)?nm+' · Week '+w.week:nm,notes:String(w.notes||''),type:'circuit',circuit:{format:f,rounds:Math.max(1,Math.min(30,parseInt(ci.rounds)||3)),work:near(C_WORK,+ci.work_seconds||40),rest:near(C_REST,+ci.rest_seconds||(f==='timed'?20:0)),restRound:near(C_RR,+ci.round_rest_seconds||0),restStation:f==='timed'?0:near(C_REST,+ci.station_rest_seconds||0)},exercises:exs}); return;}
+  out.push({name:w.week&&!/\bweek\s*\d/i.test(nm)?nm+' · Week '+w.week:nm,notes:String(w.notes||''),type:nc===exs.length?'cardio':nc?'mixed':'weights',exercises:exs});
  });
  if(!out.length) throw new Error('None of the workouts had any exercises.');
  return {program,workouts:out,newEx,matched};
@@ -1346,7 +1351,7 @@ async function impCommit(){let r; try{r=parseImport(S.imp.text);}catch(e){S.imp.
  if(add.length) await saveCfg({lib:[...lib(),...add]});
  const now=Date.now();
  for(const [i,w] of r.workouts.entries()) await store.put({id:uid('w_'),kind:'template',type:w.type||'weights',...(w.circuit?{circuit:w.circuit}:{}),...(w.hyrox?{hyrox:w.hyrox}:{}),name:w.name,notes:w.notes,program:r.program||'',imported:true,created:now+i,updated:now-i,exercises:w.exercises});
- S.imp={text:'',res:null,err:''}; S.stack=['home']; S.view='choose'; render(); window.scrollTo(0,0);
+ S.imp={text:'',res:null,err:''}; S.stack=[]; S.view='home'; render(); window.scrollTo(0,0); {const c={}; r.workouts.forEach(w=>{const k=PILLARS.find(p=>p.k===pilOfType(w.type||'weights')).n; c[k]=(c[k]||0)+1;}); setTimeout(()=>toast('In '+Object.entries(c).map(([k,v])=>k+': '+v).join(' · ')),2300);}
  toast(`Imported ${r.workouts.length} workout${r.workouts.length>1?'s':''}${add.length?` and ${add.length} new exercise${add.length>1?'s':''}`:''}`);}
 
 
@@ -2342,7 +2347,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.01.235741';
+ var APP_VERSION='2026.12.02.003710';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
