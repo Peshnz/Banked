@@ -671,10 +671,11 @@ function canDo(x){const have=curEquip(); if(!have) return true; const H=new Set(
  return eqOf(x).every(it=>it.split('|').some(k=>H.has(k)));}
 /* Equipment an exercise needs, even when its name isn't an exact library match (e.g. "Dumbbell Shoulder Press (Single Arm)") */
 const EQ_WORDS=[[/\bdumb ?bells?\b|\bdb\b/,'dumbbell'],[/\bbarbell\b|\bez[- ]?bar\b|\bbb\b/,'barbell'],[/\bkettlebells?\b|\bkb\b/,'kettlebell'],[/\bcable\b/,'cable'],[/\bsmith\b/,'smith'],[/\bbands?\b/,'bands'],[/\blandmine\b/,'landmine'],[/\btrx\b|\brings?\b/,'rings'],[/\blever\b|\bpull[- ]?ups?\b|\bchin[- ]?ups?\b|\bhanging\b|\btoes[- ]to[- ]bar\b/,'pullup_bar'],[/\bmachine\b/,'machine'],[/\bmed(icine)? ball\b|\bwall ball\b/,'med_ball'],[/\bsled\b/,'sled']];
+const eqGuess=name=>{const n=' '+String(name).toLowerCase()+' '; return [...new Set(EQ_WORDS.filter(([re])=>re.test(n)).map(([,k])=>k))];};
 let _exq=new Map(), _exqL=null;
 function exEq(name){const L=lib(); if(L!==_exqL){_exq=new Map(); _exqL=L;} if(_exq.has(name)) return _exq.get(name); let le=libEntry(name);
  if(!le){const base=String(name).replace(/\s*\([^)]*\)\s*/g,' ').replace(/\s+\d+\s*°/,'').trim(); le=libEntry(base); if(!le){const byKey={}; lib().forEach(x=>{byKey[nkey(x.name)]=x;}); le=byKey[nkey(base)]||libFind(base,[],byKey);}}
- let r; if(le) r=eqOf(le); else {const n=' '+String(name).toLowerCase()+' '; r=[...new Set(EQ_WORDS.filter(([re])=>re.test(n)).map(([,k])=>k))];}
+ let r; if(le){r=eqOf(le); if(!r.length&&le.equip&&!le.eqSet&&!le.src&&!EQUIP_OF[baseName(le.name)]) r=eqGuess(le.name);} else r=eqGuess(name);
  _exq.set(name,r); return r;}
 function missEq(x){const have=curEquip(); if(!have||!x) return []; const H=new Set(have); if(H.has('incline_bench')) H.add('bench'); return eqOf(x).filter(it=>!it.split('|').some(k=>H.has(k)));}
 const eqOn=()=>!!curEquip()&&S.eqf!==false;
@@ -1336,7 +1337,7 @@ async function libSave(){
  const src=prev&&prev.load===load&&+(prev.bwPct||0)===+(pct||0)?prev.src:(load==='bw'?'Your setting':null);
  const eqSel=[...document.querySelectorAll('#le_eq .chip.on')].map(b=>b.dataset.k);
  const equip=S.libEdit.eqTouched||!prev?eqSel:eqOf(prev);
- const entry={name,muscle,load,bwPct:pct,src,equip}; if(load==='cardio') entry.prof=document.getElementById('le_prof').value;
+ const entry={name,muscle,load,bwPct:pct,src,equip,...(S.libEdit.eqTouched||!prev||(prev&&prev.eqSet)?{eqSet:true}:{})}; if(load==='cardio') entry.prof=document.getElementById('le_prof').value;
  await saveCfg({lib:orig?lib().map(x=>x.name===orig?entry:x):[...lib(),entry],...(orig&&orig!==name?{removed:[...(cfg().removed||[]),orig]}:{})});
  if(orig&&(orig!==name||prev.muscle!==muscle)) await renameEverywhere(orig,name,muscle);
  closeTopSheet(); render(); refreshRp(name); toast(orig?'Saved':'Exercise added');
@@ -2058,6 +2059,9 @@ function render(){
 }
 
 /* ---------- Exercise picker ---------- */
+function addPicked(n,m,bw,prof){const t=target(), ne=newExercise(titleCase(n),m,false,prof||null); if(bw){ne.load='bw'; ne.bwPct=100;}
+ if(S.view==='log') phFromLast(ne); if(S.view==='build'&&t.type==='circuit'){ne.sets=[ne.sets[0]];} t.exercises.push(ne); closePicker(); if(S.view==='log') saveActive(); render(); setTimeout(()=>{const all=$app.querySelectorAll('.ex'); all[all.length-1]?.scrollIntoView({block:'center'});},30);}
+
 function openPicker(rep,kind){S.pick={q:'',m:'All',replace:rep==null?null:rep,kind:rep==null?(kind||null):null};
  if(rep!=null){S.rp={q:'',m:'All',l:'all',sel:null}; drawReplacePicker(); return;} drawPicker(); setTimeout(()=>$layer.querySelector('#pq')?.focus(),50);}
 function drawPicker(keepFocus){
@@ -2071,8 +2075,12 @@ function drawPicker(keepFocus){
  const list=`  ${rows.map(([n,g,u],i)=>`${i===0&&nUsed?'<div class="plh">Most used</div>':''}${i===nUsed&&nUsed?'<div class="plh">All</div>':''}<button class="opt" data-act="pickone" data-n="${esc(n)}" data-m="${g}">${esc(n)}<small>${g}${u>=1?' · '+Math.floor(u)+'×':''}</small></button>`).join('')}
   ${addBlock}
   ${!rows.length&&!q?'<p style="color:var(--muted)">Nothing here.</p>':''}`;
+ const tg=S.pick.tag, tagHtml=tg?`<div class="ptag"><p style="margin:4px 0 2px"><b>What does “${esc(tg.n)}” need?</b></p><p class="warn" style="margin:0 0 10px">Tick the equipment so LMF can tell you when your current profile can't do it. Leave everything off if it needs nothing.</p>
+  <div class="hrow" style="margin:0 0 8px"><span class="pbl">Needs</span><span class="clock">${tg.eq.length?esc(eqText(tg.eq)):'No equipment'}</span></div>
+  <div class="row" style="margin:0 0 12px;flex-wrap:wrap"><button class="btn ok" data-act="ptagok">Add exercise</button><button class="btn" data-act="ptagback">Back</button></div>
+  <div class="eqchips">${EQUIP.map(([k,l])=>`<button type="button" class="chip ${tg.eq.includes(k)?'on':''}" data-act="ptageq" data-k="${k}" aria-pressed="${tg.eq.includes(k)}">${l}</button>`).join('')}</div></div>`:'';
  const existing=$layer.querySelector('.sheet');
- if(existing&&keepFocus){existing.querySelector('.sl').innerHTML=list; const et=existing.querySelector('.eqt .clock'); if(et) et.textContent=hid+' hidden'; existing.querySelectorAll('.chip[data-m]').forEach(c=>c.classList.toggle('on',c.dataset.m===m)); return;}
+ if(existing&&keepFocus){existing.querySelector('.sl').innerHTML=tg?tagHtml:list; const et=existing.querySelector('.eqt .clock'); if(et) et.textContent=hid+' hidden'; existing.querySelectorAll('.chip[data-m]').forEach(c=>c.classList.toggle('on',c.dataset.m===m)); return;}
  existing?.remove();
  const el=document.createElement('div'); el.className='sheet'; el.dataset.act='closepick';
  const ttl=S.pick.replace!=null?'Replace '+esc(target().exercises[S.pick.replace].name):S.pick.kind==='cardio'?'Add cardio':S.pick.kind==='weights'?'Add weights exercise':'Add exercise';
@@ -2250,8 +2258,11 @@ document.addEventListener('click',async ev=>{
   case 'swap': openPicker(ei); break;
   case 'repl': await doReplace(b.dataset.scope); break;
   case 'pickone': if(S.pick.replace!=null){pickReplacement(titleCase(b.dataset.n),b.dataset.m); break;}
-   {const t=target(), ne=newExercise(titleCase(b.dataset.n),b.dataset.m,false,b.dataset.prof||null); if(b.dataset.bw){ne.load='bw'; ne.bwPct=100;}
-    if(b.dataset.custom&&!libEntry(ne.name)) saveCfg({lib:[...lib(),{name:ne.name,muscle:b.dataset.m,load:b.dataset.prof?'cardio':b.dataset.bw?'bw':'w',prof:b.dataset.prof||undefined,bwPct:b.dataset.bw?100:null,src:null,equip:[]}]}); if(S.view==='log') phFromLast(ne); if(S.view==='build'&&t.type==='circuit'){ne.sets=[ne.sets[0]];} t.exercises.push(ne); closePicker(); if(S.view==='log') saveActive(); render(); setTimeout(()=>{const all=$app.querySelectorAll('.ex'); all[all.length-1]?.scrollIntoView({block:'center'});},30); break;}
+   if(b.dataset.custom&&!libEntry(titleCase(b.dataset.n))){const n=titleCase(b.dataset.n); S.pick.tag={n,m:b.dataset.m,bw:b.dataset.bw||'',prof:b.dataset.prof||'',eq:eqGuess(n)}; drawPicker(true); break;}
+   addPicked(b.dataset.n,b.dataset.m,b.dataset.bw,b.dataset.prof); break;
+  case 'ptageq': {const k=b.dataset.k, E=S.pick.tag.eq; S.pick.tag.eq=E.includes(k)?E.filter(x=>x!==k):[...E,k]; b.classList.toggle('on'); b.setAttribute('aria-pressed',S.pick.tag.eq.includes(k)); const c=$layer.querySelector('.ptag .clock'); if(c) c.textContent=S.pick.tag.eq.length?eqText(S.pick.tag.eq):'No equipment'; break;}
+  case 'ptagback': S.pick.tag=null; drawPicker(true); break;
+  case 'ptagok': {const g=S.pick.tag; S.pick.tag=null; await saveCfg({lib:[...lib(),{name:g.n,muscle:g.m,load:g.prof?'cardio':g.bw?'bw':'w',prof:g.prof||undefined,bwPct:g.bw?100:null,src:null,equip:g.eq,eqSet:true}]}); addPicked(g.n,g.m,g.bw,g.prof); toast(g.n+' added'+(g.eq.length?' · needs '+eqText(g.eq):'')); break;}
   case 'bwmode': {const e=target().exercises[ei]; e.bwMode=b.dataset.m; if(S.view==='log') saveActive(); render(); break;}
   case 'libnew': openLibEdit(null); break;
   case 'bkdl': {const data={lmf_backup:1,saved:Date.now(),items:Object.values(store.items)}; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})); a.download='lmf-backup-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); toast('Backup downloaded'); break;}
@@ -2419,7 +2430,7 @@ document.addEventListener('click',async ev=>{
 
 document.addEventListener('input',ev=>{
  const el=ev.target;
- if(el.id==='pq'){S.pick.q=el.value; S.pick.addOpen=false; drawPicker(true); return;}
+ if(el.id==='pq'){S.pick.q=el.value; S.pick.addOpen=false; S.pick.tag=null; drawPicker(true); return;}
  if(el.id==='le_name'){const w=document.getElementById('le_angw'); if(w) w.hidden=!isAngled({name:el.value}); return;}
  if(el.id==='imp_name'){S.imp.name=el.value; return;}
  if(el.id==='imptext'){S.imp.text=el.value; if(S.imp.res||S.imp.err){S.imp.res=null; S.imp.err=''; S.imp.name=null; render(); const t=document.getElementById('imptext'); if(t){t.focus(); t.setSelectionRange(t.value.length,t.value.length);}} return;}
@@ -2468,7 +2479,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.02.043031';
+ var APP_VERSION='2026.12.02.043432';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
