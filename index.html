@@ -300,8 +300,8 @@ details.pbc summary{font-family:var(--display);text-transform:uppercase;letter-s
 .hseg i.cur{background:var(--cur)}
 .cbig.run{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .cbig.run .ph{color:var(--accent)}
-.btn.hynext{display:grid;gap:2px;font-size:30px;padding:18px;width:100%}
-.btn.hynext small{font-family:var(--body);font-size:13px;text-transform:none;letter-spacing:0;font-weight:500;opacity:.9}
+.btn.hynext{display:grid;gap:4px;font-size:13px;letter-spacing:.18em;padding:16px 18px 18px;width:100%;line-height:1.1}
+.btn.hynext small{font-family:var(--display);font-size:30px;text-transform:uppercase;letter-spacing:.02em;font-weight:700;opacity:1;overflow-wrap:normal}
 .good{color:var(--cur)}
 .bad{color:var(--danger)}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
@@ -1630,7 +1630,7 @@ function vHyrox(){const s=S.session, h=s.hy, c=h.cfg, L=h.laps, head=bar(s.name)
   ${hySummary({...c,mode:c.mode,laps:L,total:h.total,complete:h.complete},s.id)}
   <div class="endzone"><button class="btn ok" data-act="askfinish">Bank session</button><button class="btn sm" data-act="hyundo">Undo last tap</button>${S.confirm==='discard'?`<div class="confirm">Discard? Nothing gets saved. <button class="btn dng sm" data-act="discard">Discard</button><button class="btn sm" data-act="cancel">Keep</button></div>`:'<button class="btn dngo" data-act="askdiscard">Discard</button>'}</div>`;
  const lap=L[h.i], nx=L[h.i+1], prev=h.i?L[h.i-1]:null, el=Date.now()-h.lapStart;
- const nxLabel=!nx?'Finish':nx.kind==='rox'?'Into Roxzone':nx.kind==='run'?'Start '+nx.label.toLowerCase():'Start '+nx.name;
+ const nxLabel=!nx?'Finish':nx.kind==='rox'?'Roxzone':nx.kind==='run'?nx.label:nx.name;
  return head+`<div class="hseg">${L.map((l,i)=>`<i class="k-${l.kind} ${i<h.i?'on':i===h.i?'cur':''}"></i>`).join('')}</div>
  <div class="cbig ${lap.kind==='st'?'work':lap.kind==='run'?'run':'rest'}">
   <div class="ph">${esc(lap.label)}${lap.kind!=='rox'?' · part '+(h.i+1)+' of '+L.length:''}</div>
@@ -2411,7 +2411,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.02.015454';
+ var APP_VERSION='2026.12.02.040032';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
