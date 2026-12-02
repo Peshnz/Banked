@@ -146,6 +146,7 @@ input.t,select.t{width:100%;background:var(--surface);border:1px solid var(--lin
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:14px}
 .chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pgf{margin:0 0 12px;scrollbar-width:none}.pgf .chip{max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pgc{margin-bottom:14px}
 .sl{overflow-y:auto;padding:6px max(16px,env(safe-area-inset-left,0px)) 16px max(16px,env(safe-area-inset-right,0px))}
 .opt{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:13px 2px;font-size:16px}
 .opt small{color:var(--muted);font-size:13px}
@@ -829,15 +830,16 @@ async function schedMarkDone(sid,k){const sc=store.items[sid]; if(!sc) return; i
 
 /* ---------- Calendar of scheduled and logged workouts ---------- */
 function vCal(){const m=new Date(S.calM||Date.now()); m.setDate(1); m.setHours(0,0,0,0); const y=m.getFullYear(), mo=m.getMonth(), first=new Date(y,mo,1), last=new Date(y,mo+1,0), todayK=dkey(Date.now()), sel=S.calDay||todayK;
- const occ=schedRange(first,last), byDay={}; occ.forEach(o=>{(byDay[o.k]=byDay[o.k]||{s:[],l:[]}).s.push(o);});
- store.list('session').forEach(x=>{const k=dkey(x.finished); if(x.finished>=first.getTime()&&x.finished<last.getTime()+864e5) (byDay[k]=byDay[k]||{s:[],l:[]}).l.push(x);});
+ const PN=Object.keys(progAll()).sort((a,b)=>a.localeCompare(b)); if(S.calProg&&!PN.includes(S.calProg)) S.calProg=''; const fp=S.calProg||'';
+ const occ=schedRange(first,last).filter(o=>inProg(o,fp)), byDay={}; occ.forEach(o=>{(byDay[o.k]=byDay[o.k]||{s:[],l:[]}).s.push(o);});
+ store.list('session').forEach(x=>{const k=dkey(x.finished); if(logInProg(x,fp)&&x.finished>=first.getTime()&&x.finished<last.getTime()+864e5) (byDay[k]=byDay[k]||{s:[],l:[]}).l.push(x);});
  const lead=(first.getDay()+6)%7, cells=[]; for(let i=0;i<lead;i++) cells.push('<span></span>');
  for(let d=1;d<=last.getDate();d++){const k=dkey(new Date(y,mo,d)), v=byDay[k]||{s:[],l:[]};
   cells.push(`<button class="cd${k===todayK?' td':''}${k===sel?' sel':''}" data-act="calday" data-k="${k}" aria-label="${new Date(y,mo,d).toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long'})}${v.s.length?', '+v.s.length+' scheduled':''}${v.l.length?', '+v.l.length+' logged':''}"><b>${d}</b><span class="cdots">${v.l.map(()=>'<i class="lg"></i>').join('')}${v.s.map(()=>'<i class="sc"></i>').join('')}</span></button>`);}
  const sk=kdate(sel), sv=byDay[sel]||{s:[],l:[]}, inMonth=sk.getMonth()===mo&&sk.getFullYear()===y;
- const sOcc=inMonth?sv.s:schedRange(sk,sk), sLog=inMonth?sv.l:store.list('session').filter(x=>dkey(x.finished)===sel);
- const seen=new Set(), upcoming=schedRange(kdate(todayK),new Date(kdate(todayK).getTime()+60*864e5)).filter(o=>!seen.has(o.sc.id)&&seen.add(o.sc.id));
- return bar('Workout Schedule')+`<div class="calh"><button class="ib" data-act="calm" data-d="-1" aria-label="Previous month">${ICON.back}</button><b>${m.toLocaleDateString('en-NZ',{month:'long',year:'numeric'})}</b><button class="ib" data-act="calm" data-d="1" aria-label="Next month" style="transform:scaleX(-1)">${ICON.back}</button></div>
+ const sOcc=inMonth?sv.s:schedRange(sk,sk).filter(o=>inProg(o,fp)), sLog=inMonth?sv.l:store.list('session').filter(x=>dkey(x.finished)===sel&&logInProg(x,fp));
+ const seen=new Set(), upcoming=schedRange(kdate(todayK),new Date(kdate(todayK).getTime()+60*864e5)).filter(o=>inProg(o,fp)&&!seen.has(o.sc.id)&&seen.add(o.sc.id));
+ return bar('Workout Schedule')+`${PN.length?`<div class="chips pgf" role="group" aria-label="Show program"><button class="chip ${fp?'':'on'}" data-act="calprog" data-p="" aria-pressed="${!fp}">All</button>${PN.map(n=>`<button class="chip ${n===fp?'on':''}" data-act="calprog" data-p="${esc(n)}" aria-pressed="${n===fp}">${esc(n)}</button>`).join('')}</div>${fp?pgmCard(fp):''}`:''}<div class="calh"><button class="ib" data-act="calm" data-d="-1" aria-label="Previous month">${ICON.back}</button><b>${m.toLocaleDateString('en-NZ',{month:'long',year:'numeric'})}</b><button class="ib" data-act="calm" data-d="1" aria-label="Next month" style="transform:scaleX(-1)">${ICON.back}</button></div>
  <div class="calg">${['M','T','W','T','F','S','S'].map(d=>`<span class="cw">${d}</span>`).join('')}${cells.join('')}</div>
  <div class="cleg"><span><i class="sc"></i>Scheduled</span><span><i class="lg"></i>Logged</span></div>
  <div class="sec"><h3>${dayLbl(sk)}</h3><button class="lnk" data-act="schedopen">+ Schedule</button></div>
@@ -847,6 +849,19 @@ function vCal(){const m=new Date(S.calM||Date.now()); m.setDate(1); m.setHours(0
  ${Object.keys(progList()).length?'<button class="btn dash" data-act="progopen" style="margin-top:16px">Schedule an imported program</button>':''}
  <div class="sec"><h3>All scheduled</h3><span>${upcoming.length}</span></div>
  ${upcoming.length?upcoming.slice(0,30).map(schedRow).join(''):'<p class="warn" style="margin:0">Nothing scheduled yet.</p>'}`;}
+
+/* ---------- Programs: workouts imported together share a program name ---------- */
+function progAll(){const m={}; store.list('template').forEach(t=>{if(t.program) (m[t.program]=m[t.program]||[]).push(t);}); return m;}
+function uniqProg(n){n=String(n||'').trim()||'My program'; const have=progAll(); if(!have[n]) return n; let i=2; while(have[n+' ('+i+')']) i++; return n+' ('+i+')';}
+const inProg=(o,p)=>!p||o.sc.prog===p||o.w.program===p;
+const logInProg=(x,p)=>!p||x.program===p||(store.items[x.templateId]||{}).program===p;
+function pgmCard(p){const T=progAll()[p]||[], ids=new Set(T.map(t=>t.id)), sc=store.list('sched').filter(x=>x.prog===p||ids.has(x.tid)), cd=S.progDel===p;
+ return `<div class="card pgc"><div class="meta" style="margin:0 0 4px">Program</div><h4 style="margin:0 0 4px">${esc(p)}</h4><div class="meta">${T.length} workout${T.length===1?'':'s'} · ${sc.length?sc.length+' schedule entr'+(sc.length===1?'y':'ies'):'not scheduled'}</div>
+  ${cd?`<p class="err" style="margin:12px 0 8px">Delete <b>${esc(p)}</b>? Its ${T.length} saved workout${T.length===1?'':'s'} and everything it has in your schedule will go. Workouts you've already logged stay in your history.</p><div class="row" style="flex-wrap:wrap"><button class="btn sm dng" data-act="progdelyes" data-p="${esc(p)}">Delete program</button><button class="btn sm" data-act="progdelno">Keep it</button></div>`
+  :`<div class="row" style="margin-top:12px;flex-wrap:wrap">${progList()[p]?`<button class="btn sm" data-act="progopen" data-p="${esc(p)}">${sc.length?'Reschedule':'Schedule'}</button>`:''}<button class="btn sm dngo" data-act="progdel" data-p="${esc(p)}">Delete program</button></div>`}</div>`;}
+async function progDelete(p){const T=progAll()[p]||[], ids=new Set(T.map(t=>t.id));
+ for(const x of store.list('sched').filter(x=>x.prog===p||ids.has(x.tid))) await store.del(x.id);
+ for(const t of T) await store.del(t.id);}
 
 /* ---------- Schedule a whole imported program ---------- */
 function progList(){const m={}; store.list('template').forEach(t=>{if(t.program&&(t.day>=0||t.week)) (m[t.program]=m[t.program]||[]).push(t);}); return m;}
@@ -870,7 +885,8 @@ function vProgSched(){const P=progList(), names=Object.keys(P); const ps=S.ps||(
  ${rec.map(t=>`<div class="srow"><div class="sday"><b>${t.day>=0?WD[t.day].slice(0,3):'—'}</b></div><span class="ssym">${pillSym(pilOfType(t.type||'weights'))}</span><div class="sname"><b>${esc(t.name)}</b><span>${t.day>=0?'Every '+WD[t.day]:'No day in the plan'}</span></div>${t.day>=0?'':`<select class="t pday" data-tid="${t.id}" style="width:auto;padding:8px"><option value="">Pick a day</option>${[1,2,3,4,5,6,0].map(d=>`<option value="${d}" ${String(ex[t.id])===String(d)?'selected':''}>${WD[d]}</option>`).join('')}</select>`}</div>`).join('')||'<p class="warn" style="margin:0">None</p>'}
  ${wkd.length?`<div class="sec"><h3>Week by week</h3><span>${wkd.length}</span></div>${wkd.map(t=>`<div class="srow"><div class="sday"><b>Week ${t.week}</b><span>${dayName(t)}</span></div><div class="sname"><b>${esc(t.name)}</b></div></div>`).join('')}`:''}
  <p class="warn" style="margin:12px 0 0">${plan.out.length} schedule entr${plan.out.length===1?'y':'ies'}. You can skip or remove any of them later.${existing?` This program already has ${existing} entr${existing===1?'y':'ies'} in your schedule; adding again replaces them.`:''}</p>
- <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn pri" data-act="psgo" ${plan.out.length?'':'disabled'}>Add to Workout Schedule</button><button class="btn" data-act="nav" data-v="home">Not now</button>${existing?'<button class="btn dngo" data-act="psclear">Remove from schedule</button>':''}</div>`;}
+ <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn pri" data-act="psgo" ${plan.out.length?'':'disabled'}>Add to Workout Schedule</button><button class="btn" data-act="nav" data-v="home">Not now</button>${existing?'<button class="btn dngo" data-act="psclear">Remove from schedule</button>':''}</div>
+ ${pgmCard(ps.prog)}`;}
 
 const SYM={lift:'<svg viewBox="0 0 40 24"><path d="M9 12H31" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect fill="currentColor" x="4" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="32" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="9.5" y="7" width="3" height="10" rx="1.2"/><rect fill="currentColor" x="27.5" y="7" width="3" height="10" rx="1.2"/></svg>',move:'<svg viewBox="0 0 40 24"><path d="M2 8H21M6 16H23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><circle fill="currentColor" cx="31" cy="12" r="6.5"/></svg>',flow:'<svg viewBox="0 0 40 24"><path d="M3 16C9 3 14 3 20 12C26 21 31 21 37 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'};
 const PILLARS=[{k:'lift',n:'Lift',d:'Weights & Strength',cats:['weights']},{k:'move',n:'Move',d:'Run, Ride, Row, Swim',cats:['cardio']},{k:'flow',n:'Flow',d:'Yoga & Mobility',cats:['yoga']},{k:'hybrid',n:'Hybrid',d:'Mixed, Circuits, Hyrox',cats:['mixed','circuit','hyrox']}];
@@ -1366,7 +1382,8 @@ function parseImport(text){
  return {program,workouts:out,newEx,matched};
 }
 function impPreview(r){const W=r.workouts.length, E=r.workouts.reduce((a,w)=>a+w.exercises.length,0)+r.workouts.filter(w=>w.hyrox).length;
- return `<div class="card"><h4>${esc(r.program||'Imported plan')}</h4><div class="meta">${W} workout${W>1?'s':''} · ${E} exercises</div>
+ if(S.imp.name==null) S.imp.name=uniqProg(r.program||'My program');
+ return `<div class="card"><label class="f" style="margin:0 0 10px"><span>Program name</span><input class="t" id="imp_name" maxlength="60" value="${esc(S.imp.name)}" placeholder="e.g. 12-week 5K"></label><p class="warn" style="margin:-4px 0 12px">All ${W} workout${W>1?'s':''} are kept together under this name, so you can filter the calendar by it or delete the whole program later.</p><div class="meta">${W} workout${W>1?'s':''} · ${E} exercises</div>
   <ul class="impl">${r.workouts.map(w=>`<li><b>${esc(w.name)}</b><span>${w.hyrox?esc(hyLabel(w.hyrox)):w.exercises.length+' exercises'}</span></li>`).join('')}</ul>
   ${r.newEx.length?`<p style="margin:14px 0 6px"><b>${r.newEx.length} new exercise${r.newEx.length>1?'s':''} will be added to your library</b></p><ul class="impl">${r.newEx.map(x=>`<li>${esc(x.name)}<span>${esc(x.muscle)} · ${x.load==='cardio'?'Cardio':x.load==='bw'?'Bodyweight':'Weighted'}${x.equip.length?' · '+esc(eqText(x.equip)):''}</span></li>`).join('')}</ul>`:'<p class="warn" style="margin-top:12px">Every exercise is already in your library.</p>'}
  </div><div class="endzone"><button class="btn pri" data-act="impgo">Import ${W} workout${W>1?'s':''}</button><button class="btn" data-act="impreset">Start over</button></div>`;}
@@ -1384,9 +1401,9 @@ function vImport(){const r=S.imp||(S.imp={text:'',res:null,err:''});
 async function impCommit(){let r; try{r=parseImport(S.imp.text);}catch(e){S.imp.err=e.message; S.imp.res=null; render(); return;}
  const have=new Set(lib().map(x=>x.name)); const add=r.newEx.filter(x=>!have.has(x.name));
  if(add.length) await saveCfg({lib:[...lib(),...add]});
- const now=Date.now();
- for(const [i,w] of r.workouts.entries()) await store.put({id:uid('w_'),kind:'template',type:w.type||'weights',...(w.circuit?{circuit:w.circuit}:{}),...(w.hyrox?{hyrox:w.hyrox}:{}),name:w.name,notes:w.notes,program:r.program||'',week:w.week||0,day:w.day==null?-1:w.day,imported:true,created:now+i,updated:now-i,exercises:w.exercises});
- S.imp={text:'',res:null,err:''}; if(r.workouts.some(w=>w.day>=0||w.week)){S.ps={prog:r.program||''}; S.stack=['home']; S.view='progsched'; render(); window.scrollTo(0,0); toast('Imported '+r.workouts.length+' workouts. Now pick when the program starts.'); return;} S.stack=[]; S.view='home'; render(); window.scrollTo(0,0); {const c={}; r.workouts.forEach(w=>{const k=PILLARS.find(p=>p.k===pilOfType(w.type||'weights')).n; c[k]=(c[k]||0)+1;}); setTimeout(()=>toast('In '+Object.entries(c).map(([k,v])=>k+': '+v).join(' · ')),2300);}
+ const now=Date.now(), pname=uniqProg((S.imp.name||'').trim()||r.program||'My program');
+ for(const [i,w] of r.workouts.entries()) await store.put({id:uid('w_'),kind:'template',type:w.type||'weights',...(w.circuit?{circuit:w.circuit}:{}),...(w.hyrox?{hyrox:w.hyrox}:{}),name:w.name,notes:w.notes,program:pname,week:w.week||0,day:w.day==null?-1:w.day,imported:true,created:now+i,updated:now-i,exercises:w.exercises});
+ S.imp={text:'',res:null,err:''}; if(r.workouts.some(w=>w.day>=0||w.week)){S.ps={prog:pname}; S.stack=['home']; S.view='progsched'; render(); window.scrollTo(0,0); toast('Imported '+r.workouts.length+' workouts. Now pick when the program starts.'); return;} S.stack=[]; S.view='home'; render(); window.scrollTo(0,0); {const c={}; r.workouts.forEach(w=>{const k=PILLARS.find(p=>p.k===pilOfType(w.type||'weights')).n; c[k]=(c[k]||0)+1;}); setTimeout(()=>toast('In '+Object.entries(c).map(([k,v])=>k+': '+v).join(' · ')),2300);}
  toast(`Imported ${r.workouts.length} workout${r.workouts.length>1?'s':''}${add.length?` and ${add.length} new exercise${add.length>1?'s':''}`:''}`);}
 
 
@@ -2078,7 +2095,7 @@ function phFromLast(e){const p=lastFor(e.name);
  if(p&&p[0]&&p[0].mode) e.bwMode=p[0].mode;}
 function startFrom(w,ft){
  if(w&&w.circuit){w=clone(w); w.exercises.forEach(e=>{const t=e.sets[0]||blankSet(e); e.sets=Array.from({length:w.circuit.rounds},()=>clone(t));});}
- S.session={id:uid('s_'),kind:'session',type:w?w.type:(ft||'mixed'),templateId:w?w.id:null,name:w?w.name:(ft==='weights'?'Lift Freestyle':ft==='cardio'?'Move Freestyle':'Hybrid Freestyle'),freestyle:!w,started:Date.now(),bw:'',phBw:(store.list('session').filter(x=>x.bw).sort((a,b)=>b.finished-a.finished)[0]||{}).bw||'',
+ S.session={id:uid('s_'),kind:'session',type:w?w.type:(ft||'mixed'),templateId:w?w.id:null,...(w&&w.program?{program:w.program}:{}),name:w?w.name:(ft==='weights'?'Lift Freestyle':ft==='cardio'?'Move Freestyle':'Hybrid Freestyle'),freestyle:!w,started:Date.now(),bw:'',phBw:(store.list('session').filter(x=>x.bw).sort((a,b)=>b.finished-a.finished)[0]||{}).bw||'',
   exercises:w?planToSession(w):[]};
  if(w&&w.circuit) S.session.circuit={...clone(w.circuit),phase:'ready',round:0,st:0};
  if(w&&w.hyrox) S.session.hy={cfg:clone(w.hyrox),laps:hyLaps(w.hyrox),i:0,phase:'ready'};
@@ -2153,7 +2170,11 @@ document.addEventListener('click',async ev=>{
    for(const o of plan.out) await store.put({id:uid('sc_'),kind:'sched',tid:o.t.id,date:o.date,time:'',weekly:o.weekly,until:o.until||'',done:[],prog:ps.prog,created:Date.now()});
    S.calDay=ps.start||nextMonday(); S.calM=kdate(S.calDay).getTime(); S.stack=['home']; S.view='cal'; render(); window.scrollTo(0,0); toast(ps.prog+' scheduled'); break;}
   case 'psclear': {for(const x of store.list('sched').filter(x=>x.prog===S.ps.prog)) await store.del(x.id); render(); toast('Program removed from your schedule'); break;}
-  case 'progopen': S.ps={}; go('progsched'); break;
+  case 'progopen': S.ps=b.dataset.p?{prog:b.dataset.p}:{}; S.progDel=null; go('progsched'); break;
+  case 'calprog': S.calProg=b.dataset.p; S.progDel=null; render(); break;
+  case 'progdel': S.progDel=b.dataset.p; render(); break;
+  case 'progdelno': S.progDel=null; render(); break;
+  case 'progdelyes': {const p=b.dataset.p; await progDelete(p); S.progDel=null; if(S.calProg===p) S.calProg=''; if(S.view==='progsched'){S.stack=['home']; S.view='cal';} render(); window.scrollTo(0,0); toast(p+' deleted'); break;}
   case 'calm': {const d=new Date(S.calM||Date.now()); d.setDate(1); d.setMonth(d.getMonth()+ +b.dataset.d); S.calM=d.getTime(); render(); break;}
   case 'calday': S.calDay=b.dataset.k; S.schedForm=null; render(); break;
   case 'schedsave': {const tid=document.getElementById('sc_tid').value, date=document.getElementById('sc_date').value, time=document.getElementById('sc_time').value, weekly=document.getElementById('sc_wk').checked;
@@ -2343,7 +2364,8 @@ document.addEventListener('input',ev=>{
  const el=ev.target;
  if(el.id==='pq'){S.pick.q=el.value; S.pick.addOpen=false; drawPicker(true); return;}
  if(el.id==='le_name'){const w=document.getElementById('le_angw'); if(w) w.hidden=!isAngled({name:el.value}); return;}
- if(el.id==='imptext'){S.imp.text=el.value; if(S.imp.res||S.imp.err){S.imp.res=null; S.imp.err=''; render(); const t=document.getElementById('imptext'); if(t){t.focus(); t.setSelectionRange(t.value.length,t.value.length);}} return;}
+ if(el.id==='imp_name'){S.imp.name=el.value; return;}
+ if(el.id==='imptext'){S.imp.text=el.value; if(S.imp.res||S.imp.err){S.imp.res=null; S.imp.err=''; S.imp.name=null; render(); const t=document.getElementById('imptext'); if(t){t.focus(); t.setSelectionRange(t.value.length,t.value.length);}} return;}
  if(el.id==='balbw'){const v=el.value.replace(/[^0-9.]/g,''); clearTimeout(S._bb); S._bb=setTimeout(()=>saveCfg({bal:{...balCfg(),bw:toKg(v)}}),400); return;}
  if(el.id==='pname'){const P=clone(eqProfiles()), pr=P.find(x=>x.id===(S.pedit||activeProf())); if(pr){pr.n=el.value.trim()||'Profile'; clearTimeout(S._pn); S._pn=setTimeout(()=>saveProfiles(P),400);} return;}
  if(el.id==='rpq'){S.rp.q=el.value; updateRp(); return;}
@@ -2389,7 +2411,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.02.014951';
+ var APP_VERSION='2026.12.02.015454';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
