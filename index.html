@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Saira:wght@300;400;500;600&family=IBM+Plex+Mono:wght@500;600&family=Montserrat:wght@300&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Saira:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Montserrat:wght@300&display=swap">
 <style>
 /* Layout: single narrow column like a phone app; sticky top bar, stacked screens, one primary action per screen. Plate colours mark workout categories. */
 :root{
@@ -24,7 +24,7 @@
   --p-red:#B4513B; --p-blue:#4A78B0; --p-yellow:#C29A45; --p-green:#4A8553; --p-black:#2C2924; --p-grey:#8E887B; --p-purple:#80659F;
   --display:"Chakra Petch","Arial Narrow",Arial,sans-serif;
   --body:"Saira",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --mono:"DM Mono",ui-monospace,Menlo,Consolas,monospace;
   --r:10px;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -132,6 +132,20 @@ input.t,select.t{width:100%;background:var(--surface);border:1px solid var(--lin
 .card .exlist{font-size:14px;margin:0 0 12px;color:var(--fg)}
 .card .acts{display:flex;gap:8px;flex-wrap:wrap}
 .card .acts button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:600;font-size:14px}
+.card .tacts{flex-wrap:nowrap;gap:6px}
+.card .tacts button{flex:1 1 0;min-width:0;padding:9px 4px;font-size:13px;white-space:nowrap;text-align:center}
+.card .tacts .go{flex:1.3 1 0}
+.card .tacts .ic{flex:0 0 40px;display:grid;place-items:center;padding:0}
+.card .tacts .ic svg{width:18px;height:18px}
+details.exprev{margin:0 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+details.exprev summary{cursor:pointer;padding:9px 12px;font-size:14px;font-weight:600;list-style:none;display:flex;align-items:center;justify-content:space-between}
+details.exprev summary::-webkit-details-marker{display:none}
+details.exprev summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+details.exprev[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+details.exprev ol{margin:0;padding:0 12px 10px;list-style:none;display:grid;gap:6px;font-size:14px}
+details.exprev li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:6px}
+details.exprev li span{flex:1;min-width:0}
+details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12px;white-space:nowrap}
 .card .acts .go{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 .empty{text-align:center;padding:36px 12px;color:var(--muted)}
 .empty b{display:block;font-family:var(--display);font-size:26px;color:var(--fg);text-transform:uppercase;margin-bottom:6px}
@@ -340,6 +354,7 @@ details.yfil summary{font-family:var(--display);text-transform:uppercase;letter-
 .pbar{display:flex;align-items:center;gap:10px;padding-block:12px 4px;overflow:hidden}
 .pbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;white-space:nowrap}
 .pbar .chips{flex-wrap:nowrap;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.pbar.insh{padding-block:8px 0}
 .pbar .chip.add{font-weight:700;min-width:36px}
 .pedw{border-top:1px solid var(--line);margin-top:12px}
 .pop h4{margin:0}
@@ -451,6 +466,11 @@ tr.dadd .lnk{font-size:14px;margin-right:16px;padding:6px 0}
 .pill .pd{font-size:14px;color:var(--fg);opacity:.85}
 .pill small{font-size:12px;color:var(--muted);margin-top:auto;padding-top:6px}
 .pillars+.menu{margin-top:14px}
+.mbtn .bsym,.cat .bsym{color:var(--gold)}.bsym .hsym{color:inherit}
+.pbar{margin-bottom:8px}
+.bsym{margin:0;height:40px;width:48px;justify-content:center;flex:none}.bsym svg{width:44px;height:27px}.bsym .hsym svg{width:22px;height:14px}
+.cat .bsym{height:30px;width:auto;justify-content:flex-start}.cat .bsym svg{width:40px;height:24px}
+.dsym{display:inline-flex;color:var(--gold)}.dsym svg{width:28px;height:17px;overflow:visible}
 .llv{margin-bottom:18px;border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
 .llv .psym{margin:0;height:auto;color:var(--gold)!important}
 .llv .psym svg{width:44px;height:27px;overflow:visible}
@@ -556,6 +576,7 @@ const ICON={
  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>',
  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>',
  heartOn:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>',
+ trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>',
  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 };
 const CATS=[
@@ -709,7 +730,7 @@ function paceText(e,x){const p=profOf(e); if(!p.pace) return ''; const d=+val(x,
 function fmtDistM(m,e){const u=e?unitOf(e):((cfg().units||{}).long||'km'); if(u==='m'||u==='yd') return Math.round(m/UNIT_M[u]).toLocaleString('en-NZ')+' '+u; return trim2(m/UNIT_M[u||'km'])+' '+(u||'km');}
 const ctxBase=()=>(target()||{}).type||'weights';
 const ctxType=()=>(S.pick&&S.pick.kind)||ctxBase();
-function addBtns(){return ctxBase()==='mixed'?`<div class="addrow"><button class="btn dash" data-act="pick" data-k="weights">+ Weights exercise</button><button class="btn dash" data-act="pick" data-k="cardio">+ Cardio</button></div>`:'<button class="btn dash" data-act="pick">+ Add exercise</button>';}
+function addBtns(){return ctxBase()==='mixed'?`<div class="addrow"><button class="btn dash" data-act="pick" data-k="weights">${dsym('lift')}Weights exercise</button><button class="btn dash" data-act="pick" data-k="cardio">${dsym('move')}Cardio</button></div>`:`<button class="btn dash" data-act="pick">${dsym('plus')}Add exercise</button>`;}
 /* How often each exercise appears in banked sessions (and saved plans), for "most used first" */
 function useCounts(){const c=new Map(); store.list('session').forEach(s=>s.exercises.forEach(e=>{if(e.sets.some(x=>x.done)) c.set(e.name,(c.get(e.name)||0)+1);})); store.list('template').forEach(w=>(w.exercises||[]).forEach(e=>c.set(e.name,(c.get(e.name)||0)+0.5))); return c;}
 const ctxOk=x=>{const t=ctxType(); if(t==='weights') return x.load!=='cardio'; if(t==='cardio') return x.load==='cardio'; return true;};
@@ -789,8 +810,8 @@ function bar(title,showBack=true){
 }
 
 /* ---------- Views ---------- */
-function profBar(){const P=eqProfiles(), act=activeProf();
- return `<div class="pbar"><span class="pbl">Training at</span><div class="chips">${P.map(x=>`<button class="chip ${x.id===act?'on':''}" data-act="puseh" data-id="${x.id}" aria-pressed="${x.id===act}">${esc(x.n)}</button>`).join('')}<button class="chip ${act==='all'?'on':''}" data-act="puseh" data-id="all" aria-pressed="${act==='all'}">Any</button><button class="chip add" data-act="paddh" aria-label="Add or edit equipment profiles">+</button></div></div>`;}
+function profBar(inSheet){const P=eqProfiles(), act=activeProf();
+ return `<div class="pbar${inSheet?' insh':''}"><span class="pbl">Training at</span><div class="chips">${P.map(x=>`<button class="chip ${x.id===act?'on':''}" data-act="puseh" data-id="${x.id}" aria-pressed="${x.id===act}">${esc(x.n)}</button>`).join('')}<button class="chip ${act==='all'?'on':''}" data-act="puseh" data-id="all" aria-pressed="${act==='all'}">Any</button>${inSheet?'':'<button class="chip add" data-act="paddh" aria-label="Add or edit equipment profiles">+</button>'}</div></div>`;}
 /* ---------- Scheduled workouts (stored as kind:'sched': {tid, date YYYY-MM-DD, time, weekly, done:[dates]}) ---------- */
 const dkey=t=>{const d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const kdate=k=>{const [y,m,d]=String(k).split('-').map(Number); return new Date(y,(m||1)-1,d||1);};
@@ -846,7 +867,7 @@ function vCal(){const m=new Date(S.calM||Date.now()); m.setDate(1); m.setHours(0
  ${S.schedForm?schedForm():''}
  ${sOcc.map(schedRow).join('')}${sLog.map(x=>`<button class="srow lgrow" data-act="hist" data-id="${x.id}"><div class="sday"><b>Logged</b><span>${new Date(x.finished).toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit'})}</span></div><span class="ssym">${pillSym(x.yoga?'flow':pilOfType(x.type||'weights'))}</span><div class="sname"><b>${esc(x.name)}</b><span>${x.yoga?'Flow':PILLARS.find(p=>p.k===pilOfType(x.type||'weights')).n}</span></div><span class="chev">${ICON.right}</span></button>`).join('')}
  ${!sOcc.length&&!sLog.length&&!S.schedForm?'<p class="warn" style="margin:6px 0 0">Nothing on this day.</p>':''}
- ${Object.keys(progList()).length?'<button class="btn dash" data-act="progopen" style="margin-top:16px">Schedule an imported program</button>':''}
+ ${Object.keys(progList()).length?'<button class="btn dash" data-act="progopen" style="margin-top:16px">'+dsym('cal')+'Schedule an imported program</button>':''}
  <div class="sec"><h3>All scheduled</h3><span>${upcoming.length}</span></div>
  ${upcoming.length?upcoming.slice(0,30).map(schedRow).join(''):'<p class="warn" style="margin:0">Nothing scheduled yet.</p>'}`;}
 
@@ -890,32 +911,35 @@ function vProgSched(){const P=progList(), names=Object.keys(P); const ps=S.ps||(
 
 const SYM={lift:'<svg viewBox="0 0 40 24"><path d="M9 12H31" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect fill="currentColor" x="4" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="32" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="9.5" y="7" width="3" height="10" rx="1.2"/><rect fill="currentColor" x="27.5" y="7" width="3" height="10" rx="1.2"/></svg>',move:'<svg viewBox="0 0 40 24"><path d="M2 8H21M6 16H23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><circle fill="currentColor" cx="31" cy="12" r="6.5"/></svg>',flow:'<svg viewBox="0 0 40 24"><path d="M3 16C9 3 14 3 20 12C26 21 31 21 37 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'};
 const PILLARS=[{k:'lift',n:'Lift',d:'Weights & Strength',cats:['weights']},{k:'move',n:'Move',d:'Run, Ride, Row, Swim',cats:['cardio']},{k:'flow',n:'Flow',d:'Yoga & Mobility',cats:['yoga']},{k:'hybrid',n:'Hybrid',d:'Mixed, Circuits, Hyrox',cats:['mixed','circuit','hyrox']}];
+Object.assign(SYM,{circuit:'<svg viewBox="0 0 40 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M27.5 7.5A8 8 0 1 0 28 15.5"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M28.5 2.8V8H23.3"/><circle fill="currentColor" cx="20" cy="12" r="2.4"/></svg>',hyrox:'<svg viewBox="0 0 40 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55" d="M2 12H38"/><rect fill="currentColor" x="9" y="6.5" width="7" height="11" rx="1.5"/><rect fill="currentColor" x="24" y="6.5" width="7" height="11" rx="1.5"/></svg>',crossfit:'<svg viewBox="0 0 40 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 11V8.5a5 5 0 0 1 10 0V11"/><circle fill="currentColor" cx="20" cy="15.5" r="6.5"/></svg>',free:'<svg viewBox="0 0 40 24"><path fill="currentColor" d="M17 2.5l2.4 6.8 6.8 2.4-6.8 2.4L17 20.9l-2.4-6.8-6.8-2.4 6.8-2.4z"/><path fill="currentColor" opacity=".6" d="M30 3l1.1 3 3 1.1-3 1.1-1.1 3-1.1-3-3-1.1 3-1.1z"/><circle fill="currentColor" opacity=".6" cx="31" cy="18" r="1.8"/></svg>',play:'<svg viewBox="0 0 40 24"><circle fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" cx="20" cy="12" r="10"/><path fill="currentColor" d="M17 7.3L25.5 12 17 16.7z"/></svg>',log:'<svg viewBox="0 0 40 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55" d="M4 6H21M4 12H21M4 18H15"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M25 12.5l4 4 8-9"/></svg>',lib:'<svg viewBox="0 0 40 24"><circle fill="currentColor" cx="6" cy="6" r="2"/><circle fill="currentColor" cx="6" cy="12" r="2"/><circle fill="currentColor" cx="6" cy="18" r="2"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55" d="M12 6H34M12 12H30M12 18H26"/></svg>',imp:'<svg viewBox="0 0 40 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 2.5V14M14.5 9L20 14.5 25.5 9"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55" d="M8 15v5h24v-5"/></svg>',cal:'<svg viewBox="0 0 40 24"><rect fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x="9" y="4" width="22" height="17" rx="2.5"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 9.5H31M15 2v4M25 2v4"/><circle fill="currentColor" cx="20" cy="15" r="2"/></svg>',plus:'<svg viewBox="0 0 40 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M20 4.5v15M12.5 12h15"/></svg>',goal:'<svg viewBox="0 0 40 24"><circle fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55" cx="20" cy="12" r="10"/><circle fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" cx="20" cy="12" r="5.5"/><circle fill="currentColor" cx="20" cy="12" r="2"/></svg>',auto:'<svg viewBox="0 0 40 24"><path fill="currentColor" d="M14 3.5l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M25 8h9M25 13h7M25 18h9" opacity=".55"/></svg>'});
+SYM.mixed='<span class="hsym">'+SYM.lift+SYM.move+'</span>';SYM.weights=SYM.lift;SYM.cardio=SYM.move;SYM.yoga=SYM.flow;
+const bsym=k=>`<span class="psym bsym">${SYM[k]||SYM.lift}</span>`, dsym=k=>`<span class="dsym">${SYM[k]}</span>`;
 function pillSym(k){return k==='hybrid'?`<span class="hsym">${SYM.lift}${SYM.move}${SYM.flow}</span>`:SYM[k];}
-function pillSub(p){if(p.k==='flow') return YOGA_V.length+' follow-along videos'; const n=p.cats.reduce((a,c)=>a+tplsOf(c).length,0); return n?n+' saved workout'+(n>1?'s':''):'Popular workouts ready';}
+function pillSub(p){if(p.k==='flow') return YOGA_V.length+' follow-along videos'; const n=p.cats.reduce((a,c)=>a+tplsOf(c).length,0); return n?n+' saved workout'+(n>1?'s':''):(showOn('pop')?'Popular workouts ready':'No saved workouts yet');}
 function vHome(){
  const t=store.list('template'), s=store.list('session');
  const wk=Date.now()-7*864e5;
  const thisWeek=s.filter(x=>x.finished>wk).length;
  const vol=s.filter(x=>x.finished>wk).reduce((a,x)=>a+volume(x),0);
  const today=new Date().toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long'});
- const resume=S.session?`<button class="mbtn" data-act="resume" style="border-color:var(--cur)"><div class="plate" style="--c:var(--cur)"></div><div class="txt"><b>Resume workout</b><span>${esc(S.session.name)} · started ${new Date(S.session.started).toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit'})}</span></div></button>`:'';
- return profBar()+`<div class="hero"><div class="hrow" style="align-items:center"><div class="date">${esc(today)}</div><button class="gear" data-act="nav" data-v="settings" aria-label="Settings">${ICON.gear}</button></div><div class="logo" role="img" aria-label="LMF: Lift, Move, Flow"><div class="lmf"><div><svg viewBox="0 0 40 24"><path d="M9 12H31" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect fill="currentColor" x="4" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="32" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="9.5" y="7" width="3" height="10" rx="1.2"/><rect fill="currentColor" x="27.5" y="7" width="3" height="10" rx="1.2"/></svg><span>L</span></div><i></i><div><svg viewBox="0 0 40 24"><path d="M2 8H21M6 16H23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><circle fill="currentColor" cx="31" cy="12" r="6.5"/></svg><span>M</span></div><i></i><div><svg viewBox="0 0 40 24"><path d="M3 16C9 3 14 3 20 12C26 21 31 21 37 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>F</span></div></div></div><p>${store.mode==='loading'?'Loading your workouts…':'<span class="slogan">Lift<i></i>Move<i></i>Flow</span>'}</p></div>
+ const resume=S.session?`<button class="mbtn" data-act="resume" style="border-color:var(--cur)">${bsym('play')}<div class="txt"><b>Resume workout</b><span>${esc(S.session.name)} · started ${new Date(S.session.started).toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit'})}</span></div></button>`:'';
+ return `<div class="hero"><div class="hrow" style="align-items:center"><div class="date">${esc(today)}</div><button class="gear" data-act="nav" data-v="settings" aria-label="Settings">${ICON.gear}</button></div><div class="logo" role="img" aria-label="LMF: Lift, Move, Flow"><div class="lmf"><div><svg viewBox="0 0 40 24"><path d="M9 12H31" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect fill="currentColor" x="4" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="32" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="9.5" y="7" width="3" height="10" rx="1.2"/><rect fill="currentColor" x="27.5" y="7" width="3" height="10" rx="1.2"/></svg><span>L</span></div><i></i><div><svg viewBox="0 0 40 24"><path d="M2 8H21M6 16H23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><circle fill="currentColor" cx="31" cy="12" r="6.5"/></svg><span>M</span></div><i></i><div><svg viewBox="0 0 40 24"><path d="M3 16C9 3 14 3 20 12C26 21 31 21 37 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>F</span></div></div></div><p>${store.mode==='loading'?'Loading your workouts…':'<span class="slogan">Lift<i></i>Move<i></i>Flow</span>'}</p></div>
  ${S.session?`<div class="menu">${resume}</div>`:''}
  ${schedSection()}
  <div class="pillars">${PILLARS.map(p=>`<button class="pill" data-act="pillar" data-p="${p.k}"><span class="psym">${pillSym(p.k)}</span><b>${p.n}</b><span class="pd">${esc(p.d)}</span><small>${esc(pillSub(p))}</small></button>`).join('')}</div>
- <div class="menu"><button class="mbtn" data-act="nav" data-v="history"><div class="plate" style="--c:var(--p-green)"></div><div class="txt"><b>Logged Workouts</b><span>${s.length?s.length+' logged session'+(s.length>1?'s':''):'Every finished session lands here'}</span></div></button>
+ <div class="menu"><button class="mbtn" data-act="nav" data-v="history">${bsym('log')}<div class="txt"><b>Logged Workouts</b><span>${s.length?s.length+' logged session'+(s.length>1?'s':''):'Every finished session lands here'}</span></div></button>
  </div>
- ${muscleCard('mloadh')}
+ ${showOn('muscle')?muscleCard('mloadh'):''}
 
- ${weekCard()}
- <div class="stats"><div><b>${thisWeek}</b><span>Last 7 days</span></div><div><b>${fmtVol(vol,true)}</b><span>Volume</span></div><div><b>${s.length}</b><span>All time</span></div></div>
- <div id="schedbox" style="margin-top:18px">${S.schedForm?schedForm():`<button class="btn dash" data-act="nav" data-v="cal">Workout Schedule</button><button class="btn dash" data-act="schedopen" style="margin-top:10px">+ Schedule a workout</button>`}</div>
- <button class="btn dash" data-act="nav" data-v="import" style="margin-top:10px">Import a plan from AI</button>`;
+ ${showOn('week')?weekCard():''}
+ ${showOn('stats')?`<div class="stats"><div><b>${thisWeek}</b><span>Last 7 days</span></div><div><b>${fmtVol(vol,true)}</b><span>Volume</span></div><div><b>${s.length}</b><span>All time</span></div></div>`:''}
+ <div id="schedbox" style="margin-top:18px">${S.schedForm?schedForm():`<button class="btn dash" data-act="nav" data-v="cal">${dsym('cal')}Workout Schedule</button><button class="btn dash" data-act="schedopen" style="margin-top:10px">${dsym('cal')}Schedule a workout</button>`}</div>
+ ${showOn('ai')?`<button class="btn dash" data-act="nav" data-v="import" style="margin-top:10px">${dsym('free')}Import a plan from AI</button>`:''}`;
 }
 
 function vCreate(){
  return bar('Create Workout')+`<p style="margin:0 0 14px;color:var(--muted)">Choose a category. CrossFit is coming in a later stage.</p>
- <div class="cats">${CATS.map(c=>`<button class="cat" ${c.ready?`data-act="newplan" data-k="${c.k}"`:'disabled'}><div class="plate" style="--c:${c.c}${/yellow/.test(c.c)?';--d:var(--fg)':''}"></div><div><b>${c.n}</b><br><small>${c.d}</small></div><span class="tag ${c.ready?'on':''}">${c.ready?'Ready':'Soon'}</span></button>`).join('')}</div>`;
+ <div class="cats">${CATS.map(c=>`<button class="cat" ${c.ready?`data-act="newplan" data-k="${c.k}"`:'disabled'}>${bsym(c.k)}<div><b>${c.n}</b><br><small>${c.d}</small></div><span class="tag ${c.ready?'on':''}">${c.ready?'Ready':'Soon'}</span></button>`).join('')}</div>`;
 }
 
 /* ---------- Supersets: ex.ss = linked to the next exercise ---------- */
@@ -994,21 +1018,28 @@ function vBuild(){
  return bar(d.editing?'Edit Workout':`New ${(CATS.find(c=>c.k===d.type)||{n:'Weights'}).n} Workout`)+`
  <label class="f"><span>Workout name</span><input class="t" id="wname" data-f="name" value="${esc(d.name)}" placeholder="${d.type==='cardio'?'e.g. Tempo Run':d.type==='mixed'?'e.g. Lift + Row':'e.g. Push Day A'}" autocomplete="off"></label>
  <label class="f"><span>Notes (optional)</span><input class="t" id="wnotes" data-f="notes" value="${esc(d.notes)}" placeholder="Warm-up, cues, tempo…" autocomplete="off"></label>
+ ${profBar()}
  <div class="sec"><h3>Exercises</h3><span>${d.exercises.length} ex · ${sets} sets</span></div>
  ${withSupersets(d.exercises,(e,i,inf)=>exCardPlan(e,i,d.exercises.length,inf))}
  ${addBtns()}
  <div class="dock"><div><button class="btn pri" data-act="saveplan" ${d.name.trim()&&d.exercises.length?'':'disabled'}>Save workout</button></div></div>`;
 }
 
+function tplPreview(w){
+ if(w.hyrox) return `<details class="exprev"><summary>Preview</summary><p class="exlist" style="margin:8px 0 0">${esc(hyDesc(w.hyrox))}</p></details>`;
+ const L=w.exercises, info=ssInfo(L);
+ const row=(e,k)=>{const n=e.sets.length, r=e.sets.map(x=>x.reps).filter(x=>x!==''&&x!=null), same=r.length===n&&r.every(x=>x==r[0]);
+  return `<li>${ssTag(info[k])}<span>${esc(dispName(e))}</span><small>${same?n+' × '+esc(r[0]):n+' set'+(n===1?'':'s')}</small></li>`;};
+ return `<details class="exprev"><summary>Preview · ${L.length} ${w.circuit?'station':'exercise'}${L.length===1?'':'s'}</summary><ol>${L.map(row).join('')}</ol></details>`;}
 function tplCard(w){
   const sets=w.exercises.reduce((a,e)=>a+e.sets.length,0);
   const conf=S.confirm===w.id;
   return `<div class="card" data-id="${w.id}"><h4>${esc(w.name)}</h4>
    <div class="meta">${w.program?`<span class="tag">${esc(w.program)}</span>`:`<span class="tag">${esc(w.type)}</span>`} ${w.hyrox?esc(hyLabel(w.hyrox)):w.circuit?`${w.exercises.length} stations · ${w.circuit.rounds} rounds · ${CFMT[w.circuit.format]}`:`${w.exercises.length} exercises · ${sets} sets`}${w.lastDone?' · last done '+fmtDate(w.lastDone):''}</div>
-   <p class="exlist">${w.hyrox?esc(hyDesc(w.hyrox)):w.exercises.map((e,k)=>esc(dispName(e))+(k<w.exercises.length-1?(e.ss?' + ':' · '):'')).join('')}</p>
+   ${tplPreview(w)}
    ${S.confirm==='start:'+w.id&&S.session?`<div class="confirm"><span style="flex-basis:100%"><b>${esc(S.session.name)}</b> is still in progress.</span><button class="btn sm" data-act="resume">Resume it</button><button class="btn dng sm" data-act="replacestart">Discard it &amp; start</button><button class="lnk" style="color:var(--muted)" data-act="cancel">Cancel</button></div>`:
    conf?`<div class="confirm">Delete this plan? Your history stays. <button class="lnk dng" data-act="delplan">Delete</button><button class="lnk" style="color:var(--muted)" data-act="cancel">Keep</button></div>`:
-   `<div class="acts"><button class="go" data-act="start">Start</button><button data-act="schedtpl">Schedule</button><button data-act="edit">Edit</button><button data-act="dup">Duplicate</button><button class="dng" data-act="askdel">Delete</button></div>`}
+   `<div class="acts tacts"><button class="go" data-act="start">Start</button><button data-act="schedtpl">Schedule</button><button data-act="edit">Edit</button><button class="ic" data-act="dup" aria-label="Duplicate" title="Duplicate">${ICON.dup}</button><button class="ic dng" data-act="askdel" aria-label="Delete" title="Delete">${ICON.trash}</button></div>`}
   </div>`;}
 
 function lastFor(name,angle){
@@ -1091,11 +1122,11 @@ function vLog(){
    </tbody></table>${isCur&&cur&&cfg().plates&&isBarbell(e)?`<div class="plw" data-plx="${i}">${plateStrip(e,e.sets[cur.si],cur.di>=0?cur.di:null)}</div>`:''}
    <div class="exf"><button class="lnk" data-act="addset">+ Add set</button>${e.sets.some(x=>phv(x.phKg)!==''||phv(x.phReps)!=='')?'<span class="prev">Grey = last time. Tick to log it.</span>':(isCur?'<span class="prev">Tap a set number for warm-up, drop or rest-pause</span>':'')}</div>`:''}</div>`;});
  const conf=S.confirm==='discard';
- return bar(s.name)+`<div class="hrow" style="margin-bottom:12px"><span class="clock" id="clock">${elapsed()}</span><button class="xall" data-act="expandall">${S.expandAll?'Collapse all':'Expand all'}</button><span class="clock">${done}/${tot} sets</span></div>
+ return bar(s.name)+`<div class="hrow" style="margin-bottom:12px"><span class="clock" id="clock">${elapsed()}</span><button class="xall" data-act="expandall">${S.expandAll?'Collapse all':'Expand all'}</button><span class="clock">${done}/${tot} sets</span></div>${s.freestyle?profBar():''}
  ${s.exercises.some(isBW)?`<label class="bwcard ${s.bw?'':'need'}"><span><b>Bodyweight</b><small>${phv(s.phBw)?'Grey = last time. Type to update.':'Needed to work out the load on bodyweight exercises'}</small></span><input class="num" id="bwin" inputmode="decimal" value="${esc(wIn(s.bw))}" placeholder="${esc(wIn(phv(s.phBw))||'0')}" aria-label="Your bodyweight in ${WU()}"> ${WU()}</label>`:''}
  ${s.freestyle&&!s.exercises.length?'<div class="note">Freestyle mode: add exercises or cardio as you get to them.</div>':''}
  ${ex}${addBtns()}
- <div class="endzone">${S.confirm==='finish'?`<div class="fin" role="alertdialog" aria-label="Finish session?"><p><b>Are you sure you want to finish?</b><br>You've done ${done} of ${tot} sets. ${tot-done-sk?`The ${tot-done-sk} unticked set${tot-done-sk>1?'s':''}${sk?` and ${sk} skipped`:''}`:`The ${sk} skipped set${sk>1?'s':''}`} won't be saved.</p><div class="row"><button class="btn" data-act="cancel">Keep going</button><button class="btn dng" data-act="finish">Finish</button></div></div>`:`<button class="btn ${done+sk===tot?'ok':'dng'}" data-act="askfinish" ${done?'':'disabled'}>${done+sk===tot?'Bank session':'Finish early'}</button>`}
+ <div class="endzone">${S.confirm==='finish'?`<div class="fin" role="alertdialog" aria-label="Finish session?"><p><b>Are you sure you want to finish?</b><br>You've done ${done} of ${tot} sets. ${tot-done-sk?`The ${tot-done-sk} unticked set${tot-done-sk>1?'s':''}${sk?` and ${sk} skipped`:''}`:`The ${sk} skipped set${sk>1?'s':''}`} won't be saved.</p><div class="row"><button class="btn" data-act="cancel">Keep going</button><button class="btn dng" data-act="finish">Finish</button></div></div>`:`<button class="btn ${done+sk===tot?'ok':'dng'}" data-act="askfinish" ${done?'':'disabled'}>${done+sk===tot?'Finish workout':'Finish early'}</button>`}
  ${conf?`<div class="confirm">Discard this session? Nothing gets saved. <button class="btn dng sm" data-act="discard">Discard</button><button class="btn sm" data-act="cancel">Keep going</button></div>`:`<button class="btn dngo" data-act="askdiscard">Discard session</button>`}</div>`;
 }
 
@@ -1164,6 +1195,7 @@ function pbCard(){const b=allPBs(), keys=Object.keys(b); if(!keys.length) return
 
 
 /* ---------- Preferences helpers ---------- */
+const showOn=k=>cfg()['show_'+k]!==false;
 function tog(k,label,help,on){return `<div class="prow"><div><b>${label}</b><small>${help}</small></div><div class="seg" role="group" aria-label="${label}"><button data-act="ptog" data-k="${k}" data-v="1" class="${on?'on':''}">On</button><button data-act="ptog" data-k="${k}" data-v="0" class="${on?'':'on'}">Off</button></div></div>`;}
 const weekTarget=()=>Math.max(1,Math.min(7,+(cfg().wk||3)));
 /* Plates (in the shown unit) */
@@ -1188,7 +1220,7 @@ function weekStats(){const tgt=weekTarget(), L=store.list('session'), ws=weekSta
 function weekCard(){const w=weekStats(), dots=Math.max(w.tgt,w.now);
  return `<div class="card wk"><div class="hrow"><b>This week</b><span class="clock">${w.now} / ${w.tgt} session${w.tgt>1?'s':''}</span></div>
   <div class="wkd">${Array.from({length:dots},(_,i)=>`<i class="${i<w.now?'on':''}${i>=w.tgt?' xtra':''}"></i>`).join('')}</div>
-  <div class="meta">${w.now>=w.tgt?'Target banked':`${w.tgt-w.now} more to go · ${w.daysLeft} day${w.daysLeft>1?'s':''} left`}${w.streak?` · <b>${w.streak}-week streak</b>`:''}</div></div>`;}
+  <div class="meta">${w.now>=w.tgt?'Target hit':`${w.tgt-w.now} more to go · ${w.daysLeft} day${w.daysLeft>1?'s':''} left`}${w.streak?` · <b>${w.streak}-week streak</b>`:''}</div></div>`;}
 /* ---------- Suggested weights (double progression) ---------- */
 function sugFor(ne,tpl,le){if(cfg().sugg===false||isCardio(ne)||isBW(ne)||!le) return;
  const W=tpl.sets.map((s,j)=>({s,j})).filter(o=>o.s.t!=='w'&&+o.s.reps>0); if(!W.length) return;
@@ -1206,7 +1238,7 @@ const rpeCell=x=>`<td class="rpec"><select class="rsel ${x.rpe?'':'ghost'}" data
 
 /* ---------- Settings ---------- */
 function profEditor(){const P=eqProfiles(), act=activeProf(), ed=S.pedit&&P.find(x=>x.id===S.pedit)?S.pedit:(act!=='all'?act:P[0]&&P[0].id), p=P.find(x=>x.id===ed);
- return `<div class="card"><p class="warn" style="margin:0 0 10px">Save what you have at each place you train. Switch profiles at the top of the home screen and exercise lists hide anything you can't do there.</p>
+ return `<div class="card"><p class="warn" style="margin:0 0 10px">Save what you have at each place you train. Switch profiles where you pick exercises — Freestyle, Create Workout, the workout lists and the exercise picker — and lists hide anything you can't do there.</p>
   <div class="chips" style="flex-wrap:wrap">${P.map(x=>`<button class="chip ${x.id===ed?'on':''}" data-act="pedit" data-id="${x.id}">${esc(x.n)}${x.id===act?' ✓':''}</button>`).join('')}<button class="chip" data-act="padd">+ New profile</button></div>
   ${p?`<div class="pedw"><label class="f" style="margin:12px 0 8px"><span>Profile name</span><input class="t" id="pname" value="${esc(p.n)}" autocomplete="off"></label>
    <div class="eqchips">${EQUIP.map(([k,l])=>`<button class="chip ${p.eq.includes(k)?'on':''}" data-act="peq" data-k="${k}" aria-pressed="${p.eq.includes(k)}">${l}</button>`).join('')}</div>
@@ -1214,7 +1246,7 @@ function profEditor(){const P=eqProfiles(), act=activeProf(), ed=S.pedit&&P.find
   <p class="warn" style="margin:12px 0 0">${act==='all'?'Right now every exercise is shown (Any equipment).':'Choose “Any” on the home screen to show every exercise.'}</p></div>`;}
 function vSettings(){
  const bands=cfg().bands||{};
- return bar('Settings')+`<div class="menu" style="margin-top:0"><button class="mbtn" data-act="nav" data-v="csvimp"><div class="txt"><b>Import history</b><span>Bring your log over from Strong or Hevy</span></div><span class="chev">${ICON.right}</span></button><button class="mbtn" data-act="nav" data-v="lib"><div class="txt"><b>Exercises</b><span>Rename, regroup, set bodyweight %, add or remove · ${lib().length} exercises</span></div><span class="chev">${ICON.right}</span></button></div>
+ return bar('Settings')+`<div class="menu" style="margin-top:0"><button class="mbtn" data-act="nav" data-v="import">${bsym('free')}<div class="txt"><b>Import a plan</b><span>Paste a training plan from ChatGPT, Claude or another AI</span></div><span class="chev">${ICON.right}</span></button><button class="mbtn" data-act="nav" data-v="csvimp">${bsym('imp')}<div class="txt"><b>Import history</b><span>Bring your log over from Strong or Hevy</span></div><span class="chev">${ICON.right}</span></button><button class="mbtn" data-act="nav" data-v="lib">${bsym('lib')}<div class="txt"><b>Exercises</b><span>Rename, regroup, set bodyweight %, add or remove · ${lib().length} exercises</span></div><span class="chev">${ICON.right}</span></button></div>
  <div class="sec"><h3>Units</h3><span>defaults</span></div>
  <div class="card"><div class="hrow" style="align-items:center;margin-bottom:10px"><span>Weights</span><div class="seg" role="group" aria-label="Weight unit">${['kg','lb'].map(u=>`<button data-act="wunit" data-u="${u}" class="${WU()===u?'on':''}">${u}</button>`).join('')}</div></div><div class="hrow" style="align-items:center"><span>Running, walking &amp; cycling</span><div class="seg" role="group" aria-label="Distance unit">${UNITS.long.map(u=>`<button data-act="setunit" data-k="long" data-u="${u}" class="${((cfg().units||{}).long||'km')===u?'on':''}">${u}</button>`).join('')}</div></div>
   <div class="hrow" style="align-items:center;margin-top:10px"><span>Swimming</span><div class="seg" role="group" aria-label="Swim unit">${UNITS.swim.map(u=>`<button data-act="setunit" data-k="swim" data-u="${u}" class="${((cfg().units||{}).swim||'m')===u?'on':''}">${u}</button>`).join('')}</div></div>
@@ -1227,11 +1259,20 @@ function vSettings(){
   ${cfg().plates?plateSettings():''}
   <div class="prow"><div><b>Weekly target</b><small>Sessions a week shown on the home screen</small></div><div class="seg" role="group" aria-label="Sessions per week">${[1,2,3,4,5,6,7].map(n=>`<button data-act="wktgt" data-n="${n}" class="${weekTarget()===n?'on':''}">${n}</button>`).join('')}</div></div>
  </div>
+ <div class="sec"><h3>Show on screens</h3><span>on / off</span></div>
+ <div class="card prefs">
+  ${tog('show_pop','Popular workouts','Ready-made workouts under each type (Weights, Cardio, Mixed…). Your own workouts always show.',showOn('pop'))}
+  ${tog('show_levels','Lift Levels','The Lift Levels button on the Weights screen.',showOn('levels'))}
+  ${tog('show_muscle','Muscle loading','The muscle loading card on the home screen.',showOn('muscle'))}
+  ${tog('show_week','This week','The weekly target card on the home screen.',showOn('week'))}
+  ${tog('show_stats','Stats row','Last 7 days, volume and all-time totals on the home screen.',showOn('stats'))}
+  ${tog('show_ai','Import a plan from AI','The import button on the home and Hybrid screens. You can still reach it from Settings › Import a plan.',showOn('ai'))}
+ </div>
  <div class="sec"><h3>Drop sets</h3><span>suggested weight</span></div>
  <div class="card"><p class="warn" style="margin:0 0 10px">Each drop starts this much lighter than the row above, rounded to your equipment (2.5 kg bars, 2 kg dumbbells, 5 kg machines; 5 lb or 10 lb in pounds).</p><div class="seg wide" role="group" aria-label="Drop size">${[10,20,25,30].map(v=>`<button data-act="droppct" data-v="${v}" class="${(+(cfg().dropPct||20))===v?'on':''}">−${v}%</button>`).join('')}</div></div>
  <div class="sec"><h3>Equipment profiles</h3><span>active: ${esc(profName())}</span></div>
  ${profEditor()}
- ${store.mode==='cloud'?'':`<div class="sec"><h3>Backup</h3><span>${store.list('session').length} banked · ${store.list('template').length} saved</span></div>
+ ${store.mode==='cloud'?'':`<div class="sec"><h3>Backup</h3><span>${store.list('session').length} logged · ${store.list('template').length} saved</span></div>
  <div class="card"><p class="warn" style="margin:0 0 10px">Save everything to a file, then restore it on another phone or browser. Restoring adds to what's already here and keeps the newer copy of anything that's in both.</p>
   <div class="row" style="flex-wrap:wrap"><button class="btn sm" data-act="bkdl">Download backup</button><label class="btn sm" style="cursor:pointer">Restore from file<input type="file" id="bkfile" accept=".json,application/json" hidden></label></div></div>`}
  <div class="sec"><h3>Resistance bands</h3><span>kg of help</span></div>
@@ -1247,7 +1288,7 @@ function libListHtml(){
 function vLib(){const m=S.libm||'All', l=S.libload||'all', n=lib().filter(libFilter).length;
  return bar('Exercises')+`<div class="filt"><input class="t" id="libq" placeholder="Search exercises" value="${esc(S.libq||'')}" autocomplete="off">
  <div class="chips">${['All',...GROUPS.filter(g=>lib().some(x=>x.muscle===g))].map(g=>`<button class="chip ${m===g?'on':''}" data-act="libm" data-m="${g}">${g}</button>`).join('')}</div>
- <div class="hrow" style="align-items:center"><div class="seg" role="group" aria-label="Load type">${[['all','All'],['w','Weighted'],['bw','Bodyweight'],['cardio','Cardio']].map(([k,t])=>`<button data-act="libload" data-l="${k}" class="${l===k?'on':''}" aria-pressed="${l===k}">${t}</button>`).join('')}</div><span class="clock">${n} shown</span></div>${eqToggle(0)}</div><button class="btn dash" data-act="libnew" style="margin-top:12px">+ New exercise</button><div id="liblist">${libListHtml()}</div><p class="warn" style="margin-top:18px">The library includes the public-domain Free Exercise DB. Bodyweight percentages marked (est.) are estimates. Edit any exercise to change it.</p>`;}
+ <div class="hrow" style="align-items:center"><div class="seg" role="group" aria-label="Load type">${[['all','All'],['w','Weighted'],['bw','Bodyweight'],['cardio','Cardio']].map(([k,t])=>`<button data-act="libload" data-l="${k}" class="${l===k?'on':''}" aria-pressed="${l===k}">${t}</button>`).join('')}</div><span class="clock">${n} shown</span></div>${eqToggle(0)}</div><button class="btn dash" data-act="libnew" style="margin-top:12px">${dsym('plus')}New exercise</button><div id="liblist">${libListHtml()}</div><p class="warn" style="margin-top:18px">The library includes the public-domain Free Exercise DB. Bodyweight percentages marked (est.) are estimates. Edit any exercise to change it.</p>`;}
 function usesOf(n){let p=0,s=0; Object.values(store.items).forEach(it=>{if(it.exercises&&it.exercises.some(e=>e.name===n)){if(it.kind==='template') p++; else if(it.kind==='session') s++;}}); return {p,s};}
 function openLibEdit(name){
  const x=name?libEntry(name):{name:'',muscle:'Custom',load:'w',bwPct:null,src:null}; if(!x) return;
@@ -1291,7 +1332,7 @@ async function libSave(){
 
 
 /* ---------- Import a plan written by an AI ---------- */
-const AI_PROMPT="Convert the training program you just gave me into the LMF app import format.\n\nReply with ONE json code block and nothing else. Use exactly this structure:\n\n{\n  \"banked_version\": 1,\n  \"program\": \"Program name\",\n  \"workouts\": [\n    {\n      \"name\": \"Push Day A\",\n      \"week\": 1,\n      \"day\": \"Monday\",\n      \"notes\": \"Warm-up, tempo, rep ranges or anything else to remember\",\n      \"exercises\": [\n        {\n          \"name\": \"Bench Press\",\n          \"muscle\": \"Chest\",\n          \"type\": \"weighted\",\n          \"equipment\": [\"barbell\", \"bench\", \"rack\"],\n          \"sets\": [\n            { \"reps\": 8, \"weight_kg\": 60 },\n            { \"reps\": 8, \"weight_kg\": 60 },\n            { \"reps\": 8, \"weight_kg\": 60 }\n          ],\n          \"rest_seconds\": 120,\n          \"superset_with_next\": false\n        }\n      ]\n    }\n  ]\n}\n\nRules:\n1. One entry in \"workouts\" per training session. For a multi-week plan where the sessions change, repeat the session for each week and set \"week\". Leave \"week\" out if the sessions stay the same every week.\n2. \"name\": the standard gym name, e.g. \"Romanian Deadlift\" not \"RDL\", \"Dumbbell Bench Press\" not \"DB bench\". For incline or decline exercises, add \"angle\": 15, 30, 45 or 60 instead of putting the angle in the name.\n3. \"muscle\": the main muscle group first. Use exactly one of: Chest, Chest/Shoulders, Chest/Arms, Back, Back/Shoulders, Back/Arms, Back/Legs, Legs, Legs/Back, Shoulders, Shoulders/Back, Shoulders/Arms, Arms, Arms/Chest, Core, Full Body.\n4. \"type\": \"weighted\" when a weight is lifted, \"bodyweight\" when the body is the load (push-ups, pull-ups, dips, planks, lunges with no weight). For bodyweight exercises, \"weight_kg\" is extra weight added, or 0.\n5. \"equipment\": everything needed, using only these words: barbell, dumbbell, kettlebell, bench, incline_bench, rack, pullup_bar, dip_bars, cable, lat_pulldown, leg_press, leg_machine, smith, bands, rings, ab_wheel, box, preacher, landmine, treadmill, rower, skierg, spin_bike, air_bike, elliptical, stairs, rope, bicycle, pool, machine, med_ball, stability_ball, sled, trap_bar, strongman. machine means any plate-loaded or pin-loaded gym machine. incline_bench means an adjustable bench, spin_bike any exercise bike, bicycle the person's own bike. Use [] if nothing is needed.\n6. \"reps\": one whole number. If the plan gives a range like 8-12, use the lower number and write the range in the workout \"notes\". For timed holds, put the seconds in \"reps\" and say so in \"notes\".\n7. \"weight_kg\": a number in kilograms. Leave it out if the plan gives no weight.\n8. \"superset_with_next\": true when this exercise is done back to back with the next one.\n9. Leave out stretching, mobility and anything that isn't sets, reps or cardio. Mention it in the workout \"notes\" instead.\n10. Cardio (runs, walks, rides, rows, SkiErg, swims, machines, sports, classes): use \"type\": \"cardio\" and \"intervals\" instead of \"sets\", for example:\n   { \"name\": \"Outdoor Run\", \"type\": \"cardio\", \"category\": \"Run & Walk\", \"equipment\": [], \"unit\": \"km\",\n     \"intervals\": [ { \"distance\": 1, \"time\": \"4:30\" }, { \"distance\": 1, \"time\": \"4:30\" } ], \"rest_seconds\": 90 }\n   - \"category\": exactly one of Run & Walk, Cycle, Row & Ski, Swim, Machines, Sports & Classes.\n   - Common names: Outdoor Run, Treadmill Run, Trail Run, Walk, Hike, Road Ride, Stationary Bike, Spin Class, Rowing Machine, SkiErg, Pool Swim, Open Water Swim, Assault Bike, Elliptical, Stair Climber, Jump Rope, HIIT Class.\n   - \"unit\": km or mi for running, walking and cycling; m for rowing and SkiErg; m or yd for swimming.\n   - \"time\": \"mm:ss\" or \"h:mm:ss\". For a steady session use one interval. Leave out \"distance\" or \"time\" if the plan doesn't give it.\n   - Machines can use \"level\", \"calories\", \"floors\" or \"skips\" in an interval instead of distance.\n   - Cardio can sit in the same workout as weights, e.g. a row warm-up before lifting.\n11. Circuits (stations done one after another, repeated for rounds): add \"circuit\" to the workout, for example\n   \"circuit\": { \"format\": \"timed\", \"rounds\": 4, \"work_seconds\": 40, \"rest_seconds\": 20, \"round_rest_seconds\": 60 }\n   - \"format\" is timed (work/rest on a clock), reps (rounds for reps) or for_time (all rounds as fast as possible).\n   - For reps and for_time you can add \"station_rest_seconds\".\n   - List each station once in \"exercises\" with ONE set (its target reps and weight), or ONE interval for cardio. Don't repeat stations per round.\n12. Hyrox sessions: add \"hyrox\" to the workout and leave \"exercises\" empty, for example\n   \"hyrox\": { \"mode\": \"full\", \"division\": \"men_pro\", \"goal\": \"1:15:00\", \"roxzone\": false }\n   - \"mode\": full (race simulation), half, compromised or station.\n   - \"division\": women_open, women_pro, men_open or men_pro, with \"_doubles\" on the end for doubles.\n   - compromised: add \"rounds\", \"run_m\" (200, 400, 500, 800 or 1000) and \"stations\" in order, using skierg, sled_push, sled_pull, burpee_broad_jumps, row, farmers_carry, sandbag_lunges, wall_balls. Optional \"scale\": 1, 0.75, 0.5 or 0.25 of race amounts.\n   - station: add \"station\" (one of the names above) and optional \"scale\".\n13. Set types: add \"set_type\": \"warmup\" for warm-up sets or \"failure\" for sets taken to failure. For a drop set, add \"drops\" to that set with each lighter round, e.g. { \"reps\": 8, \"weight_kg\": 80, \"drops\": [ { \"reps\": 6, \"weight_kg\": 60 }, { \"reps\": 8, \"weight_kg\": 40 } ] }. For rest-pause, add \"rest_pause\": [ { \"reps\": 3 } ] with the extra mini-sets done at the same weight.\n14. \"day\": the weekday each session is done on (Monday to Sunday), if the plan says. LMF uses it to put the whole program into the Workout Schedule.\n";
+const AI_PROMPT="Convert the training program you just gave me into the LMF app import format.\n\nReply with ONE json code block and nothing else. Use exactly this structure:\n\n{\n  \"lmf_version\": 1,\n  \"program\": \"Program name\",\n  \"workouts\": [\n    {\n      \"name\": \"Push Day A\",\n      \"week\": 1,\n      \"day\": \"Monday\",\n      \"notes\": \"Warm-up, tempo, rep ranges or anything else to remember\",\n      \"exercises\": [\n        {\n          \"name\": \"Bench Press\",\n          \"muscle\": \"Chest\",\n          \"type\": \"weighted\",\n          \"equipment\": [\"barbell\", \"bench\", \"rack\"],\n          \"sets\": [\n            { \"reps\": 8, \"weight_kg\": 60 },\n            { \"reps\": 8, \"weight_kg\": 60 },\n            { \"reps\": 8, \"weight_kg\": 60 }\n          ],\n          \"rest_seconds\": 120,\n          \"superset_with_next\": false\n        }\n      ]\n    }\n  ]\n}\n\nRules:\n1. One entry in \"workouts\" per training session. For a multi-week plan where the sessions change, repeat the session for each week and set \"week\". Leave \"week\" out if the sessions stay the same every week.\n2. \"name\": the standard gym name, e.g. \"Romanian Deadlift\" not \"RDL\", \"Dumbbell Bench Press\" not \"DB bench\". For incline or decline exercises, add \"angle\": 15, 30, 45 or 60 instead of putting the angle in the name.\n3. \"muscle\": the main muscle group first. Use exactly one of: Chest, Chest/Shoulders, Chest/Arms, Back, Back/Shoulders, Back/Arms, Back/Legs, Legs, Legs/Back, Shoulders, Shoulders/Back, Shoulders/Arms, Arms, Arms/Chest, Core, Full Body.\n4. \"type\": \"weighted\" when a weight is lifted, \"bodyweight\" when the body is the load (push-ups, pull-ups, dips, planks, lunges with no weight). For bodyweight exercises, \"weight_kg\" is extra weight added, or 0.\n5. \"equipment\": everything needed, using only these words: barbell, dumbbell, kettlebell, bench, incline_bench, rack, pullup_bar, dip_bars, cable, lat_pulldown, leg_press, leg_machine, smith, bands, rings, ab_wheel, box, preacher, landmine, treadmill, rower, skierg, spin_bike, air_bike, elliptical, stairs, rope, bicycle, pool, machine, med_ball, stability_ball, sled, trap_bar, strongman. machine means any plate-loaded or pin-loaded gym machine. incline_bench means an adjustable bench, spin_bike any exercise bike, bicycle the person's own bike. Use [] if nothing is needed.\n6. \"reps\": one whole number. If the plan gives a range like 8-12, use the lower number and write the range in the workout \"notes\". For timed holds, put the seconds in \"reps\" and say so in \"notes\".\n7. \"weight_kg\": a number in kilograms. Leave it out if the plan gives no weight.\n8. \"superset_with_next\": true when this exercise is done back to back with the next one.\n9. Leave out stretching, mobility and anything that isn't sets, reps or cardio. Mention it in the workout \"notes\" instead.\n10. Cardio (runs, walks, rides, rows, SkiErg, swims, machines, sports, classes): use \"type\": \"cardio\" and \"intervals\" instead of \"sets\", for example:\n   { \"name\": \"Outdoor Run\", \"type\": \"cardio\", \"category\": \"Run & Walk\", \"equipment\": [], \"unit\": \"km\",\n     \"intervals\": [ { \"distance\": 1, \"time\": \"4:30\" }, { \"distance\": 1, \"time\": \"4:30\" } ], \"rest_seconds\": 90 }\n   - \"category\": exactly one of Run & Walk, Cycle, Row & Ski, Swim, Machines, Sports & Classes.\n   - Common names: Outdoor Run, Treadmill Run, Trail Run, Walk, Hike, Road Ride, Stationary Bike, Spin Class, Rowing Machine, SkiErg, Pool Swim, Open Water Swim, Assault Bike, Elliptical, Stair Climber, Jump Rope, HIIT Class.\n   - \"unit\": km or mi for running, walking and cycling; m for rowing and SkiErg; m or yd for swimming.\n   - \"time\": \"mm:ss\" or \"h:mm:ss\". For a steady session use one interval. Leave out \"distance\" or \"time\" if the plan doesn't give it.\n   - Machines can use \"level\", \"calories\", \"floors\" or \"skips\" in an interval instead of distance.\n   - Cardio can sit in the same workout as weights, e.g. a row warm-up before lifting.\n11. Circuits (stations done one after another, repeated for rounds): add \"circuit\" to the workout, for example\n   \"circuit\": { \"format\": \"timed\", \"rounds\": 4, \"work_seconds\": 40, \"rest_seconds\": 20, \"round_rest_seconds\": 60 }\n   - \"format\" is timed (work/rest on a clock), reps (rounds for reps) or for_time (all rounds as fast as possible).\n   - For reps and for_time you can add \"station_rest_seconds\".\n   - List each station once in \"exercises\" with ONE set (its target reps and weight), or ONE interval for cardio. Don't repeat stations per round.\n12. Hyrox sessions: add \"hyrox\" to the workout and leave \"exercises\" empty, for example\n   \"hyrox\": { \"mode\": \"full\", \"division\": \"men_pro\", \"goal\": \"1:15:00\", \"roxzone\": false }\n   - \"mode\": full (race simulation), half, compromised or station.\n   - \"division\": women_open, women_pro, men_open or men_pro, with \"_doubles\" on the end for doubles.\n   - compromised: add \"rounds\", \"run_m\" (200, 400, 500, 800 or 1000) and \"stations\" in order, using skierg, sled_push, sled_pull, burpee_broad_jumps, row, farmers_carry, sandbag_lunges, wall_balls. Optional \"scale\": 1, 0.75, 0.5 or 0.25 of race amounts.\n   - station: add \"station\" (one of the names above) and optional \"scale\".\n13. Set types: add \"set_type\": \"warmup\" for warm-up sets or \"failure\" for sets taken to failure. For a drop set, add \"drops\" to that set with each lighter round, e.g. { \"reps\": 8, \"weight_kg\": 80, \"drops\": [ { \"reps\": 6, \"weight_kg\": 60 }, { \"reps\": 8, \"weight_kg\": 40 } ] }. For rest-pause, add \"rest_pause\": [ { \"reps\": 3 } ] with the extra mini-sets done at the same weight.\n14. \"day\": the weekday each session is done on (Monday to Sunday), if the plan says. LMF uses it to put the whole program into the Workout Schedule.\n";
 const nkey=s=>(' '+String(s).toLowerCase()+' ').replace(/[^a-z0-9 ]+/g,' ').replace(/\bdb\b/g,'dumbbell').replace(/\bbb\b/g,'barbell').replace(/\bkb\b/g,'kettlebell').replace(/\brdl\b/g,'romanian deadlift').replace(/\bohp\b/g,'overhead press').replace(/\bpullup\b/g,'pull up').replace(/\bchinup\b/g,'chin up').replace(/\bpushup\b/g,'push up').split(/\s+/).filter(Boolean).map(w=>w.replace(/s$/,'')).join('');
 const EQ_ALIAS={dumbbell:'dumbbell',barbell:'barbell',ezbar:'barbell',kettlebell:'kettlebell',bench:'bench',flatbench:'bench',adjustablebench:'incline_bench',inclinebench:'incline_bench',declinebench:'incline_bench',squatrack:'rack',powerrack:'rack',rack:'rack',pullupbar:'pullup_bar',chinupbar:'pullup_bar',dipbar:'dip_bars',dipstation:'dip_bars',cable:'cable',cablemachine:'cable',latpulldown:'lat_pulldown',legpres:'leg_press',legpress:'leg_press',legextension:'leg_machine',legcurl:'leg_machine',smithmachine:'smith',smith:'smith',band:'bands',resistanceband:'bands',ring:'rings',trx:'rings',suspensiontrainer:'rings',abwheel:'ab_wheel',box:'box',step:'box',plyobox:'box',preacherbench:'preacher',landmine:'landmine',treadmill:'treadmill',rower:'rower',rowingmachine:'rower',erg:'rower',skierg:'skierg',spinbike:'spin_bike',exercisebike:'spin_bike',stationarybike:'spin_bike',airbike:'air_bike',assaultbike:'air_bike',elliptical:'elliptical',crosstrainer:'elliptical',stair:'stairs',stairclimber:'stairs',rope:'rope',jumprope:'rope',skippingrope:'rope',bicycle:'bicycle',bike:'bicycle',pool:'pool',swimmingpool:'pool',machine:'machine',gymmachine:'machine',medicineball:'med_ball',medball:'med_ball',wallball:'med_ball',exerciseball:'stability_ball',stabilityball:'stability_ball',swissball:'stability_ball',sled:'sled',prowler:'sled',trapbar:'trap_bar',hexbar:'trap_bar',strongman:'strongman'};
 const CK={run:'outdoorrun',running:'outdoorrun',outdoorrunning:'outdoorrun',jog:'outdoorrun',jogging:'outdoorrun',treadmill:'treadmillrun',treadmillrunning:'treadmillrun',rowing:'rowingmachine',row:'rowingmachine',rower:'rowingmachine',erg:'rowingmachine',indoorrow:'rowingmachine',swim:'poolswim',swimming:'poolswim',bike:'stationarybike',exercisebike:'stationarybike',cycling:'roadride',ride:'roadride',ski:'skierg',skierg:'skierg',skiing:'skierg',rope:'jumprope',skipping:'jumprope',airbike:'assaultbike',echobike:'assaultbike',stairmaster:'stairclimber',stair:'stairclimber',crosstrainer:'elliptical',walking:'walk'};
@@ -1397,12 +1438,16 @@ function vImport(){const r=S.imp||(S.imp={text:'',res:null,err:''});
  <label class="filep">Or choose a file<input type="file" id="impfile" accept=".json,.txt,application/json,text/plain"></label>
  ${r.err?`<p class="err">${esc(r.err)}</p>`:''}
  ${r.res?impPreview(r.res):'<button class="btn pri" data-act="impcheck" style="margin-top:12px">Check plan</button>'}
- <button class="btn dash" data-act="nav" data-v="csvimp" style="margin-top:18px">Import past workouts from Strong or Hevy</button>`;}
-async function impCommit(){let r; try{r=parseImport(S.imp.text);}catch(e){S.imp.err=e.message; S.imp.res=null; render(); return;}
+ <button class="btn dash" data-act="nav" data-v="csvimp" style="margin-top:18px">${dsym('imp')}Import past workouts from Strong or Hevy</button>`;}
+async function impCommit(){if(S.importing) return; S.importing=true; try{await impRun();}finally{S.importing=false;}}
+async function impRun(){let r; try{r=parseImport(S.imp.text);}catch(e){S.imp.err=e.message; S.imp.res=null; render(); return;}
  const have=new Set(lib().map(x=>x.name)); const add=r.newEx.filter(x=>!have.has(x.name));
  if(add.length) await saveCfg({lib:[...lib(),...add]});
  const now=Date.now(), pname=uniqProg((S.imp.name||'').trim()||r.program||'My program');
- for(const [i,w] of r.workouts.entries()) await store.put({id:uid('w_'),kind:'template',type:w.type||'weights',...(w.circuit?{circuit:w.circuit}:{}),...(w.hyrox?{hyrox:w.hyrox}:{}),name:w.name,notes:w.notes,program:pname,week:w.week||0,day:w.day==null?-1:w.day,imported:true,created:now+i,updated:now-i,exercises:w.exercises});
+ const goBtn=document.querySelector('[data-act="impgo"]'); if(goBtn){goBtn.disabled=true; goBtn.textContent='Importing… 0/'+r.workouts.length;}
+ try{const docs=r.workouts.map((w,i)=>({id:uid('w_'),kind:'template',type:w.type||'weights',...(w.circuit?{circuit:w.circuit}:{}),...(w.hyrox?{hyrox:w.hyrox}:{}),name:w.name,notes:w.notes,program:pname,week:w.week||0,day:w.day==null?-1:w.day,imported:true,created:now+i,updated:now-i,exercises:w.exercises}));
+  for(let k=0;k<docs.length;k+=8){await Promise.all(docs.slice(k,k+8).map(d=>store.put(d))); if(goBtn) goBtn.textContent='Importing… '+Math.min(docs.length,k+8)+'/'+docs.length;}}
+ finally{}
  S.imp={text:'',res:null,err:''}; if(r.workouts.some(w=>w.day>=0||w.week)){S.ps={prog:pname}; S.stack=['home']; S.view='progsched'; render(); window.scrollTo(0,0); toast('Imported '+r.workouts.length+' workouts. Now pick when the program starts.'); return;} S.stack=[]; S.view='home'; render(); window.scrollTo(0,0); {const c={}; r.workouts.forEach(w=>{const k=PILLARS.find(p=>p.k===pilOfType(w.type||'weights')).n; c[k]=(c[k]||0)+1;}); setTimeout(()=>toast('In '+Object.entries(c).map(([k,v])=>k+': '+v).join(' · ')),2300);}
  toast(`Imported ${r.workouts.length} workout${r.workouts.length>1?'s':''}${add.length?` and ${add.length} new exercise${add.length>1?'s':''}`:''}`);}
 
@@ -1429,7 +1474,7 @@ function stationCard(e,i,n,timed){const x=e.sets[0]||blankSet(e);
   <div class="stt" data-set="0">${isCardio(e)?profOf(e).cols.map(c=>`<label><span>${c==='dist'?esc(unitOf(e)):COLL[c]}</span>${cardioCell(e,x,0,c,false)}</label>`).join('')+(timed&&profOf(e).cols.includes('time')?'<small class="warn">Time fills in from the work period</small>':'')
    :`<label><span>${timed?'Reps (optional)':'Reps'}</span><input class="num" inputmode="numeric" data-f="reps" value="${esc(x.reps)}" placeholder="${timed?'–':'0'}"></label><label><span>${isBW(e)?'+'+WU():WU()}</span><input class="num" inputmode="decimal" data-f="kg" value="${esc(wIn(x.kg))}" placeholder="0"></label>`}</div></div>`;}
 function vBuildCircuit(){const d=S.draft, c=d.circuit, timed=c.format==='timed', n=d.exercises.length;
- return bar(d.editing?'Edit Circuit':'New Circuit')+`
+ return bar(d.editing?'Edit Circuit':'New Circuit')+profBar()+`
  <label class="f"><span>Circuit name</span><input class="t" id="wname" data-f="name" value="${esc(d.name)}" placeholder="e.g. Friday Finisher" autocomplete="off"></label>
  <label class="f"><span>Notes (optional)</span><input class="t" id="wnotes" data-f="notes" value="${esc(d.notes)}" placeholder="Warm-up, scaling, cues…" autocomplete="off"></label>
  <div class="sec"><h3>Format</h3><span>${n?'≈ '+fmtMin(circEst(c,n)):''}</span></div>
@@ -1445,7 +1490,7 @@ function vBuildCircuit(){const d=S.draft, c=d.circuit, timed=c.format==='timed',
   </div></div>
  <div class="sec"><h3>Stations</h3><span>${n} station${n===1?'':'s'}</span></div>
  ${d.exercises.map((e,i)=>stationCard(e,i,n,timed)).join('')||'<div class="note">Add stations one by one, or let Auto-build pick a balanced set from your equipment.</div>'}
- <div class="row"><button class="btn dash" data-act="pick">+ Add station</button><button class="btn dash" data-act="autobuild">Auto-build</button></div>
+ <div class="row"><button class="btn dash" data-act="pick">${dsym('plus')}Add station</button><button class="btn dash" data-act="autobuild">${dsym('auto')}Auto-build</button></div>
  <div class="dock"><div><button class="btn pri" data-act="saveplan" ${d.name.trim()&&n?'':'disabled'}>Save circuit</button></div></div>`;}
 
 /* Auto-build from the equipment the person has */
@@ -1463,7 +1508,7 @@ function autoBuild(len,focus,fmt){const used=new Set(), out=[];
  return {exercises:out,circuit:c};}
 function openAutoBuild(){const a=S.ab||(S.ab={len:20,focus:'full',fmt:(S.draft.circuit||{}).format||'timed'});
  const el=document.createElement('div'); el.className='sheet'; el.id='absheet'; el.dataset.act='closepick';
- el.innerHTML=`<div role="dialog" aria-label="Auto-build a circuit"><div class="sh"><div class="top"><b>Auto-build</b><button class="ib" data-act="closepick" aria-label="Close">${ICON.x}</button></div><p class="warn" style="margin:0">Picks a balanced set of stations you can do with ${curEquip()?'your '+esc(profName())+' equipment':'any equipment (pick an equipment profile on the home screen to narrow it)'}. You can swap any station after.</p></div>
+ el.innerHTML=`<div role="dialog" aria-label="Auto-build a circuit"><div class="sh"><div class="top"><b>Auto-build</b><button class="ib" data-act="closepick" aria-label="Close">${ICON.x}</button></div><p class="warn" style="margin:0">Picks a balanced set of stations you can do with ${curEquip()?'your '+esc(profName())+' equipment':'any equipment (pick an equipment profile at the top of this screen to narrow it)'}. You can swap any station after.</p></div>
   <div class="sl" style="display:grid;gap:14px;padding-top:14px">
    <div class="fdiv"><span>Length</span><div class="chips">${[10,15,20,30,45].map(v=>`<button class="chip ${a.len===v?'on':''}" data-act="abset" data-k="len" data-v="${v}">${v} min</button>`).join('')}</div></div>
    <div class="fdiv"><span>Focus</span><div class="chips">${Object.entries(CFOCUS).map(([k,l])=>`<button class="chip ${a.focus===k?'on':''}" data-act="abset" data-k="focus" data-v="${k}">${l}</button>`).join('')}</div></div>
@@ -1518,9 +1563,9 @@ function vCircuit(){const s=S.session, c=s.circuit, L=s.exercises, N=L.length, t
   <div class="endzone">${S.confirm==='discard'?`<div class="confirm">Discard this circuit? <button class="btn dng sm" data-act="discard">Discard</button><button class="btn sm" data-act="cancel">Keep</button></div>`:'<button class="btn dngo" data-act="askdiscard">Discard circuit</button>'}</div>`;
  if(ph==='final'){const dn=L.reduce((a,e)=>a+e.sets.filter(y=>y.done).length,0), sk=L.reduce((a,e)=>a+e.sets.filter(y=>y.skipped).length,0);
   return head+`<div class="cbig done"><div class="ph">Circuit complete</div><div class="cd">${clockUp((c.total||0)*1000)}</div><div class="warn">${dn} stations done${sk?` · ${sk} skipped`:''}</div></div>
-  <p class="warn" style="margin:16px 0 8px">Check your reps and weights, then bank it.</p>
+  <p class="warn" style="margin:16px 0 8px">Check your reps and weights, then save it.</p>
   ${Array.from({length:c.rounds},(_,r)=>`<div class="sec"><h3>Round ${r+1}</h3></div><div class="card rvc">${reviewRows(r)}</div>`).join('')}
-  <div class="endzone"><button class="btn ok" data-act="askfinish">Bank circuit</button>${S.confirm==='discard'?`<div class="confirm">Discard this circuit? Nothing gets saved. <button class="btn dng sm" data-act="discard">Discard</button><button class="btn sm" data-act="cancel">Keep</button></div>`:'<button class="btn dngo" data-act="askdiscard">Discard circuit</button>'}</div>`;}
+  <div class="endzone"><button class="btn ok" data-act="askfinish">Finish circuit</button>${S.confirm==='discard'?`<div class="confirm">Discard this circuit? Nothing gets saved. <button class="btn dng sm" data-act="discard">Discard</button><button class="btn sm" data-act="cancel">Keep</button></div>`:'<button class="btn dngo" data-act="askdiscard">Discard circuit</button>'}</div>`;}
  if(ph==='review') return head+dots+`<div class="cbig rest"><div class="ph">Round ${c.round+1} of ${c.rounds} done</div>${c.end?`<div class="cd" id="ccd">${clockDown(c.end-Date.now())}</div><div class="cbar"><i id="cbari"></i></div><div class="warn">until round ${c.round+2}</div>`:''}</div>
   <p class="warn" style="margin:14px 0 8px">Enter your reps for this round. They save as you type.</p><div class="card rvc">${reviewRows(c.round)}</div>
   <div class="ctl" style="margin-top:14px"><button class="btn cur" data-act="cnext">Start round ${c.round+2}</button></div>
@@ -1628,7 +1673,7 @@ function vHyrox(){const s=S.session, h=s.hy, c=h.cfg, L=h.laps, head=bar(s.name)
   <div class="endzone">${S.confirm==='discard'?`<div class="confirm">Discard this session? <button class="btn dng sm" data-act="discard">Discard</button><button class="btn sm" data-act="cancel">Keep</button></div>`:'<button class="btn dngo" data-act="askdiscard">Discard</button>'}</div>`;
  if(h.phase==='final') return head+`<div class="cbig done"><div class="ph">${h.complete?'Finished':'Ended early'}</div><div class="cd">${fmtDur(Math.round(h.total/1000))||'0:00'}</div></div>
   ${hySummary({...c,mode:c.mode,laps:L,total:h.total,complete:h.complete},s.id)}
-  <div class="endzone"><button class="btn ok" data-act="askfinish">Bank session</button><button class="btn sm" data-act="hyundo">Undo last tap</button>${S.confirm==='discard'?`<div class="confirm">Discard? Nothing gets saved. <button class="btn dng sm" data-act="discard">Discard</button><button class="btn sm" data-act="cancel">Keep</button></div>`:'<button class="btn dngo" data-act="askdiscard">Discard</button>'}</div>`;
+  <div class="endzone"><button class="btn ok" data-act="askfinish">Finish workout</button><button class="btn sm" data-act="hyundo">Undo last tap</button>${S.confirm==='discard'?`<div class="confirm">Discard? Nothing gets saved. <button class="btn dng sm" data-act="discard">Discard</button><button class="btn sm" data-act="cancel">Keep</button></div>`:'<button class="btn dngo" data-act="askdiscard">Discard</button>'}</div>`;
  const lap=L[h.i], nx=L[h.i+1], prev=h.i?L[h.i-1]:null, el=Date.now()-h.lapStart;
  const nxLabel=!nx?'Finish':nx.kind==='rox'?'Roxzone':nx.kind==='run'?nx.label:nx.name;
  return head+`<div class="hseg">${L.map((l,i)=>`<i class="k-${l.kind} ${i<h.i?'on':i===h.i?'cur':''}"></i>`).join('')}</div>
@@ -1675,7 +1720,7 @@ function vYoga(){const f=S.yf||(S.yf={}), tab=S.ytab||'all', list=YOGA_V.filter(
  const ys=store.list('session').filter(x=>x.yoga&&x.finished>wk), mins=ys.reduce((a,x)=>a+(x.yoga.m||0),0), sg=yogaSuggest();
  const sl=sg?YOGA_V.filter(sg.f).sort(()=>0).slice(0,3):[];
  const pend=S.ypend&&YOGA_V.find(v=>v.id===S.ypend.id);
- return bar('Yoga')+`${pend?`<div class="card ypend"><b>Finished “${esc(pend.t)}”?</b><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ok sm" data-act="ylogp">Bank it</button><button class="btn sm" data-act="ynotyet">Not now</button></div></div>`:''}
+ return bar('Yoga')+`${pend?`<div class="card ypend"><b>Finished “${esc(pend.t)}”?</b><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ok sm" data-act="ylogp">Log it</button><button class="btn sm" data-act="ynotyet">Not now</button></div></div>`:''}
  <div class="stats" style="margin-top:0"><div><b>${mins}</b><span>Yoga min this week</span></div><div><b>${ys.length}</b><span>Sessions</span></div><div><b>${YOGA_V.length}</b><span>Videos</span></div></div>
  <div class="seg wide" role="group" aria-label="Show" style="margin-top:14px">${[['all','All videos'],['fav','Favourites'],['fol','Following']].map(([k,l])=>`<button data-act="ytab" data-v="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>
  ${sg&&tab==='all'&&sl.length?`<div class="sec"><h3>Suggested</h3><span>${esc(sg.why)}</span></div>${sl.map(yCard).join('')}`:''}
@@ -1690,7 +1735,7 @@ function vYoga(){const f=S.yf||(S.yf={}), tab=S.ytab||'all', list=YOGA_V.filter(
  <div class="card ycreator"><b>Are you a yoga creator?</b><p class="warn" style="margin:6px 0 0">Creator submissions are coming soon. Videos will need a matching line in the YouTube description, like:</p><code>#LMF · Style: Vinyasa · 20 min · Beginner · Focus: Hips · Best for: Post-run</code><p class="warn" style="margin:8px 0 0">This starting list is curated. Every video plays on the creator’s own channel. Styles, levels and focus areas are LMF’s reading of each video. Lengths marked ≈ are taken from the video title.</p></div>`;}
 async function yBank(id){const v=YOGA_V.find(x=>x.id===id); if(!v) return; const now=Date.now();
  const s={id:uid('s_'),kind:'session',type:'yoga',name:v.t,started:now-v.m*60000,finished:now,exercises:[],yoga:{id:v.id,t:v.t,c:v.c,m:v.m,st:v.st,lv:v.lv,fo:v.fo}};
- await store.put(s); S.ypend=null; try{localStorage.removeItem('banked.ypend');}catch(e){} render(); toast('Banked: '+v.m+' min '+v.st);}
+ await store.put(s); S.ypend=null; try{localStorage.removeItem('banked.ypend');}catch(e){} render(); toast('Logged: '+v.m+' min '+v.st);}
 
 
 /* ---------- Choose Workout: categories, saved plans and popular starters ---------- */
@@ -1733,19 +1778,19 @@ function tplNeeds(w){if(w.hyrox){const n=new Set(); hyBlocks(w.hyrox).forEach(b=
  const n=new Set(); w.exercises.forEach(e=>{const le=libEntry(e.name); (le?eqOf(le):[]).forEach(x=>n.add(x));}); return [...n].filter(x=>!x.includes('|')||!x.split('|').some(k=>n.has(k)));}
 function fitsNow(w){const have=curEquip(); if(!have) return true; return canDo({equip:tplNeeds(w),name:''});}
 function vChoose(){const n=store.list('template').length, hy=S.cfil==='hybrid', C=hy?CCATS.filter(c=>['mixed','circuit','hyrox'].includes(c.k)):CCATS;
- return bar(hy?'Hybrid':'Choose Workout')+`<p class="warn" style="margin:0 0 12px">${hy?'Workouts that use more than one: lifting with cardio, circuits and Hyrox.':`Pick a type. ${n?n+' saved workout'+(n>1?'s':'')+'.':'Each type has popular workouts to start from.'}`}</p>
- <div class="menu" style="margin-top:0">${C.map(c=>{const k=tplsOf(c.k).length; return `<button class="mbtn" data-act="ccat" data-k="${c.k}"><div class="plate" style="--c:${c.c}${/yellow/.test(c.c)?';--d:var(--fg)':''}"></div><div class="txt"><b>${c.n}</b><span>${c.k==='yoga'?YOGA_V.length+' follow-along videos':k?k+' saved':'Popular workouts to start from'}</span></div><span class="chev">${ICON.right}</span></button>`;}).join('')}</div>
- ${hy?`<button class="mbtn" data-act="freestyle" data-k="mixed" style="margin-top:10px;width:100%"><div class="plate" style="--c:var(--fg)"></div><div class="txt"><b>Freestyle</b><span>Mix anything as you go</span></div></button>`:''}
- <button class="btn dash" data-act="nav" data-v="import" style="margin-top:14px">Import a plan from AI</button>`;}
+ return bar(hy?'Hybrid':'Choose Workout')+`<p class="warn" style="margin:0 0 12px">${hy?'Workouts that use more than one: lifting with cardio, circuits and Hyrox.':`Pick a type. ${n?n+' saved workout'+(n>1?'s':'')+'.':(showOn('pop')?'Each type has popular workouts to start from.':'')}`}</p>
+ <div class="menu" style="margin-top:0">${C.map(c=>{const k=tplsOf(c.k).length; return `<button class="mbtn" data-act="ccat" data-k="${c.k}">${bsym(c.k)}<div class="txt"><b>${c.n}</b><span>${c.k==='yoga'?YOGA_V.length+' follow-along videos':k?k+' saved':(showOn('pop')?'Popular workouts to start from':'Nothing saved yet')}</span></div><span class="chev">${ICON.right}</span></button>`;}).join('')}</div>
+ ${hy?`<button class="mbtn" data-act="freestyle" data-k="mixed" style="margin-top:10px;width:100%">${bsym('free')}<div class="txt"><b>Freestyle</b><span>Mix anything as you go</span></div></button>`:''}
+ ${showOn('ai')?`<button class="btn dash" data-act="nav" data-v="import" style="margin-top:14px">${dsym('free')}Import a plan from AI</button>`:''}`;}
 function popCard(w,i){const needs=tplNeeds(w), fit=fitsNow(w);
  return `<div class="card pop" data-pop="${i}"><h4>${esc(w.name)}</h4><p class="warn" style="margin:4px 0 8px">${esc(w.desc)}</p>
   <div class="meta">${w.hyrox?esc(hyDesc(w.hyrox)):w.circuit?`${w.exercises.length} stations · ${esc(circLabel(w.circuit))}`:`${w.exercises.length} exercise${w.exercises.length>1?'s':''} · ${w.exercises.map(e=>esc(e.name)).join(', ')}`}</div>
   <div class="meta">${needs.length?'Needs: '+esc(eqText(needs)):'No equipment needed'}${curEquip()?` · <span class="${fit?'good':''}">${fit?'✓ Fits '+esc(profName()):'Needs more than '+esc(profName())+' has'}</span>`:''}</div>
   <div class="acts"><button class="go" data-act="popstart">Start</button><button data-act="popsave">Save to my workouts</button></div></div>`;}
-function vChooseCat(){const k=S.ccat||'weights', c=CCATS.find(x=>x.k===k), T=tplsOf(k), P=popular(k); if(curEquip()) P.sort((a,b)=>fitsNow(b)-fitsNow(a)); S.popList=P;
+function vChooseCat(){const k=S.ccat||'weights', c=CCATS.find(x=>x.k===k), T=tplsOf(k), P=showOn('pop')?popular(k):[]; if(curEquip()) P.sort((a,b)=>fitsNow(b)-fitsNow(a)); S.popList=P;
  const saved=T.map(w=>tplCard(w)).join('');
-return bar(c?c.n:'Workouts')+(k==='weights'?`<button class="mbtn llv" data-act="nav" data-v="bank"><span class="psym">${SYM.lift}</span><div class="txt"><b>Lift Levels</b><span>${esc(bankSub())}</span></div><span class="chev">${ICON.right}</span></button>`:'')+((k==='weights'||k==='cardio')?`<button class="mbtn" data-act="freestyle" data-k="${k}" style="margin-bottom:14px"><div class="plate" style="--c:var(--fg)"></div><div class="txt"><b>Freestyle</b><span>${k==='weights'?'Add lifts as you go':'Add runs, rides, rows and more as you go'}</span></div><span class="chev">${ICON.right}</span></button>`:'')+(T.length?`<div class="sec" style="margin-top:0"><h3>Your workouts</h3><span>${T.length}</span></div>${saved}`:'')+
-  `<div class="row" style="margin:${T.length?'14px':'0'} 0 0;flex-wrap:wrap"><button class="btn dash" data-act="newplan" data-k="${k}">+ Create ${esc(c.n.toLowerCase())} workout</button></div>`+
+return bar(c?c.n:'Workouts')+profBar()+(k==='weights'&&showOn('levels')?`<button class="mbtn llv" data-act="nav" data-v="bank"><span class="psym">${SYM.lift}</span><div class="txt"><b>Lift Levels</b><span>${esc(bankSub())}</span></div><span class="chev">${ICON.right}</span></button>`:'')+((k==='weights'||k==='cardio')?`<button class="mbtn" data-act="freestyle" data-k="${k}" style="margin-bottom:14px">${bsym('free')}<div class="txt"><b>Freestyle</b><span>${k==='weights'?'Add lifts as you go':'Add runs, rides, rows and more as you go'}</span></div><span class="chev">${ICON.right}</span></button>`:'')+(T.length?`<div class="sec" style="margin-top:0"><h3>Your workouts</h3><span>${T.length}</span></div>${saved}`:'')+
+  `<div class="row" style="margin:${T.length?'14px':'0'} 0 0;flex-wrap:wrap"><button class="btn dash" data-act="newplan" data-k="${k}">${dsym('plus')}Create ${esc(c.n.toLowerCase())} workout</button></div>`+
   (P.length?(T.length?`<details class="card popd"><summary>Popular ${esc(c.n.toLowerCase())} workouts <span class="clock">${P.length}</span></summary>${P.map(popCard).join('')}</details>`
    :`<div class="sec"><h3>Popular to start with</h3><span>${P.length}</span></div>${P.map(popCard).join('')}`):'');}
 
@@ -1828,7 +1873,7 @@ function goalCard(g){const p=goalProg(g), u=gUnit(g), days=g.date?Math.ceil((new
  return `<div class="card goal${p.done?' gdone':''}"><div class="hrow"><h4>${esc(g.name)}</h4><button class="lnk" data-act="gedit" data-g="${g.id}">Edit</button></div>
   <div class="meta">${esc(g.ex?g.ex+' · ':'')}${esc(GTYPES[g.type]||'')}${days!=null?` · ${p.done?'':days>=0?days+' day'+(days===1?'':'s')+' left':'<span class="bad">past target date</span>'}`:''}</div>
   <div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p.frac*100)}" aria-label="${esc(g.name)} progress"><div class="gfill" style="width:${p.frac*100}%"></div>${p.ms.map(m=>`<i class="gm ${m.hit?'on':''}" style="left:${m.p*100}%"></i>`).join('')}</div>
-  <div class="hrow"><span class="clock">${fmtN(+gv(g,p.cur)||0)} / ${fmtN(+gv(g,+g.target)||0)} ${esc(u)}</span><span class="clock">${p.done?'Banked ✓':Math.round(p.frac*100)+'%'}</span></div>
+  <div class="hrow"><span class="clock">${fmtN(+gv(g,p.cur)||0)} / ${fmtN(+gv(g,+g.target)||0)} ${esc(u)}</span><span class="clock">${p.done?'Done ✓':Math.round(p.frac*100)+'%'}</span></div>
   ${p.ms.length?`<div class="gms">${p.ms.map(m=>`<span class="${m.hit?'on':''}">${m.hit?'✓ ':''}${fmtN(+gv(g,m.m)||0)} ${esc(u)}</span>`).join('')}</div>`:''}
   ${g.type==='custom'&&!p.done?`<div class="row" style="margin-top:10px"><input class="num t" id="gu_${g.id}" inputmode="decimal" placeholder="New value" aria-label="Update ${esc(g.name)}" style="max-width:130px"><button class="btn sm" data-act="gupd" data-g="${g.id}">Update</button></div>`:''}</div>`;}
 function goalForm(){const g=S.gedit, needEx=['lift','max','reps'].includes(g.type), names=lib().filter(x=>x.load!=='cardio').map(x=>x.name);
@@ -1865,7 +1910,7 @@ function lastLogged(lift){const names=[lift,...(STD_ALIAS[lift]||[])]; let t=0;
 function vBank(){const G=store.list('goal').sort((a,b)=>(a.created||0)-(b.created||0)), c=balCfg(), bw=balBw(), open=!!S.bopen||(!bw&&S.bopen!==false);
  const shown=c.lifts.map(stdName);
  return bar('Lift Levels')+`${S.gedit&&!S.gedit.id?goalForm():''}${G.length?`<div class="sec" style="margin-top:0"><h3>Goals</h3><span>${G.length}</span></div>${G.map(g=>S.gedit&&S.gedit.id===g.id?goalForm():goalCard(g)).join('')}`:''}<details class="card bcfg" style="margin-top:${G.length||S.gedit?'16px':'0'}" id="bcfg" ${open?'open':''}><summary><span><b>Goals &amp; lifts</b><small>${esc([G.length?G.length+' goal'+(G.length>1?'s':''):'No goals yet',shown.length?shown.length+' lift'+(shown.length>1?'s':'')+' shown':'No lifts shown',bw?wf(bw):'Bodyweight needed'].join(' · '))}</small></span><span class="chev" aria-hidden="true">${ICON.down}</span></summary>
-  <div class="bcb">${S.gedit?'':`<button class="btn dash" data-act="gnew" style="margin:0 0 14px">+ New goal</button>`}
+  <div class="bcb">${S.gedit?'':`<button class="btn dash" data-act="gnew" style="margin:0 0 14px">${dsym('goal')}New goal</button>`}
   <div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:12px"><div><div class="pbl" style="margin-bottom:6px">Standards for</div><div class="seg" role="group" aria-label="Standards for"><button data-act="balsex" data-v="m" class="${c.sex==='m'?'on':''}">Men</button><button data-act="balsex" data-v="f" class="${c.sex==='f'?'on':''}">Women</button></div></div>
    <label class="f" style="margin:0;flex:1;min-width:130px"><span>Bodyweight (${WU()})</span><input class="t num" id="balbw" inputmode="decimal" value="${esc(wIn(c.bw))}" placeholder="${latestBw()?wv(latestBw()):'e.g. '+(WU()==='lb'?175:80)}"></label></div>
   <div class="pbl" style="margin:14px 0 2px">Bars to show</div>${STD_GROUPS.map(([g,L])=>`<div class="pbl" style="margin:10px 0 6px;font-size:10px">${g}</div><div class="chips" style="flex-wrap:wrap">${L.map(l=>`<button class="chip ${c.lifts.includes(l)?'on':''}" data-act="ballift" data-n="${esc(l)}" aria-pressed="${c.lifts.includes(l)}">${esc(stdName(l))}</button>`).join('')}</div>`).join('')}</div></details>${muscleCard()}${progCard()}
@@ -1910,7 +1955,7 @@ function muscleCard(id){id=id||'mload'; const open=id==='mload'?S.mopen:S.mhopen
   <p class="warn" style="margin:10px 0 0">Worked out exercise by exercise, then added up, whatever workout it was in. Lifting exercises: each working set counts as 1, and a secondary muscle or a drop as half. Cardio exercises: 10 minutes counts as 1, split across the muscles it uses. Hyrox runs and stations count as their own exercises. Yoga isn't counted. The shaded band is 10–20 a week, the range most research points to for muscle growth.</p></div></details>`;}
 /* ---------- Progress charts ---------- */
 function e1Series(name){const pts=[]; store.list('session').forEach(s=>{if(s.circ) return; let b=0; s.exercises.forEach(e=>{if(e.name!==name||isCardio(e)) return; e.sets.forEach(x=>{if(!x.done||x.t==='w') return; const w=isBW(e)?(+s.bw?eff(e,x,s.bw):0):+x.kg||0, v=e1rm(w,+x.reps||0); if(v>b) b=v;});}); if(b) pts.push({t:s.finished,v:b});}); return pts.sort((a,b)=>a.t-b.t);}
-function lineChart(pts){if(pts.length<2) return `<p class="warn" style="margin:8px 0">${pts.length?'One session so far. Bank another to see the line.':'No sets logged yet.'}</p>`;
+function lineChart(pts){if(pts.length<2) return `<p class="warn" style="margin:8px 0">${pts.length?'One session so far. Log another to see the line.':'No sets logged yet.'}</p>`;
  const W=320,H=150,l=34,r=10,t=12,b=22, vs=pts.map(p=>wv(p.v)), lo=Math.min(...vs), hi=Math.max(...vs), pad=Math.max(1,(hi-lo)*0.12), y0=lo-pad, y1=hi+pad, t0=pts[0].t, t1=pts[pts.length-1].t||t0+1;
  const X=tt=>l+(W-l-r)*((tt-t0)/((t1-t0)||1)), Y=v=>t+(H-t-b)*(1-(v-y0)/((y1-y0)||1)), best=vs.indexOf(hi);
  const pl=pts.map((p,i)=>`${X(p.t).toFixed(1)},${Y(vs[i]).toFixed(1)}`).join(' '), d=tt=>new Date(tt).toLocaleDateString('en-NZ',{day:'numeric',month:'short'});
@@ -1923,7 +1968,7 @@ function weekBars(){const w=weekStats(), H=70, mx=Math.max(w.tgt,...w.hist.map(h
  return `<div class="wkb" role="img" aria-label="Sessions per week for the last 12 weeks">${w.hist.map(h=>`<div><i class="${h.n>=w.tgt?'on':''}" style="height:${Math.max(3,h.n/mx*H)}px" title="${h.n}"></i><span>${h.n}</span></div>`).join('')}<b style="bottom:${w.tgt/mx*H+16}px"></b></div>`;}
 function progCard(){const UC=useCounts(), names=[...new Set(store.list('session').flatMap(s=>s.circ?[]:s.exercises.filter(e=>!isCardio(e)&&e.sets.some(x=>x.done)).map(e=>e.name)))].sort((a,b)=>(UC.get(b)||0)-(UC.get(a)||0));
  if(!names.includes(S.pex)) S.pex=names[0]; const pts=S.pex?e1Series(S.pex):[], f=pts[0], la=pts[pts.length-1], bst=pts.reduce((m,p)=>p.v>m?p.v:m,0);
- return `<details class="card bcfg" id="prog" ${S.popen?'open':''} style="margin-top:12px"><summary><span><b>Progress</b><small>${names.length?'Estimated 1-rep max and sessions per week':'Bank a session to start your charts'}</small></span><span class="chev" aria-hidden="true">${ICON.down}</span></summary>
+ return `<details class="card bcfg" id="prog" ${S.popen?'open':''} style="margin-top:12px"><summary><span><b>Progress</b><small>${names.length?'Estimated 1-rep max and sessions per week':'Log a session to start your charts'}</small></span><span class="chev" aria-hidden="true">${ICON.down}</span></summary>
   <div class="bcb">${names.length?`<label class="f" style="margin:0 0 8px"><span>Exercise</span><select class="t" id="pex">${names.map(n=>`<option ${n===S.pex?'selected':''}>${esc(n)}</option>`).join('')}</select></label>${lineChart(pts)}
   ${pts.length>1?`<div class="meta">Best <b>${wf(bst)}</b> · latest ${wf(la.v)} · ${la.v>=f.v?'+':'−'}${wf(Math.abs(la.v-f.v))} since ${new Date(f.t).toLocaleDateString('en-NZ',{day:'numeric',month:'short'})}</div>`:''}`:''}
   <div class="pbl" style="margin:16px 0 4px">Sessions per week · target ${weekTarget()}</div>${weekBars()}</div></details>`;}
@@ -2015,13 +2060,13 @@ function drawPicker(keepFocus){
   ${addBlock}
   ${!rows.length&&!q?'<p style="color:var(--muted)">Nothing here.</p>':''}`;
  const existing=$layer.querySelector('.sheet');
- if(existing&&keepFocus){existing.querySelector('.sl').innerHTML=list; const et=existing.querySelector('.eqt .clock'); if(et) et.textContent=hid+' hidden'; existing.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.m===m)); return;}
+ if(existing&&keepFocus){existing.querySelector('.sl').innerHTML=list; const et=existing.querySelector('.eqt .clock'); if(et) et.textContent=hid+' hidden'; existing.querySelectorAll('.chip[data-m]').forEach(c=>c.classList.toggle('on',c.dataset.m===m)); return;}
  existing?.remove();
  const el=document.createElement('div'); el.className='sheet'; el.dataset.act='closepick';
  const ttl=S.pick.replace!=null?'Replace '+esc(target().exercises[S.pick.replace].name):S.pick.kind==='cardio'?'Add cardio':S.pick.kind==='weights'?'Add weights exercise':'Add exercise';
  el.innerHTML=`<div role="dialog" aria-label="${ttl}"><div class="sh"><div class="top"><b>${ttl}</b><button class="ib" data-act="closepick" aria-label="Close">${ICON.x}</button></div>
   <input class="t" id="pq" placeholder="${ctxType()==='cardio'?'Search or type an activity':'Search or type a custom exercise'}" value="${esc(S.pick.q)}" autocomplete="off">
-  <div class="chips">${['All',...GROUPS.filter(g=>lib().some(x=>x.muscle===g&&ctxOk(x)))].map(g=>`<button class="chip ${g===m?'on':''}" data-act="pm" data-m="${g}">${g}</button>`).join('')}</div>${eqToggle(hid)}</div>
+  <div class="chips">${['All',...GROUPS.filter(g=>lib().some(x=>x.muscle===g&&ctxOk(x)))].map(g=>`<button class="chip ${g===m?'on':''}" data-act="pm" data-m="${g}">${g}</button>`).join('')}</div>${profBar(true)}${eqToggle(hid)}</div>
   <div class="sl">${list}</div></div>`;
  $layer.appendChild(el);
 }
@@ -2040,7 +2085,7 @@ function drawReplacePicker(){const old=$layer.querySelector('#rpsheet'); const r
  el.innerHTML=`<div role="dialog" aria-label="Replace exercise"><div class="sh"><div class="top"><b>Replace ${esc(dispName(cur))}</b><button class="ib" data-act="closepick" aria-label="Close">${ICON.x}</button></div>
   <input class="t" id="rpq" placeholder="Search exercises" value="${esc(r.q)}" autocomplete="off">
   <div class="chips">${['All',...GROUPS.filter(g=>lib().some(x=>x.muscle===g&&ctxOk(x)))].map(g=>`<button class="chip ${r.m===g?'on':''}" data-act="rpm" data-m="${g}">${g}</button>`).join('')}</div>
-  <div class="hrow" style="align-items:center"><div class="seg" role="group" aria-label="Load type">${(ctxType()==='cardio'?[['all','All']]:ctxType()==='weights'?[['all','All'],['w','Weighted'],['bw','Bodyweight']]:[['all','All'],['w','Weighted'],['bw','Bodyweight'],['cardio','Cardio']]).map(([k,t])=>`<button data-act="rpl" data-l="${k}" class="${r.l===k?'on':''}">${t}</button>`).join('')}</div><button class="lnk" data-act="rpnew">+ New exercise</button></div>${eqToggle(0)}</div>
+  <div class="hrow" style="align-items:center"><div class="seg" role="group" aria-label="Load type">${(ctxType()==='cardio'?[['all','All']]:ctxType()==='weights'?[['all','All'],['w','Weighted'],['bw','Bodyweight']]:[['all','All'],['w','Weighted'],['bw','Bodyweight'],['cardio','Cardio']]).map(([k,t])=>`<button data-act="rpl" data-l="${k}" class="${r.l===k?'on':''}">${t}</button>`).join('')}</div><button class="lnk" data-act="rpnew">+ New exercise</button></div>${profBar(true)}${eqToggle(0)}</div>
   <div class="sl" id="rplist">${rpListHtml()}</div><div class="rpfoot" id="rpfoot">${rpFoot()}</div></div>`;
  if(old){$layer.replaceChild(el,old);} else {const other=$layer.querySelector('.sheet'); other?$layer.insertBefore(el,other):$layer.appendChild(el);}}
 function updateRp(){const l=document.getElementById('rplist'); if(l) l.innerHTML=rpListHtml(); const f=document.getElementById('rpfoot'); if(f) f.innerHTML=rpFoot();}
@@ -2197,13 +2242,13 @@ document.addEventListener('click',async ev=>{
     if(b.dataset.custom&&!libEntry(ne.name)) saveCfg({lib:[...lib(),{name:ne.name,muscle:b.dataset.m,load:b.dataset.prof?'cardio':b.dataset.bw?'bw':'w',prof:b.dataset.prof||undefined,bwPct:b.dataset.bw?100:null,src:null,equip:[]}]}); if(S.view==='log') phFromLast(ne); if(S.view==='build'&&t.type==='circuit'){ne.sets=[ne.sets[0]];} t.exercises.push(ne); closePicker(); if(S.view==='log') saveActive(); render(); setTimeout(()=>{const all=$app.querySelectorAll('.ex'); all[all.length-1]?.scrollIntoView({block:'center'});},30); break;}
   case 'bwmode': {const e=target().exercises[ei]; e.bwMode=b.dataset.m; if(S.view==='log') saveActive(); render(); break;}
   case 'libnew': openLibEdit(null); break;
-  case 'bkdl': {const data={banked_backup:1,saved:Date.now(),items:Object.values(store.items)}; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})); a.download='lmf-backup-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); toast('Backup downloaded'); break;}
+  case 'bkdl': {const data={lmf_backup:1,saved:Date.now(),items:Object.values(store.items)}; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})); a.download='lmf-backup-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); toast('Backup downloaded'); break;}
   case 'gnew': S.gedit={type:'lift',name:'',ms:[]}; S.bopen=false; render(); setTimeout(()=>{const i=document.getElementById('g_name'); if(i) i.focus();},50); break;
   case 'gedit': {const g=clone(store.items[b.dataset.g]); if(gKg(g)){g.target=wv(g.target); g.ms=(g.ms||[]).map(wv);} S.gedit=g; render(); break;}
   case 'gcancel': S.gedit=null; render(); break;
   case 'gsave': await saveGoal(); break;
   case 'gdel': if(S.gedit&&S.gedit.id){await store.del(S.gedit.id); S.gedit=null; render(); toast('Goal deleted');} break;
-  case 'gupd': {const g=clone(store.items[b.dataset.g]), inp=document.getElementById('gu_'+g.id), v=parseFloat(inp&&inp.value); if(isNaN(v)){toast('Type a number first'); break;} const before=goalProg(g); g.cur=v; g.log=[...(g.log||[]),{t:Date.now(),v}]; await store.put(g); const after=goalProg(g); render(); toast(after.done&&!before.done?'Goal banked!':after.ms.filter(m=>m.hit).length>before.ms.filter(m=>m.hit).length?'Milestone reached!':'Updated'); break;}
+  case 'gupd': {const g=clone(store.items[b.dataset.g]), inp=document.getElementById('gu_'+g.id), v=parseFloat(inp&&inp.value); if(isNaN(v)){toast('Type a number first'); break;} const before=goalProg(g); g.cur=v; g.log=[...(g.log||[]),{t:Date.now(),v}]; await store.put(g); const after=goalProg(g); render(); toast(after.done&&!before.done?'Goal reached!':after.ms.filter(m=>m.hit).length>before.ms.filter(m=>m.hit).length?'Milestone reached!':'Updated'); break;}
   case 'balsex': await saveCfg({bal:{...balCfg(),sex:b.dataset.v}}); render(); break;
   case 'ballift': {const c=balCfg(), n=b.dataset.n; await saveCfg({bal:{...c,lifts:c.lifts.includes(n)?c.lifts.filter(x=>x!==n):STD_LIFTS.filter(x=>x===n||c.lifts.includes(x))}}); render(); break;}
   case 'wunit': await saveCfg({wunit:b.dataset.u}); render(); toast('Weights now in '+b.dataset.u); break;
@@ -2218,7 +2263,7 @@ document.addEventListener('click',async ev=>{
   case 'ccat': if(b.dataset.k==='yoga'){go('yoga'); break;} S.ccat=b.dataset.k; go('chooseCat'); break;
   case 'popstart': {const w=S.popList[+b.closest('[data-pop]').dataset.pop]; if(!w) break; if(S.session){toast('Finish or discard your current session first'); break;} startFrom({...clone(w),id:uid('w_'),kind:'template'}); break;}
   case 'popsave': {const w=S.popList[+b.closest('[data-pop]').dataset.pop]; if(!w) break; const o={...clone(w),id:uid('w_'),kind:'template',created:Date.now(),updated:Date.now()}; delete o.desc; await store.put(o); render(); toast('Saved to your workouts'); break;}
-  case 'puseh': {const P=eqProfiles(); await saveProfiles(P,b.dataset.id); render(); toast(b.dataset.id==='all'?'Showing all exercises':'Training at '+profName()); break;}
+  case 'puseh': {const P=eqProfiles(); await saveProfiles(P,b.dataset.id); render(); if(document.getElementById('rpsheet')) drawReplacePicker(); else if($layer.querySelector('#pq')) drawPicker(); toast(b.dataset.id==='all'?'Showing all exercises':'Training at '+profName()); break;}
   case 'paddh': S.pedit=null; go('settings'); break;
   case 'pedit': S.pedit=b.dataset.id; render(); break;
   case 'padd': {const P=clone(eqProfiles()), id=uid('p_'); P.push({id,n:'New profile',eq:[]}); S.pedit=id; await saveProfiles(P); render(); setTimeout(()=>{const i=document.getElementById('pname'); if(i){i.focus(); i.select();}},50); break;}
@@ -2353,7 +2398,7 @@ document.addEventListener('click',async ev=>{
    await store.put(s);
    {const today=dkey(Date.now()); if(s.sched) await schedMarkDone(s.sched.id,s.sched.k); else if(s.templateId){for(const o of schedOcc(1)) if(o.sc.tid===s.templateId&&o.k===today) await schedMarkDone(o.sc.id,o.k);}}
    if(s.templateId&&store.items[s.templateId]){const t={...store.items[s.templateId],lastDone:s.finished}; await store.put(t);}
-   S.session=null; S.rest=null; saveActive(); S.histId=s.id; S.stack=['home','history']; S.view='hist'; render(); window.scrollTo(0,0); {const gh=goalHits()>gh0; toast((s.pbs&&s.pbs.length?'Session banked · New PB!':'Session banked')+(gh?' · Goal milestone!':''));} break;}
+   S.session=null; S.rest=null; saveActive(); S.histId=s.id; S.stack=['home','history']; S.view='hist'; render(); window.scrollTo(0,0); {const gh=goalHits()>gh0; toast((s.pbs&&s.pbs.length?'Workout saved · New PB!':'Workout saved')+(gh?' · Goal milestone!':''));} break;}
   case 'hist': S.histId=b.dataset.id; go('hist'); break;
   case 'askdelhist': S.confirm='delhist'; render(); break;
   case 'delhist': await store.del(S.histId); S.confirm=null; back(); toast('Session deleted'); break;
@@ -2396,7 +2441,7 @@ if(ev.target.id==='bwin'){render(); return;}
  if(ev.target.dataset.cf&&S.draft&&S.draft.circuit){S.draft.circuit[ev.target.dataset.cf]=+ev.target.value; render(); return;}
  if(ev.target.dataset.f==='time'){const ex=ev.target.closest('[data-ex]'), st=ev.target.closest('[data-set]'); if(ex&&st&&target()){const e=target().exercises[+ex.dataset.ex], x=e.sets[+st.dataset.set]; x.time=x.time?fmtDur(parseDur(x.time)):''; ev.target.value=x.time; const pc=st.querySelector('.pace'); if(pc) pc.textContent=paceText(e,x); if(S.view==='log') saveActive();} return;}
  if(ev.target.id==='eqf'){S.eqf=ev.target.checked; if(document.getElementById('rpsheet')) updateRp(); if($layer.querySelector('#pq')) drawPicker(true); if(S.view==='lib') render(); return;}
- if(ev.target.id==='bkfile'){const f=ev.target.files&&ev.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=async()=>{try{const d=JSON.parse(String(rd.result)); if(!d||!d.banked_backup||!Array.isArray(d.items)) throw 0; let n=0; for(const it of d.items){if(!it||!it.id||!it.kind) continue; const cur=store.items[it.id]; if(cur&&it.kind!=='settings'&&(cur.updated||cur.finished||0)>(it.updated||it.finished||0)) continue; await store.put(it); n++;} _lc=null; render(); toast('Restored '+n+' item'+(n===1?'':'s'));}catch(e){toast('That file is not a LMF backup');}}; rd.readAsText(f); ev.target.value=''; return;}
+ if(ev.target.id==='bkfile'){const f=ev.target.files&&ev.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=async()=>{try{const d=JSON.parse(String(rd.result)); if(!d||!(d.lmf_backup||d.banked_backup)||!Array.isArray(d.items)) throw 0; let n=0; for(const it of d.items){if(!it||!it.id||!it.kind) continue; const cur=store.items[it.id]; if(cur&&it.kind!=='settings'&&(cur.updated||cur.finished||0)>(it.updated||it.finished||0)) continue; await store.put(it); n++;} _lc=null; render(); toast('Restored '+n+' item'+(n===1?'':'s'));}catch(e){toast('That file is not a LMF backup');}}; rd.readAsText(f); ev.target.value=''; return;}
  if(ev.target.id==='impfile'){const f=ev.target.files&&ev.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{S.imp.text=String(rd.result||''); S.imp.res=null; S.imp.err=''; render();}; rd.onerror=()=>toast('Could not read that file'); rd.readAsText(f); return;}
  if(ev.target.id==='le_load'){document.getElementById('le_pctw').hidden=ev.target.value!=='bw'; document.getElementById('le_profw').hidden=ev.target.value!=='cardio'; return;}
  if(ev.target.dataset.bandset){const k=ev.target.dataset.bandset; saveCfg({bands:{...(cfg().bands||{}),[k]:ev.target.value.replace(/[^0-9.]/g,'')}}).then(()=>toast('Band saved')); return;} if(ev.target.dataset.f==='rest'){const e=target().exercises[+ev.target.closest('[data-ex]').dataset.ex]; e.rest=+ev.target.value; if(S.view==='log') saveActive();}});
@@ -2411,7 +2456,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.02.040032';
+ var APP_VERSION='2026.12.02.040941';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
