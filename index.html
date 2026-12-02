@@ -145,6 +145,8 @@ details.exprev[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
 details.exprev ol{margin:0;padding:0 12px 10px;list-style:none;display:grid;gap:6px;font-size:14px}
 details.exprev li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:6px}
 details.exprev li span{flex:1;min-width:0}
+details.exprev li.nofit span,details.exprev li.nofit small{color:var(--danger)}
+details.exprev li em{display:block;font-style:normal;font-size:12px;font-weight:500}
 details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12px;white-space:nowrap}
 .card .acts .go{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 .empty{text-align:center;padding:36px 12px;color:var(--muted)}
@@ -667,6 +669,7 @@ const profName=()=>{const id=activeProf(); return id==='all'?'Any equipment':((e
 async function saveProfiles(P,active){const c=clone(cfg()); delete c.equip; await store.put({...c,profiles:P,prof:active===undefined?activeProf():active,id:'cfg',kind:'settings'});}
 function canDo(x){const have=curEquip(); if(!have) return true; const H=new Set(have); if(H.has('incline_bench')) H.add('bench');
  return eqOf(x).every(it=>it.split('|').some(k=>H.has(k)));}
+function missEq(x){const have=curEquip(); if(!have||!x) return []; const H=new Set(have); if(H.has('incline_bench')) H.add('bench'); return eqOf(x).filter(it=>!it.split('|').some(k=>H.has(k)));}
 const eqOn=()=>!!curEquip()&&S.eqf!==false;
 const eqOk=x=>!eqOn()||canDo(x);
 function eqToggle(hidden){if(!curEquip()) return '';
@@ -1029,7 +1032,8 @@ function tplPreview(w){
  if(w.hyrox) return `<details class="exprev"><summary>Preview</summary><p class="exlist" style="margin:8px 0 0">${esc(hyDesc(w.hyrox))}</p></details>`;
  const L=w.exercises, info=ssInfo(L);
  const row=(e,k)=>{const n=e.sets.length, r=e.sets.map(x=>x.reps).filter(x=>x!==''&&x!=null), same=r.length===n&&r.every(x=>x==r[0]);
-  return `<li>${ssTag(info[k])}<span>${esc(dispName(e))}</span><small>${same?n+' × '+esc(r[0]):n+' set'+(n===1?'':'s')}</small></li>`;};
+  const miss=missEq(libEntry(e.name));
+  return `<li class="${miss.length?'nofit':''}">${ssTag(info[k])}<span>${esc(dispName(e))}${miss.length?`<em>Missing: ${esc(eqText(miss))}</em>`:''}</span><small>${same?n+' × '+esc(r[0]):n+' set'+(n===1?'':'s')}</small></li>`;};
  return `<details class="exprev"><summary>Preview · ${L.length} ${w.circuit?'station':'exercise'}${L.length===1?'':'s'}</summary><ol>${L.map(row).join('')}</ol></details>`;}
 function tplCard(w){
   const sets=w.exercises.reduce((a,e)=>a+e.sets.length,0);
@@ -2457,7 +2461,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.02.042424';
+ var APP_VERSION='2026.12.02.042600';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
