@@ -460,13 +460,13 @@ tr.dadd .lnk{font-size:14px;margin-right:16px;padding:6px 0}
 .srow{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 10px 10px 12px;margin-top:8px;flex-wrap:wrap}
 .srow.td{border-color:color-mix(in srgb,var(--cur) 55%,var(--line))}
 .srow.ms .sday b{color:var(--danger)}
-.sday{display:flex;flex-direction:column;width:84px;flex:none}
+.sday{display:flex;flex-direction:column;width:76px;flex:none}
 .sday b{font-family:var(--display);text-transform:uppercase;letter-spacing:.02em;font-size:14px;line-height:1.15}
 .sday span{font-size:12px;color:var(--muted)}
 .srow.td .sday b{color:var(--cur)}
 .ssym{color:var(--gold);display:flex}.ssym>svg{width:30px;height:18px;overflow:visible}.ssym .hsym svg{width:16px;height:10px}
 .sname{flex:1;min-width:0;display:flex;flex-direction:column}
-.sname b{line-height:1.2;overflow-wrap:break-word;hyphens:auto}
+.sname b{line-height:1.2;font-size:15px;overflow-wrap:normal}
 .srow>.btn.sm{padding:8px 12px;font-size:13px;min-height:36px}
 .srow .ib{width:34px;height:34px}
 @media(max-width:420px){.ssym{display:none}}
@@ -805,6 +805,8 @@ function schedRange(a,b){const out=[], today=kdate(dkey(Date.now()));
   const d=new Date(Math.max(a,start)); d.setHours(0,0,0,0); while(d.getDay()!==start.getDay()) d.setDate(d.getDate()+1);
   for(;d<=b;d.setDate(d.getDate()+7)){const k=dkey(d); if(sc.until&&k>sc.until) break; if(!done.includes(k)&&d>=today) out.push({sc,w,k,d:new Date(d),missed:false});}});
  return out.sort((x,y)=>x.d-y.d||String(x.sc.time||'99').localeCompare(String(y.sc.time||'99')));}
+const shortDate=d=>d.toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
+function relDay(d){const n=Math.round((d-kdate(dkey(Date.now())))/864e5); return n===0?'Today':n===1?'Tomorrow':n>1&&n<7?'In '+n+' days':'';}
 function dayLbl(d){const t=kdate(dkey(Date.now())), n=Math.round((d-t)/864e5); return n===0?'Today':n===1?'Tomorrow':n===-1?'Yesterday':d.toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short'});}
 const pilOfType=t=>t==='weights'?'lift':t==='cardio'?'move':t==='yoga'?'flow':'hybrid';
 function fmtTime(t){if(!t) return ''; const [h,m]=t.split(':').map(Number); return new Date(2000,0,1,h,m).toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit'});}
@@ -814,13 +816,12 @@ function schedForm(){const f=S.schedForm, T=store.list('template').sort((a,b)=>a
   <div class="row" style="gap:10px"><label class="f" style="flex:1.3"><span>Date</span><input class="t" type="date" id="sc_date" value="${esc(f.date||dkey(Date.now()))}"></label><label class="f" style="flex:1"><span>Time (optional)</span><input class="t" type="time" id="sc_time" value="${esc(f.time||'')}"></label></div>
   <label class="chk"><input type="checkbox" id="sc_wk" ${f.weekly?'checked':''}> Repeat every week</label>
   <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn sm ok" data-act="schedsave">Schedule</button><button class="btn sm" data-act="schedcancel">Cancel</button></div></div>`;}
-function schedSection(){const L=schedOcc(8), shown=L.slice(0,6);
- if(!L.length) return '';
- return `<div class="sec" style="margin-top:16px"><h3>Scheduled</h3><button class="lnk" data-act="nav" data-v="cal">Workout Schedule</button></div>
-  ${shown.map(schedRow).join('')}
-  ${L.length>shown.length?`<p class="warn" style="margin:6px 0 0">+${L.length-shown.length} more this week</p>`:''}`;}
+function schedSection(){const L=schedOcc(120).filter(o=>!o.missed), nx=L[0];
+ if(!nx) return '';
+ return `<div class="sec" style="margin-top:16px"><h3>Next workout</h3><button class="lnk" data-act="nav" data-v="cal">Workout Schedule</button></div>
+  ${schedRow(nx)}`;}
 function schedRow(o){const pk=pilOfType(o.w.type||'weights'), x=S.schedX===o.sc.id+'|'+o.k;
-   return `<div class="srow${o.k===dkey(Date.now())?' td':''}${o.missed?' ms':''}" data-sid="${o.sc.id}" data-k="${o.k}"><div class="sday"><b>${o.missed?'Missed':dayLbl(o.d)}</b><span>${o.missed?dayLbl(o.d):fmtTime(o.sc.time)}</span></div>
+   return `<div class="srow${o.k===dkey(Date.now())?' td':''}${o.missed?' ms':''}" data-sid="${o.sc.id}" data-k="${o.k}"><div class="sday"><b>${o.missed?'Missed':shortDate(o.d)}</b><span>${o.missed?shortDate(o.d):[relDay(o.d),fmtTime(o.sc.time)].filter(Boolean).join(' · ')}</span></div>
     <span class="ssym">${pillSym(pk)}</span><div class="sname"><b>${esc(o.w.name)}</b><span>${PILLARS.find(p=>p.k===pk).n}${o.sc.weekly?' · weekly':''}</span></div>
     ${x?`<div class="sx">${o.sc.weekly?'<button class="btn sm" data-act="schedskip">Skip this one</button><button class="btn sm dngo" data-act="schedstop">Stop repeating</button>':'<button class="btn sm dngo" data-act="schedstop">Remove</button>'}<button class="lnk" data-act="schedxno" style="color:var(--muted)">Keep</button></div>`
      :`<button class="btn sm ok" data-act="schedstart">Start</button><button class="ib" data-act="schedx" aria-label="Skip or remove">${ICON.x}</button>`}</div>`;}
@@ -2388,7 +2389,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.02.012354';
+ var APP_VERSION='2026.12.02.012857';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
