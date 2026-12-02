@@ -1926,7 +1926,7 @@ function vBank(){const G=store.list('goal').sort((a,b)=>(a.created||0)-(b.create
   <div class="bcb">${S.gedit?'':`<button class="btn dash" data-act="gnew" style="margin:0 0 14px">${dsym('goal')}New goal</button>`}
   <div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:12px"><div><div class="pbl" style="margin-bottom:6px">Standards for</div><div class="seg" role="group" aria-label="Standards for"><button data-act="balsex" data-v="m" class="${c.sex==='m'?'on':''}">Men</button><button data-act="balsex" data-v="f" class="${c.sex==='f'?'on':''}">Women</button></div></div>
    <label class="f" style="margin:0;flex:1;min-width:130px"><span>Bodyweight (${WU()})</span><input class="t num" id="balbw" inputmode="decimal" value="${esc(wIn(c.bw))}" placeholder="${latestBw()?wv(latestBw()):'e.g. '+(WU()==='lb'?175:80)}"></label></div>
-  <div class="pbl" style="margin:14px 0 2px">Bars to show</div>${STD_GROUPS.map(([g,L])=>`<div class="pbl" style="margin:10px 0 6px;font-size:10px">${g}</div><div class="chips" style="flex-wrap:wrap">${L.map(l=>`<button class="chip ${c.lifts.includes(l)?'on':''}" data-act="ballift" data-n="${esc(l)}" aria-pressed="${c.lifts.includes(l)}">${esc(stdName(l))}</button>`).join('')}</div>`).join('')}</div></details>${muscleCard()}${progCard()}
+  <div class="pbl" style="margin:14px 0 2px">Bars to show</div>${STD_GROUPS.map(([g,L])=>`<div class="pbl" style="margin:10px 0 6px;font-size:10px">${g}</div><div class="chips" style="flex-wrap:wrap">${L.map(l=>`<button class="chip ${c.lifts.includes(l)?'on':''}" data-act="ballift" data-n="${esc(l)}" aria-pressed="${c.lifts.includes(l)}">${esc(stdName(l))}</button>`).join('')}</div>`).join('')}</div></details>${progCard()}
   <div class="sec"><h3>Strength standards</h3><span>latest logged first</span></div>
  ${!bw?'<div class="note">Add your bodyweight in Goals &amp; lifts above to see where you sit.</div>':c.lifts.length?c.lifts.map((l,i)=>({l,i,t:lastLogged(l)})).sort((a,b)=>b.t-a.t||a.i-b.i).map(o=>stdCard(o.l,c,bw)).join(''):'<div class="note">Pick the lifts to show in Goals &amp; lifts above.</div>'}
  <p class="warn" style="margin:12px 0 0">Levels from Strength Level's standards, which grade a one-rep max against millions of logged lifts at your bodyweight. Your number is an estimate from your best set of 1–12 reps (Epley formula), so warm-ups and drops don't count. Seated dumbbell press and curls count towards the standing versions. Strength Level doesn't publish incline barbell bench by bodyweight, so that bar scales the flat bench table by their overall incline-to-flat ratio at each level.</p>`;}
@@ -2479,7 +2479,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.02.043432';
+ var APP_VERSION='2026.12.02.043919';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
