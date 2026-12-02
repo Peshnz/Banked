@@ -1036,6 +1036,7 @@ function tplCard(w){
   const conf=S.confirm===w.id;
   return `<div class="card" data-id="${w.id}"><h4>${esc(w.name)}</h4>
    <div class="meta">${w.program?`<span class="tag">${esc(w.program)}</span>`:`<span class="tag">${esc(w.type)}</span>`} ${w.hyrox?esc(hyLabel(w.hyrox)):w.circuit?`${w.exercises.length} stations · ${w.circuit.rounds} rounds · ${CFMT[w.circuit.format]}`:`${w.exercises.length} exercises · ${sets} sets`}${w.lastDone?' · last done '+fmtDate(w.lastDone):''}</div>
+   ${curEquip()&&tplNeeds(w).length?`<div class="meta"><span class="${fitsNow(w)?'good':'bad'}">${fitsNow(w)?'✓ Fits your current profile ('+esc(profName())+')':'Equipment missing in your current profile ('+esc(profName())+')'}</span></div>`:''}
    ${tplPreview(w)}
    ${S.confirm==='start:'+w.id&&S.session?`<div class="confirm"><span style="flex-basis:100%"><b>${esc(S.session.name)}</b> is still in progress.</span><button class="btn sm" data-act="resume">Resume it</button><button class="btn dng sm" data-act="replacestart">Discard it &amp; start</button><button class="lnk" style="color:var(--muted)" data-act="cancel">Cancel</button></div>`:
    conf?`<div class="confirm">Delete this plan? Your history stays. <button class="lnk dng" data-act="delplan">Delete</button><button class="lnk" style="color:var(--muted)" data-act="cancel">Keep</button></div>`:
@@ -2456,7 +2457,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.02.041953';
+ var APP_VERSION='2026.12.02.042424';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
