@@ -62,9 +62,9 @@ button{cursor:pointer}
 .logo{flex-direction:column;align-items:center;padding:34px 14px 32px}
 .lmf{display:flex;align-items:flex-end;color:#ECE6D8;font-family:Montserrat,var(--body);padding-top:50px}
 .lmf>div{position:relative}
-.lmf svg{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);width:56px;height:34px;color:var(--gold);overflow:visible}
-.lmf span{display:block;font-weight:300;font-size:46px;line-height:.8}
-.lmf>i{width:6px;height:6px;border-radius:50%;background:var(--gold);margin:0 19px 15px;flex:none}
+.lmf svg{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);width:56px;height:34px;color:var(--gold);overflow:visible}
+.lmf span{display:block;font-weight:300;font-size:34.5px;line-height:.8}
+.lmf>i{width:4.5px;height:4.5px;border-radius:50%;background:var(--gold);margin:0 24.2px 11.3px;flex:none}
 .menu{display:grid;gap:10px;margin-top:22px}
 .mbtn{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .mbtn:active{transform:scale(.99)}
@@ -2389,7 +2389,7 @@ store.init().then(render);
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.02.014104';
+ var APP_VERSION='2026.12.02.014951';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
