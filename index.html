@@ -162,6 +162,12 @@ details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12p
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:14px}
 .chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.onb{display:grid;gap:10px}.onbq{margin:6px 0 2px}.onbq h3{margin:4px 0 0;font-size:24px}
+.obig{display:grid;gap:4px;text-align:left;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.obig b{font-size:18px}.obig span{color:var(--muted);font-size:14px;line-height:1.4}.obig.on{border-color:var(--cur);box-shadow:inset 0 0 0 1px var(--cur)}
+.onbl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.onbl li{display:flex;justify-content:space-between;gap:10px;font-size:15px;line-height:1.35}.onbl li small{color:var(--muted);white-space:nowrap;font-family:var(--mono,monospace)}
+.btn.ghost{background:none;border:0;color:var(--muted);text-decoration:underline}
+
 .pgf{margin:0 0 12px;scrollbar-width:none}.pgf .chip{max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pgc{margin-bottom:14px}
 .sl{overflow-y:auto;padding:6px max(16px,env(safe-area-inset-left,0px)) 16px max(16px,env(safe-area-inset-right,0px))}
 .opt{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:13px 2px;font-size:16px}
@@ -882,6 +888,54 @@ function vCal(){const m=new Date(S.calM||Date.now()); m.setDate(1); m.setHours(0
  <div class="sec"><h3>All scheduled</h3><span>${upcoming.length}</span></div>
  ${upcoming.length?upcoming.slice(0,30).map(schedRow).join(''):'<p class="warn" style="margin:0">Nothing scheduled yet.</p>'}`;}
 
+/* ---------- Getting started: questionnaire + starter plan ---------- */
+/* A proven beginner template: full-body sessions 2–3 days a week, 3 sets of 8–12 (double progression),
+   one squat, hinge, push, pull and core pattern each session. Each slot takes the first option the chosen equipment allows. */
+const ST_SLOTS={
+ squat:[['Back Squat','Legs','weighted',['barbell','rack']],['Leg Press','Legs','weighted',['leg_press']],['Goblet Squat','Legs','weighted',['dumbbell|kettlebell']],['Air Squat','Legs','bodyweight',[]]],
+ hinge:[['Romanian Deadlift','Legs/Back','weighted',['barbell']],['Dumbbell Romanian Deadlift','Legs/Back','weighted',['dumbbell']],['Kettlebell Swing','Full Body','weighted',['kettlebell']],['Glute Bridge','Legs','bodyweight',[]]],
+ hpush:[['Dumbbell Bench Press','Chest','weighted',['dumbbell','bench']],['Bench Press','Chest','weighted',['barbell','bench','rack']],['Machine Chest Press','Chest','weighted',['machine']],['Dumbbell Floor Press','Chest','weighted',['dumbbell']],['Push-up','Chest','bodyweight',[]]],
+ hpull:[['Seated Cable Row','Back','weighted',['cable']],['Single-arm Dumbbell Row','Back','weighted',['dumbbell']],['Machine Row','Back','weighted',['machine']],['Barbell Row','Back','weighted',['barbell']],['Inverted Row','Back/Arms','bodyweight',['rings|pullup_bar']],['Band Row','Back','weighted',['bands']],['Superman','Back','bodyweight',[]]],
+ vpush:[['Dumbbell Shoulder Press','Shoulders','weighted',['dumbbell']],['Machine Shoulder Press','Shoulders','weighted',['machine']],['Overhead Press','Shoulders/Arms','weighted',['barbell']],['Pike Push-up','Shoulders','bodyweight',[]]],
+ vpull:[['Lat Pulldown','Back','weighted',['lat_pulldown|cable']],['Band Assisted Pull-Up','Back','bodyweight',['pullup_bar','bands']],['Chin-up','Back/Arms','bodyweight',['pullup_bar']],['Band Pull Apart','Shoulders/Back','weighted',['bands']],['Superman','Back','bodyweight',[]]],
+ lunge:[['Dumbbell Lunges','Legs','weighted',['dumbbell']],['Reverse Lunge','Legs','bodyweight',[]]],
+ bridge:[['Hip Thrust','Legs','weighted',['barbell','bench']],['Glute Bridge','Legs','bodyweight',[]]],
+ plank:[['Plank','Core','bodyweight',[]]], deadbug:[['Dead Bug','Core','bodyweight',[]]], side:[['Side Plank','Core','bodyweight',[]]]};
+const ST_DAYS={2:[['Full Body A','Monday',['squat','hpush','hpull','plank']],['Full Body B','Thursday',['hinge','vpush','vpull','lunge','deadbug']]],
+ 3:[['Full Body A','Monday',['squat','hpush','hpull','plank']],['Full Body B','Wednesday',['hinge','vpush','vpull','lunge','deadbug']],['Full Body C','Friday',['lunge','hpush','hpull','bridge','side']]]};
+function stPick(slot,eq,used){const H=new Set(eq); if(H.has('incline_bench')) H.add('bench'); const ok=o=>o[3].every(it=>it.split('|').some(k=>H.has(k)));
+ const L=ST_SLOTS[slot]; return L.find(o=>ok(o)&&!used.has(o[0]))||L.find(ok)||L[L.length-1];}
+function stCardio(eq){const H=new Set(eq); return H.has('treadmill')?['Treadmill Run','Run & Walk','km','Brisk walk or easy jog on the treadmill']:H.has('spin_bike')?['Stationary Bike','Cycle','km','Easy steady ride']:H.has('rower')?['Rowing Machine','Row & Ski','m','Easy steady row']:H.has('elliptical')?['Elliptical','Machines','km','Easy steady pace']:['Walk','Run & Walk','km','Brisk walk outside'];}
+function starterPlan(o){const eq=o.eq||[], days=ST_DAYS[o.days]||ST_DAYS[3];
+ const note="Starter plan. 3 sets of 8–12 reps. Pick a weight you could lift 2–3 more times at the end of each set. When you get 12 reps on every set, add a little weight next time (LMF suggests it). Bodyweight moves: when 12 is easy, use a harder version. Rest 1.5–2 min between sets. Warm up with 5 minutes of easy cardio and a light set of the first exercise. Plank and side plank are held for 30 seconds.";
+ const W=days.map(([name,day,slots])=>{const used=new Set(); return {name,day,notes:note,exercises:slots.map(sl=>{const [n,m,t,e]=stPick(sl,eq,used); used.add(n); const hold=/Plank/.test(n);
+   return {name:n,muscle:m,type:t,equipment:e.map(x=>x.split('|')[0]),sets:[0,1,2].map(()=>({reps:hold?30:(sl==='deadbug'?10:8)})),rest_seconds:hold||sl==='deadbug'?60:90};})};});
+ if(o.cardio){const [n,c,u,tip]=stCardio(eq); [['Easy Cardio · Tue','Tuesday'],['Easy Cardio · Sat','Saturday']].forEach(([nm,day])=>W.push({name:nm,day,notes:tip+'. You should be able to talk in full sentences. Build from 20 to 30 minutes over the first few weeks.',exercises:[{name:n,type:'cardio',category:c,equipment:[],unit:u,intervals:[{time:'20:00'}]}]}));}
+ return {lmf_version:1,program:'Starter Plan',workouts:W};}
+function vStart(){const o=S.onb||(S.onb={step:1,days:3,cardio:true});
+ const head=(n,t)=>`<div class="onbq"><span class="clock">${n} of 4</span><h3>${t}</h3></div>`;
+ if(o.step===1) return bar('Get started',S.stack.length>0)+`<div class="onb">${head(1,'Where are you at?')}
+  <button class="obig" data-act="onb1" data-v="new"><b>Just starting</b><span>New to training, or coming back after a long break. I'll give you a simple proven plan.</span></button>
+  <button class="obig" data-act="onb1" data-v="exp"><b>Already training</b><span>I know my way around. Take me to the app.</span></button>
+  <button class="btn ghost" data-act="onbskip" style="margin-top:6px">Skip for now</button></div>`;
+ if(o.step==='exp') return bar('Get started',true)+`<div class="onb"><div class="onbq"><h3>Welcome in</h3></div><p class="warn">Bring your history and plans with you, or just start logging.</p>
+  <button class="btn dash" data-act="onbgo" data-v="csvimp">${dsym('log')}Import history from Strong or Hevy</button>
+  <button class="btn dash" data-act="onbgo" data-v="import" style="margin-top:10px">${dsym('free')}Import a plan from AI</button>
+  <button class="btn pri" data-act="onbgo" data-v="home" style="margin-top:16px">Start logging</button></div>`;
+ if(o.step===2){const P=eqProfiles(); return bar('Get started',true)+`<div class="onb">${head(2,'Where will you train?')}<p class="warn">Your plan only uses equipment you have. You can change what's in each place later in Settings.</p>
+  ${P.map(p=>`<button class="obig ${o.prof===p.id?'on':''}" data-act="onbprof" data-v="${esc(p.id)}"><b>${esc(p.n)}</b><span>${p.eq.length?esc(eqText(p.eq.slice(0,8)))+(p.eq.length>8?' and more':''):'No equipment'}</span></button>`).join('')}
+  <button class="obig ${o.prof==='bw'?'on':''}" data-act="onbprof" data-v="bw"><b>No equipment</b><span>Bodyweight only, anywhere</span></button></div>`;}
+ if(o.step===3) return bar('Get started',true)+`<div class="onb">${head(3,'How many days a week?')}<p class="warn">Two or three full-body sessions a week is the proven starting point. Pick what you can keep doing.</p>
+  ${[[2,'2 days','Monday and Thursday'],[3,'3 days','Monday, Wednesday and Friday · recommended']].map(([n,l,d])=>`<button class="obig ${o.days===n?'on':''}" data-act="onbdays" data-v="${n}"><b>${l}</b><span>${d}</span></button>`).join('')}
+  <div class="prow" style="margin-top:8px"><div><b>Add easy cardio</b><small>Two 20-minute sessions on Tuesday and Saturday</small></div><div class="seg" role="group" aria-label="Add easy cardio"><button data-act="onbcardio" data-v="1" class="${o.cardio?'on':''}">On</button><button data-act="onbcardio" data-v="0" class="${o.cardio?'':'on'}">Off</button></div></div>
+  <button class="btn pri" data-act="onbnext" style="margin-top:16px">See my plan</button></div>`;
+ const plan=starterPlan(o);
+ return bar('Your starter plan',true)+`<div class="onb">${head(4,'Your starter plan')}<p class="warn">12 weeks · ${o.days} lifting day${o.days>1?'s':''} a week${o.cardio?' + 2 easy cardio':''} · set for <b>${esc(o.profN||'')}</b></p>
+  <div class="card"><h4 style="margin:0 0 8px">How it works</h4><ul class="onbl"><li>3 sets of 8–12 reps on every exercise.</li><li>Pick a weight you could lift 2–3 more times at the end of each set.</li><li>Get 12 reps on every set? Add a little weight next time. LMF suggests it for you.</li><li>Rest 1.5–2 minutes between sets. Warm up for 5 minutes first.</li></ul></div>
+  ${plan.workouts.map(w=>`<div class="card"><div class="meta" style="margin:0 0 2px">${esc(w.day)}</div><h4 style="margin:0 0 8px">${esc(w.name)}</h4><ul class="onbl">${w.exercises.map(e=>`<li><span>${esc(e.name)}</span><small>${e.intervals?'20 min':(/Plank/.test(e.name)?'3 × 30 s':'3 × '+e.sets[0].reps+(e.sets[0].reps===8?'–12':''))}</small></li>`).join('')}</ul></div>`).join('')}
+  <button class="btn pri" data-act="onbmake">Add to my schedule</button>
+  <p class="warn" style="margin-top:10px">Next you pick a start date. The workouts are saved together as one program, so you can move or delete the whole lot later.</p></div>`;}
+
 /* ---------- Programs: workouts imported together share a program name ---------- */
 function progAll(){const m={}; store.list('template').forEach(t=>{if(t.program) (m[t.program]=m[t.program]||[]).push(t);}); return m;}
 function uniqProg(n){n=String(n||'').trim()||'My program'; const have=progAll(); if(!have[n]) return n; let i=2; while(have[n+' ('+i+')']) i++; return n+' ('+i+')';}
@@ -945,7 +999,8 @@ function vHome(){
  ${showOn('week')?weekCard():''}
  ${showOn('stats')?`<div class="stats"><div><b>${thisWeek}</b><span>Last 7 days</span></div><div><b>${fmtVol(vol,true)}</b><span>Volume</span></div><div><b>${s.length}</b><span>All time</span></div></div>`:''}
  <div id="schedbox" style="margin-top:18px">${S.schedForm?schedForm():`<button class="btn dash" data-act="nav" data-v="cal">${dsym('cal')}Workout Schedule</button><button class="btn dash" data-act="schedopen" style="margin-top:10px">${dsym('cal')}Schedule a workout</button>`}</div>
- ${showOn('ai')?`<button class="btn dash" data-act="nav" data-v="import" style="margin-top:10px">${dsym('free')}Import a plan from AI</button>`:''}`;
+ ${showOn('ai')?`<button class="btn dash" data-act="nav" data-v="import" style="margin-top:10px">${dsym('free')}Import a plan from AI</button>`:''}
+ <button class="btn dash" data-act="onbopen" style="margin-top:10px">${dsym('lift')}New to training? Get a starter plan</button>`;
 }
 
 function vCreate(){
@@ -2052,7 +2107,7 @@ async function csvCommit(){const c=S.csv; let r; try{r=parseHistoryCsv(c.text,c)
  for(const x of todo) await store.put(x);
  S.csv=null; S.stack=['home']; S.view='history'; render(); window.scrollTo(0,0); toast(`Imported ${todo.length} session${todo.length===1?'':'s'}${add.length?` and ${add.length} new exercise${add.length>1?'s':''}`:''}`);}
 
-const VIEWS={home:vHome,create:vCreate,build:vBuild,choose:vChoose,log:vLog,history:vHistory,hist:vHistDetail,settings:vSettings,lib:vLib,import:vImport,yoga:vYoga,chooseCat:vChooseCat,bank:vBank,cal:vCal,progsched:vProgSched,csvimp:vCsvImport};
+const VIEWS={home:vHome,create:vCreate,build:vBuild,choose:vChoose,log:vLog,history:vHistory,hist:vHistDetail,settings:vSettings,lib:vLib,import:vImport,yoga:vYoga,chooseCat:vChooseCat,bank:vBank,cal:vCal,progsched:vProgSched,csvimp:vCsvImport,start:vStart};
 function render(){
  try{$app.innerHTML=(VIEWS[S.view]||vHome)(); renderRest();}
  catch(err){console.error(err); $app.innerHTML=bar('Something went wrong')+`<div class="empty"><b>This screen failed to load</b>Tell Claude this message: ${esc(err&&err.message||err)}<div class="row"><button class="btn pri" data-act="gohome">Back to home</button></div></div>`;}
@@ -2225,6 +2280,15 @@ document.addEventListener('click',async ev=>{
  const card=b.closest('[data-id]'), w=card?store.items[card.dataset.id]:null;
  switch(a){
   case 'back': back(); break;
+  case 'onbopen': S.onb={step:1,days:3,cardio:true}; go('start'); break;
+  case 'onb1': if(b.dataset.v==='exp'){S.onb.step='exp'; await saveCfg({onb:1});} else S.onb.step=2; render(); window.scrollTo(0,0); break;
+  case 'onbskip': await saveCfg({onb:1}); S.onb=null; S.stack=[]; S.view='home'; render(); break;
+  case 'onbgo': S.onb=null; S.stack=[]; S.view='home'; if(b.dataset.v!=='home') go(b.dataset.v); else render(); break;
+  case 'onbprof': {let P=clone(eqProfiles()), id=b.dataset.v; if(id==='bw'){let bw=P.find(p=>p.id==='bw'); if(!bw){bw={id:'bw',n:'Bodyweight',eq:[]}; P.push(bw);}} await saveProfiles(P,id); const p=P.find(x=>x.id===id); S.onb.prof=id; S.onb.profN=p.n; S.onb.eq=p.eq.slice(); S.onb.step=3; render(); window.scrollTo(0,0); break;}
+  case 'onbdays': S.onb.days=+b.dataset.v; render(); break;
+  case 'onbcardio': S.onb.cardio=b.dataset.v==='1'; render(); break;
+  case 'onbnext': S.onb.step=4; render(); window.scrollTo(0,0); break;
+  case 'onbmake': {const plan=starterPlan(S.onb); await saveCfg({onb:1,...(cfg().sugg===false?{sugg:true}:{})}); S.imp={text:JSON.stringify(plan),res:null,err:'',name:'Starter Plan'}; S.onb=null; S.stack=['home']; await impCommit(); break;}
   case 'gohome': S.stack=[]; S.view='home'; S.confirm=null; render(); break;
   case 'nav': if(b.dataset.v==='choose') S.cfil=null; go(b.dataset.v); break;
   case 'schedopen': S.schedForm={date:S.view==='cal'&&S.calDay?S.calDay:undefined}; if(S.view==='cal'){render(); break;} render(); setTimeout(()=>{const f=$app.querySelector('.sform'); if(f) f.scrollIntoView({block:'center'});},60); break;
@@ -2472,14 +2536,14 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape') closePicker();});
 document.addEventListener('toggle',ev=>{const id=ev.target&&ev.target.id; if(id==='bcfg') S.bopen=ev.target.open; if(id==='mload') S.mopen=ev.target.open; if(id==='mloadh') S.mhopen=ev.target.open; if(id==='prog') S.popen=ev.target.open;},true);
 
 render();
-store.init().then(render);
+store.init().then(()=>{const c=cfg(); if(!c.onb&&S.view==='home'&&!store.list('template').length&&!store.list('session').length){S.onb={step:1,days:3,cardio:true}; S.view='start';} render();});
 })();
 </script>
 
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.02.043919';
+ var APP_VERSION='2026.12.04.024743';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
