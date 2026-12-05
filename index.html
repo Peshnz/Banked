@@ -162,6 +162,8 @@ details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12p
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:14px}
 .chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.hkit{margin:10px 0 4px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:5px}.hkit-h{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.hkit-h b{color:var(--gold)}
+.hkit-r{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.35}.hkit-r b{font-weight:600;text-align:right}.hkit-r em{font-style:normal;color:var(--gold);font-size:12px;margin-left:4px}
 .hcus{margin-top:12px;display:grid;gap:4px}.hsl{padding:8px 0;border-top:1px solid var(--line)}.hsl.hall{border:0;padding:6px 0}.hsl.off{opacity:.45}
 .hsl-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.hsl-h .clock{font-size:13px;color:var(--muted);white-space:nowrap}.hsl.hall .clock{color:var(--gold);font-size:15px}
 .hsl input[type=range]{width:100%;margin:8px 0 2px;accent-color:var(--gold);height:28px}.hsl .eqt{margin:0}
@@ -1096,7 +1098,7 @@ function vBuild(){
 }
 
 function tplPreview(w){
- if(w.hyrox) return `<details class="exprev"><summary>Preview</summary><p class="exlist" style="margin:8px 0 0">${esc(hyDesc(w.hyrox))}</p></details>`;
+ if(w.hyrox){const L=hyLaps(w.hyrox); return `<details class="exprev"><summary>Preview · ${L.length} part${L.length===1?'':'s'}</summary><ul style="padding-left:0">${L.map(l=>`<li><span>${esc(l.kind==='run'?l.label:l.name)}</span><small>${esc(l.kind==='run'?Math.round(l.m)+' m':l.detail)}</small></li>`).join('')}</ul></details>`;}
  const L=w.exercises, info=ssInfo(L);
  const row=(e,k)=>{const n=e.sets.length, r=e.sets.map(x=>x.reps).filter(x=>x!==''&&x!=null), same=r.length===n&&r.every(x=>x==r[0]);
   const miss=missEq({equip:exEq(e.name)});
@@ -1107,6 +1109,7 @@ function tplCard(w){
   const conf=S.confirm===w.id;
   return `<div class="card" data-id="${w.id}"><h4>${esc(w.name)}</h4>
    <div class="meta">${w.program?`<span class="tag">${esc(w.program)}</span>`:`<span class="tag">${esc(w.type)}</span>`} ${w.hyrox?esc(hyLabel(w.hyrox)):w.circuit?`${w.exercises.length} stations · ${w.circuit.rounds} rounds · ${CFMT[w.circuit.format]}`:`${w.exercises.length} exercises · ${sets} sets`}${w.lastDone?' · last done '+fmtDate(w.lastDone):''}</div>
+   ${w.hyrox?hyKitHtml(w.hyrox):''}
    ${curEquip()&&tplNeeds(w).length?`<div class="meta"><span class="${fitsNow(w)?'good':'bad'}">${fitsNow(w)?'✓ Fits your current profile ('+esc(profName())+')':'Equipment missing in your current profile ('+esc(profName())+')'}</span></div>`:''}
    ${tplPreview(w)}
    ${S.confirm==='start:'+w.id&&S.session?`<div class="confirm"><span style="flex-basis:100%"><b>${esc(S.session.name)}</b> is still in progress.</span><button class="btn sm" data-act="resume">Resume it</button><button class="btn dng sm" data-act="replacestart">Discard it &amp; start</button><button class="lnk" style="color:var(--muted)" data-act="cancel">Cancel</button></div>`:
@@ -1677,6 +1680,13 @@ const HSUB={ski:['Rowing Machine','Assault Bike'],push:['Prowler push','Non-moto
 const HBASE={run:300,rox:26,ski:285,push:210,pull:270,bbj:270,row:300,farm:120,lunge:270,wb:360};
 const HY_DEF=()=>({mode:'full',div:'mo',dbl:false,run:'Outdoor Run',rox:false,goal:'',rounds:4,runM:1000,cst:['push','wb'],scale:1,st:'wb',subs:{}});
 const hyAmt=(st,amt)=>Math.round(amt)+(st.u==='reps'?' reps':' m');
+/* Station weights: the division's official load, optionally scaled by a % (c.wpct) and rounded to kit you can actually load */
+const HWSTEP={push:5,pull:5,farm:2,lunge:2.5,wb:1}, HWST=HST.filter(x=>x.w);
+const hyWp=(c,k)=>(c.wpct&&c.wpct[k])||100;
+function hyW(st,c){const raw=st.w[c.div]||st.w.mo, p=hyWp(c,st.k); if(p===100) return raw;
+ return raw.replace(/(\d+(?:\.\d+)?) kg/,(m,n)=>{const st2=HWSTEP[st.k]||1, v=Math.max(st2,Math.round(parseFloat(n)*p/100/st2)*st2); return (+v.toFixed(1))+' kg';});}
+function hyKit(c){const ks=new Set(hyBlocks(c).filter(b=>b.kind==='st').map(b=>b.k)); return HWST.filter(st=>ks.has(st.k)).map(st=>({k:st.k,n:st.n,w:hyW(st,c)+(st.note?' '+st.note:''),p:hyWp(c,st.k)}));}
+function hyKitHtml(c){const K=hyKit(c); if(!K.length) return ''; return `<div class="hkit"><div class="hkit-h"><b>Kit</b><span>${esc(HDIV[c.div]||'')}</span></div>${K.map(x=>`<div class="hkit-r"><span>${esc(x.n)}</span><b>${esc(x.w)}${x.p!==100?` <em>${x.p}%</em>`:''}</b></div>`).join('')}</div>`;}
 function hyBlocks(c){const B=[];
  if(c.mode==='full') HST.forEach(st=>{B.push({kind:'run',m:1000}); B.push({kind:'st',k:st.k,amt:st.a});});
  else if(c.mode==='half') for(let i=0;i<4;i++){B.push({kind:'run',m:1000}); B.push({kind:'st',k:HST[2*i].k,amt:HST[2*i].a/2}); B.push({kind:'st',k:HST[2*i+1].k,amt:HST[2*i+1].a/2});}
@@ -1687,7 +1697,7 @@ function hyBlocks(c){const B=[];
 function hyLaps(c){const B=hyBlocks(c), L=[]; let rn=0, sn=0; const runs=B.filter(b=>b.kind==='run').length;
  B.forEach((b,i)=>{if(i&&c.rox) L.push({kind:'rox'});
   if(b.kind==='run'){rn++; L.push({kind:'run',m:b.m,label:`Run ${rn}${runs>1?' of '+runs:''}`,name:(b.m>=1000?b.m/1000+' km':b.m+' m')+' run',base:HBASE.run*b.m/1000+(c.rox?0:HBASE.rox*2)});}
-  else{sn++; const st=HSTK[b.k], sub=c.subs&&c.subs[b.k]; L.push({kind:'st',k:b.k,amt:b.amt,label:`Station ${sn}`,name:sub||st.n,orig:st.n,sub:!!sub,detail:[hyAmt(st,b.amt),st.w?st.w[c.div]+(st.note?' '+st.note:''):''].filter(Boolean).join(' · '),base:HBASE[b.k]*b.amt/st.a});}});
+  else{sn++; const st=HSTK[b.k], sub=c.subs&&c.subs[b.k]; L.push({kind:'st',k:b.k,amt:b.amt,label:`Station ${sn}`,name:sub||st.n,orig:st.n,sub:!!sub,detail:[hyAmt(st,b.amt),st.w?hyW(st,c)+(st.note?' '+st.note:''):''].filter(Boolean).join(' · '),base:HBASE[b.k]*b.amt/st.a});}});
  L.forEach((l,i)=>{if(l.kind==='rox'){const nx=L[i+1]; l.label='Roxzone'; l.name='→ '+(nx?nx.name:''); l.base=HBASE.rox;}});
  const g=parseDur(c.goal), tot=L.reduce((a,l)=>a+l.base,0);
  L.forEach(l=>{l.tgt=g?Math.round(l.base*g/tot):0; l.ms=null;});
@@ -1707,6 +1717,12 @@ function hyCusUI(c){const u=hyCus(c), runs=HPARTS.filter(p=>p.kind==='run'), sts
   <div class="row" style="margin:6px 0 4px;flex-wrap:wrap;gap:8px"><button class="btn sm" data-act="hycusset" data-v="all">Tick all</button><button class="btn sm" data-act="hycusset" data-v="run">Runs only</button><button class="btn sm" data-act="hycusset" data-v="st">Stations only</button></div>
   ${nOn?'':'<p class="err" style="margin:6px 0">Tick at least one part.</p>'}
   ${HPARTS.map(row).join('')}<p class="warn" style="margin:8px 0 0">100% is the race amount: 1 km per run and the official station distances or reps.</p></div>`;}
+function hyWtUI(c){const ks=new Set(hyBlocks(c).filter(b=>b.kind==='st').map(b=>b.k)), L=HWST.filter(st=>ks.has(st.k)); if(!L.length) return '';
+ const v=L.map(st=>hyWp(c,st.k)), same=v.every(x=>x===v[0]);
+ return `<div class="sec"><h3>Station weights</h3><span>${esc(HDIV[c.div]||'')}</span></div><div class="card cfg"><p class="warn" style="margin:0">Keep the full distance or reps but go lighter or heavier. 100% is the official weight for your division. Moving All weights sets every station; you can still change one afterwards.</p>
+  <div class="hcus"><div class="hsl hall"><div class="hsl-h"><b>All weights</b><span class="clock" data-hywallv>${same?v[0]+'%':'Mixed'}</span></div><input type="range" min="50" max="150" step="10" value="${same?v[0]:(c.wall||100)}" data-hywall aria-label="All station weights percent"></div>
+  ${L.map(st=>`<div class="hsl"><div class="hsl-h"><b>${esc(st.n)}</b><span class="clock" data-hywv="${st.k}">${hyWp(c,st.k)}% · ${esc(hyW(st,c))}</span></div><input type="range" min="50" max="150" step="10" value="${hyWp(c,st.k)}" data-hyw="${st.k}" aria-label="${esc(st.n)} weight percent"></div>`).join('')}</div>
+  ${hyKitHtml(c)}</div>`;}
 function vBuildHyrox(){const d=S.draft, c=d.hyrox, L=hyLaps(c), inv=[...new Set(hyBlocks(c).filter(b=>b.kind==='st').map(b=>b.k))];
  const tot=L.reduce((a,l)=>a+(l.tgt||0),0);
  return bar(d.editing?'Edit Hyrox':'New Hyrox')+`
@@ -1725,6 +1741,7 @@ function vBuildHyrox(){const d=S.draft, c=d.hyrox, L=hyLaps(c), inv=[...new Set(
   ${c.mode==='station'?`<div class="fdiv" style="margin-top:12px"><span>Station</span><div class="chips">${HST.map(st=>`<button class="chip ${c.st===st.k?'on':''}" data-act="hyst" data-v="${st.k}">${st.n}</button>`).join('')}</div></div>
    <label class="cf" style="margin-top:12px;max-width:200px"><span>Amount</span><select data-hy="scale">${[[1,'Race amount'],[0.75,'¾'],[0.5,'Half'],[0.25,'Quarter']].map(([v,l])=>`<option value="${v}" ${+c.scale===v?'selected':''}>${l}</option>`).join('')}</select></label>`:''}
  </div>
+ ${hyWtUI(c)}
  <div class="sec"><h3>Options</h3></div>
  <div class="card cfg"><div class="hrow" style="align-items:center"><span>Runs</span><div class="seg" role="group" aria-label="Run type">${['Outdoor Run','Treadmill Run'].map(r=>`<button data-act="hyrun" data-v="${r}" class="${c.run===r?'on':''}">${r.split(' ')[0]}</button>`).join('')}</div></div>
   <label class="eqt" style="margin-top:12px"><input type="checkbox" id="hyrox_rz" ${c.rox?'checked':''}> Time Roxzone separately (tap on arrival and on leaving)</label>
@@ -2510,6 +2527,13 @@ document.addEventListener('click',async ev=>{
 });
 
 document.addEventListener('input',ev=>{
+ if((ev.target.dataset.hyw||ev.target.hasAttribute('data-hywall'))&&S.draft&&S.draft.hyrox){const c=S.draft.hyrox, v=+ev.target.value; c.wpct=c.wpct||{};
+  const upd=k=>{const el=document.querySelector(`[data-hywv="${k}"]`); if(el) el.textContent=hyWp(c,k)+'% · '+hyW(HSTK[k],c);};
+  const ks=[...document.querySelectorAll('[data-hyw]')].map(e=>e.dataset.hyw);
+  if(ev.target.hasAttribute('data-hywall')){c.wall=v; ks.forEach(k=>{c.wpct[k]=v; const r=document.querySelector(`[data-hyw="${k}"]`); if(r) r.value=v; upd(k);});}
+  else{c.wpct[ev.target.dataset.hyw]=v; upd(ev.target.dataset.hyw);}
+  const vals=ks.map(k=>hyWp(c,k)), m=document.querySelector('[data-hywallv]'); if(m) m.textContent=vals.every(x=>x===vals[0])?vals[0]+'%':'Mixed';
+  return;}
  if((ev.target.dataset.hyp||ev.target.dataset.hyall)&&S.draft&&S.draft.hyrox){const u=hyCus(S.draft.hyrox), v=+ev.target.value, upd=id=>{const p=HPARTS.find(x=>x.id===id), el=document.querySelector(`[data-hypv="${id}"]`); if(el) el.textContent=v+'% · '+hyPartAmt(p,v);};
   if(ev.target.dataset.hyall){const k=ev.target.dataset.hyall; u['all_'+k]=v; HPARTS.filter(p=>p.kind===k).forEach(p=>{u.pct[p.id]=v; const r=document.querySelector(`[data-hyp="${p.id}"]`); if(r) r.value=v; upd(p.id);}); const m=document.querySelector(`[data-hyallv="${k}"]`); if(m) m.textContent=v+'%';}
   else{const id=ev.target.dataset.hyp, k=HPARTS.find(x=>x.id===id).kind; u.pct[id]=v; upd(id); const L=HPARTS.filter(p=>p.kind===k).map(p=>u.pct[p.id]), m=document.querySelector(`[data-hyallv="${k}"]`); if(m) m.textContent=L.every(x=>x===L[0])?L[0]+'%':'Mixed';}
@@ -2538,7 +2562,7 @@ document.addEventListener('input',ev=>{
  if(S.view==='log') saveActive();
 });
 document.addEventListener('change',ev=>{
- if((ev.target.dataset.hyp||ev.target.dataset.hyall)&&S.draft&&S.draft.hyrox){keepScroll(render); return;}
+ if((ev.target.dataset.hyp||ev.target.dataset.hyall||ev.target.dataset.hyw||ev.target.hasAttribute('data-hywall'))&&S.draft&&S.draft.hyrox){keepScroll(render); return;}
  if(ev.target.dataset.hyon&&S.draft&&S.draft.hyrox){hyCus(S.draft.hyrox).on[ev.target.dataset.hyon]=ev.target.checked; keepScroll(render); return;}if(S.view==='progsched'&&S.ps){const id=ev.target.id; if(id==='ps_prog'){S.ps={prog:ev.target.value}; render(); return;} if(id==='ps_start'){S.ps.start=ev.target.value; render(); return;} if(id==='ps_weeks'){S.ps.weeks=Math.max(1,Math.min(52,parseInt(ev.target.value)||1)); render(); return;} if(ev.target.classList.contains('pday')){S.ps.extra[ev.target.dataset.tid]=ev.target.value===''?undefined:+ev.target.value; render(); return;}}
 if(ev.target.id==='pex'){S.pex=ev.target.value; render(); return;}
  if(ev.target.id==='csvfile'){const f=ev.target.files&&ev.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{S.csv={...(S.csv||{wu:WU(),du:(cfg().units||{}).long||'km'}),text:String(rd.result||''),name:f.name,err:''}; render();}; rd.onerror=()=>toast('Could not read that file'); rd.readAsText(f); return;}
@@ -2566,7 +2590,7 @@ store.init().then(()=>{const c=cfg(); if(!c.onb&&S.view==='home'&&!store.list('t
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.05.185058';
+ var APP_VERSION='2026.12.05.202438';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
