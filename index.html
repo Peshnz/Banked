@@ -162,6 +162,11 @@ details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12p
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:14px}
 .chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.ibox{position:relative}.ibtn{position:absolute;top:-12px;right:14px;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--muted);font:italic 700 14px/22px Georgia,'Times New Roman',serif;margin:0;cursor:pointer;padding:0;z-index:2;flex:none}
+.prow>div:first-child{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}.prow>div:first-child>small{flex-basis:100%}
+.ibtn.on{color:var(--gold);border-color:var(--gold)}.ibtn.iinline,.ibtn.iprow{position:static;display:inline-block;vertical-align:middle;background:none}.ibtn.iinline{margin:6px 0}
+.ihid{display:none!important}.iopen .ihid,.ihid.ishow{display:block!important}
+
 .hkit{margin:10px 0 4px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:5px}.hkit-h{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.hkit-h b{color:var(--gold)}
 .hkit-r{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.35}.hkit-r b{font-weight:600;text-align:right}.hkit-r em{font-style:normal;color:var(--gold);font-size:12px;margin-left:4px}
 .hgrp{border:1px solid var(--line);border-radius:14px;padding:12px 14px 6px;margin:0 0 12px;background:rgba(255,255,255,.025)}
@@ -2615,6 +2620,26 @@ if(ev.target.id==='bwin'){render(); return;}
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape') closePicker();});
 document.addEventListener('toggle',ev=>{const id=ev.target&&ev.target.id; if(id==='bcfg') S.bopen=ev.target.open; if(id==='mload') S.mopen=ev.target.open; if(id==='mloadh') S.mhopen=ev.target.open; if(id==='prog') S.popen=ev.target.open;},true);
 
+
+/* ---------- Help text behind a small ⓘ button ----------
+   Explanations (p.warn, and the small text under settings rows) are hidden; each box gets one ⓘ that opens all of its help.
+   Status lines (empty states, counts, warnings before you change something) stay visible. */
+const INFO_SKIP=/^(Nothing|None\b|Paused|No match|No exercises match|No sets logged|One session so far|Every exercise is already|12 weeks|Currently:|You're partway|with |Source:|Changes also apply|Permanently also changes|Strong saves numbers|\d+ exercises? will be added|\d+ schedule entr|Right now every|Choose “Any”|\d+ stations done|until round)/;
+const infoBox=el=>el.closest('.prow')||el.closest('.hst,.hgrp,.card,.cbig,.sheet');
+let _infoQ=false;
+function infoize(){_infoQ=false; document.querySelectorAll('p.warn:not([data-i]),.prow>div>small:not([data-i])').forEach(p=>{p.dataset.i='1'; const t=p.textContent.trim(); if(!t||INFO_SKIP.test(t)) return;
+ p.classList.add('ihid'); const box=infoBox(p);
+ if(!box){const b=document.createElement('button'); b.type='button'; b.className='ibtn iinline'; b.setAttribute('aria-label','More info'); b.setAttribute('aria-expanded','false'); b.textContent='i'; p.before(b); return;}
+ if(box.querySelector('.ibtn[data-own]')&&infoBox(box.querySelector('.ibtn[data-own]'))===box) return;
+ const b=document.createElement('button'); b.type='button'; b.className='ibtn'; b.dataset.own='1'; b.setAttribute('aria-label','More info'); b.setAttribute('aria-expanded','false'); b.textContent='i';
+ if(box.classList.contains('prow')){const h=box.firstElementChild&&box.firstElementChild.querySelector('b'); (h||box.firstElementChild).after(b); b.classList.add('iprow');}
+ else if(box.tagName==='DETAILS'){box.classList.add('ibox'); const sm=box.querySelector(':scope>summary'); (sm||box).append(b);}
+ else {box.classList.add('ibox'); box.prepend(b);}});}
+new MutationObserver(()=>{if(!_infoQ){_infoQ=true; queueMicrotask(infoize);}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.ibtn'); if(!b) return; ev.preventDefault(); ev.stopPropagation();
+ if(b.classList.contains('iinline')){const p=b.nextElementSibling; const on=p.classList.toggle('ishow'); b.classList.toggle('on',on); b.setAttribute('aria-expanded',on); return;}
+ const box=infoBox(b); if(!box) return; const on=box.classList.toggle('iopen'); b.classList.toggle('on',on); b.setAttribute('aria-expanded',on);},true);
+
 render();
 store.init().then(()=>{const c=cfg(); if(!c.onb&&S.view==='home'&&!store.list('template').length&&!store.list('session').length){S.onb={step:1,days:3,cardio:true}; S.view='start';} render();});
 })();
@@ -2623,7 +2648,7 @@ store.init().then(()=>{const c=cfg(); if(!c.onb&&S.view==='home'&&!store.list('t
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.05.205945';
+ var APP_VERSION='2026.12.05.210355';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
