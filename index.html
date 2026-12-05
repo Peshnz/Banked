@@ -172,7 +172,9 @@ details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12p
 .hsl-h.hw{font-size:13px;color:var(--muted);margin-top:2px}
 .hcus{margin-top:12px;display:grid;gap:4px}.hsl{padding:8px 0;border-top:1px solid var(--line)}.hsl.hall{border:0;padding:6px 0}.hsl.off{opacity:.45}
 .hsl-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.hsl-h .clock{font-size:13px;color:var(--muted);white-space:nowrap}.hsl.hall .clock{color:var(--gold);font-size:15px}
-.rng{position:relative;display:block;padding-bottom:12px}.rng::after{content:'100%';position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:10px;line-height:1;color:var(--gold);opacity:.8;font-family:var(--mono,monospace)}.rng::before{content:'';position:absolute;left:calc(50% - 1px);bottom:11px;width:2px;height:6px;background:var(--gold);opacity:.8}
+.rng{position:relative;display:block;padding-bottom:12px}.rng input[type=range]{touch-action:pan-y}
+.hcus{position:relative;padding-right:40px}.hcus::after{content:'';position:absolute;top:0;right:0;bottom:0;width:28px;border-radius:14px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.07) 0 2px,transparent 2px 10px),rgba(255,255,255,.03);border:1px solid var(--line);pointer-events:none}
+.hscroll{position:absolute;right:0;top:0;bottom:0;width:28px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;color:var(--muted);font-size:11px;letter-spacing:.1em;writing-mode:vertical-rl;pointer-events:none;z-index:1}.rng::after{content:'100%';position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:10px;line-height:1;color:var(--gold);opacity:.8;font-family:var(--mono,monospace)}.rng::before{content:'';position:absolute;left:calc(50% - 1px);bottom:11px;width:2px;height:6px;background:var(--gold);opacity:.8}
 .hcus .hsl input[type=range]{width:100%;margin:8px 0 2px;accent-color:var(--gold);height:28px}.hsl .eqt{margin:0}
 
 .onb{display:grid;gap:10px}.onbq{margin:6px 0 2px}.onbq h3{margin:4px 0 0;font-size:24px}
@@ -1726,7 +1728,7 @@ function hyCusUI0(c){const u=hyCus(c), runs=HPARTS.filter(p=>p.kind==='run'), st
   return `<div class="hsl ${on?'':'off'}" data-hyrow="${p.id}"><div class="hsl-h"><label class="eqt"><input type="checkbox" data-hyon="${p.id}" ${on?'checked':''}> <b>${esc(p.n)}</b></label><span class="clock" data-hypv="${p.id}">${u.pct[p.id]}% · ${hyPartAmt(p,u.pct[p.id])}</span></div><input type="range" min="0" max="200" step="10" value="${u.pct[p.id]}" data-hyp="${p.id}" ${on?'':'disabled'} aria-label="${esc(p.n)} percent of race distance">
   ${st&&st.w?`<div class="hsl-h hw"><span>Weight</span><span class="clock" data-hywv="${st.k}">${hyWp(c,st.k)}% · ${esc(hyW(st,c))}</span></div><input type="range" min="0" max="200" step="10" value="${hyWp(c,st.k)}" data-hyw="${st.k}" ${on?'':'disabled'} aria-label="${esc(p.n)} weight percent">`:''}</div>`;};
  const rOn=runs.filter(p=>u.on[p.id]).length, nOn=HPARTS.filter(p=>u.on[p.id]&&u.pct[p.id]>0).length;
- return `<div class="hcus">
+ return `<div class="hcus"><span class="hscroll" aria-hidden="true">SCROLL ↕</span>
   <div class="row" style="margin:0 0 10px;flex-wrap:wrap;gap:8px"><button class="btn sm" data-act="hycusset" data-v="all">Tick all</button><button class="btn sm" data-act="hycusset" data-v="run">Runs only</button><button class="btn sm" data-act="hycusset" data-v="st">Stations only</button><button class="btn sm" data-act="hyreset">Reset all to 100%</button></div>
   ${nOn?'':'<p class="err" style="margin:0 0 10px">Tick at least one part and give it more than 0%.</p>'}
   <section class="hgrp"><div class="hgrp-h"><b>Runs</b><span>${rOn} of 8 on</span></div>${master('run','All runs',runs)}
@@ -2612,7 +2614,7 @@ store.init().then(()=>{const c=cfg(); if(!c.onb&&S.view==='home'&&!store.list('t
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.05.204144';
+ var APP_VERSION='2026.12.05.204611';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
