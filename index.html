@@ -162,6 +162,10 @@ details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12p
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:14px}
 .chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.hcus{margin-top:12px;display:grid;gap:4px}.hsl{padding:8px 0;border-top:1px solid var(--line)}.hsl.hall{border:0;padding:6px 0}.hsl.off{opacity:.45}
+.hsl-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.hsl-h .clock{font-size:13px;color:var(--muted);white-space:nowrap}.hsl.hall .clock{color:var(--gold);font-size:15px}
+.hsl input[type=range]{width:100%;margin:8px 0 2px;accent-color:var(--gold);height:28px}.hsl .eqt{margin:0}
+
 .onb{display:grid;gap:10px}.onbq{margin:6px 0 2px}.onbq h3{margin:4px 0 0;font-size:24px}
 .obig{display:grid;gap:4px;text-align:left;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
 .obig b{font-size:18px}.obig span{color:var(--muted);font-size:14px;line-height:1.4}.obig.on{border-color:var(--cur);box-shadow:inset 0 0 0 1px var(--cur)}
@@ -1243,7 +1247,7 @@ function histCardio(e){const p=profOf(e), u=unitOf(e), d=e.sets.filter(s=>s.done
 const STD={run:[[1000,'1 km'],[1609.344,'1 mile'],[5000,'5 km'],[10000,'10 km'],[21097.5,'Half marathon'],[42195,'Marathon']],row:[[500,'500 m'],[2000,'2 km'],[5000,'5 km']],swim:[[100,'100 m'],[400,'400 m'],[1500,'1500 m']]};
 function pbOfSession(s){const out={};
  if(s.hy&&s.hy.laps){const h=s.hy, md=HMODE[h.mode];
-  if(h.complete&&!h.laps.some(l=>l.sub)&&h.mode!=='comp'){const k='hyrox|'+h.mode+'|'+hyDesc(h); out[k]={v:Math.round(h.total/1000),lower:true,ex:'Hyrox '+md,lbl:'Fastest',txt:(h.mode==='station'?hyDesc(h)+' in ':'Fastest ')+fmtDur(Math.round(h.total/1000))};}
+  if(h.complete&&!h.laps.some(l=>l.sub)&&h.mode!=='comp'&&h.mode!=='custom'){const k='hyrox|'+h.mode+'|'+hyDesc(h); out[k]={v:Math.round(h.total/1000),lower:true,ex:'Hyrox '+md,lbl:'Fastest',txt:(h.mode==='station'?hyDesc(h)+' in ':'Fastest ')+fmtDur(Math.round(h.total/1000))};}
   h.laps.forEach(l=>{if(l.ms==null) return; const v=Math.round(l.ms/1000);
    if(l.kind==='run'&&l.m===1000){const k='hyrox|run1k'; if(!out[k]||v<out[k].v) out[k]={v,lower:true,ex:'Hyrox runs',lbl:'Fastest 1 km',txt:'Fastest 1 km run '+fmtDur(v)};}
    if(l.kind==='st'&&!l.sub&&h.mode!=='station'){const st=HSTK[l.k]; if(st&&l.amt===st.a){const k='hyrox|st|'+l.k+'|'+h.div; if(!out[k]||v<out[k].v) out[k]={v,lower:true,ex:'Hyrox stations',lbl:st.n,txt:st.n+' ('+HDIV[h.div]+') '+fmtDur(v)};}}});
@@ -1663,7 +1667,11 @@ const HST=[{k:'ski',n:'SkiErg',a:1000,u:'m'},{k:'push',n:'Sled Push',a:50,u:'m',
  {k:'wb',n:'Wall Balls',a:100,u:'reps',w:{wo:'4 kg · 2.70 m',wp:'6 kg · 2.70 m',mo:'6 kg · 3.00 m',mp:'9 kg · 3.00 m'}}];
 const HSTK=Object.fromEntries(HST.map(x=>[x.k,x]));
 const HDIV={wo:'Women Open',wp:'Women Pro',mo:'Men Open',mp:'Men Pro'};
-const HMODE={full:'Full race',half:'Half sim',comp:'Compromised running',station:'Station practice'};
+const HMODE={full:'Full race',half:'Half sim',comp:'Compromised running',station:'Station practice',custom:'Custom sim'};
+/* Custom sim: the 16 race parts in order (r1, ski, r2, push … r8, wb), each on/off with its own % of race distance */
+const HPARTS=HST.flatMap((st,i)=>[{id:'r'+(i+1),kind:'run',n:'Run '+(i+1)},{id:st.k,kind:'st',n:st.n,k:st.k}]);
+const hyCus=c=>{const u=c.cus||(c.cus={}); u.on=u.on||{}; u.pct=u.pct||{}; HPARTS.forEach(p=>{if(u.on[p.id]==null) u.on[p.id]=true; if(u.pct[p.id]==null) u.pct[p.id]=100;}); return u;};
+const hyPartAmt=(p,pct)=>p.kind==='run'?Math.round(1000*pct/100)+' m':hyAmt(HSTK[p.k],HSTK[p.k].a*pct/100);
 const HSUB={ski:['Rowing Machine','Assault Bike'],push:['Prowler push','Non-motorised treadmill push','Heavy walking lunge'],pull:['Rope pull','Band-resisted backward walk'],bbj:[],row:['SkiErg','Assault Bike'],farm:['Dumbbell carry','Trap bar carry'],lunge:['Dumbbell walking lunge','Barbell walking lunge'],wb:['Dumbbell thrusters','Barbell thrusters']};
 /* Typical split seconds for a ~1:22 finish, used only to shape goal pacing */
 const HBASE={run:300,rox:26,ski:285,push:210,pull:270,bbj:270,row:300,farm:120,lunge:270,wb:360};
@@ -1673,6 +1681,7 @@ function hyBlocks(c){const B=[];
  if(c.mode==='full') HST.forEach(st=>{B.push({kind:'run',m:1000}); B.push({kind:'st',k:st.k,amt:st.a});});
  else if(c.mode==='half') for(let i=0;i<4;i++){B.push({kind:'run',m:1000}); B.push({kind:'st',k:HST[2*i].k,amt:HST[2*i].a/2}); B.push({kind:'st',k:HST[2*i+1].k,amt:HST[2*i+1].a/2});}
  else if(c.mode==='comp') for(let r=0;r<c.rounds;r++) (c.cst.length?c.cst:['wb']).forEach(k=>{B.push({kind:'run',m:c.runM}); B.push({kind:'st',k,amt:HSTK[k].a*c.scale});});
+ else if(c.mode==='custom'){const u=hyCus(c); HPARTS.forEach(p=>{if(!u.on[p.id]) return; const f=u.pct[p.id]/100; if(p.kind==='run') B.push({kind:'run',m:Math.round(1000*f)}); else B.push({kind:'st',k:p.k,amt:HSTK[p.k].a*f});});}
  else B.push({kind:'st',k:c.st,amt:HSTK[c.st].a*c.scale});
  return B;}
 function hyLaps(c){const B=hyBlocks(c), L=[]; let rn=0, sn=0; const runs=B.filter(b=>b.kind==='run').length;
@@ -1684,18 +1693,28 @@ function hyLaps(c){const B=hyBlocks(c), L=[]; let rn=0, sn=0; const runs=B.filte
  L.forEach(l=>{l.tgt=g?Math.round(l.base*g/tot):0; l.ms=null;});
  if(g&&L.length){const diff=g-L.reduce((a,l)=>a+l.tgt,0); const big=L.reduce((m,l)=>l.tgt>m.tgt?l:m,L[0]); big.tgt+=diff;}
  return L;}
-function hyDesc(c){if(c.mode==='full') return '8 × 1 km + 8 stations'; if(c.mode==='half') return '4 × 1 km + 8 half stations';
+function hyDesc(c){if(c.mode==='custom'){const B=hyBlocks(c), r=B.filter(b=>b.kind==='run').length, t=B.length-r; return `Custom · ${r} run${r===1?'':'s'} + ${t} station${t===1?'':'s'}`;} if(c.mode==='full') return '8 × 1 km + 8 stations'; if(c.mode==='half') return '4 × 1 km + 8 half stations';
  if(c.mode==='comp') return `${c.rounds} × (${c.runM>=1000?c.runM/1000+' km':c.runM+' m'} run + ${c.cst.map(k=>HSTK[k].n).join(', ')})`; return `${HSTK[c.st].n} · ${hyAmt(HSTK[c.st],HSTK[c.st].a*c.scale)}`;}
 const hyLabel=c=>`${HMODE[c.mode]} · ${HDIV[c.div]}${c.dbl?' Doubles':''}`;
 const dsec=ms=>{const v=Math.round(ms/1000), a=Math.abs(v); return (v<0?'−':'+')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0');};
 
+function hyCusUI(c){const u=hyCus(c), runs=HPARTS.filter(p=>p.kind==='run'), sts=HPARTS.filter(p=>p.kind==='st');
+ const same=L=>{const v=L.map(p=>u.pct[p.id]); return v.every(x=>x===v[0])?v[0]:null;};
+ const master=(k,label,L)=>{const v=same(L), shown=v==null?(u['all_'+k]||100):v; return `<div class="hsl hall"><div class="hsl-h"><b>${label}</b><span class="clock" data-hyallv="${k}">${v==null?'Mixed':shown+'%'}</span></div><input type="range" min="10" max="150" step="10" value="${shown}" data-hyall="${k}" aria-label="${label} percent of race distance"></div>`;};
+ const row=p=>`<div class="hsl ${u.on[p.id]?'':'off'}" data-hyrow="${p.id}"><div class="hsl-h"><label class="eqt"><input type="checkbox" data-hyon="${p.id}" ${u.on[p.id]?'checked':''}> <b>${esc(p.n)}</b></label><span class="clock" data-hypv="${p.id}">${u.pct[p.id]}% · ${hyPartAmt(p,u.pct[p.id])}</span></div><input type="range" min="10" max="150" step="10" value="${u.pct[p.id]}" data-hyp="${p.id}" ${u.on[p.id]?'':'disabled'} aria-label="${esc(p.n)} percent of race distance"></div>`;
+ const nOn=HPARTS.filter(p=>u.on[p.id]).length;
+ return `<div class="hcus">${master('run','All runs',runs)}${master('st','All stations',sts)}
+  <div class="row" style="margin:6px 0 4px;flex-wrap:wrap;gap:8px"><button class="btn sm" data-act="hycusset" data-v="all">Tick all</button><button class="btn sm" data-act="hycusset" data-v="run">Runs only</button><button class="btn sm" data-act="hycusset" data-v="st">Stations only</button></div>
+  ${nOn?'':'<p class="err" style="margin:6px 0">Tick at least one part.</p>'}
+  ${HPARTS.map(row).join('')}<p class="warn" style="margin:8px 0 0">100% is the race amount: 1 km per run and the official station distances or reps.</p></div>`;}
 function vBuildHyrox(){const d=S.draft, c=d.hyrox, L=hyLaps(c), inv=[...new Set(hyBlocks(c).filter(b=>b.kind==='st').map(b=>b.k))];
  const tot=L.reduce((a,l)=>a+(l.tgt||0),0);
  return bar(d.editing?'Edit Hyrox':'New Hyrox')+`
  <label class="f"><span>Name</span><input class="t" id="wname" data-f="name" value="${esc(d.name)}" placeholder="e.g. Race Sim" autocomplete="off"></label>
  <div class="sec"><h3>Session</h3></div>
- <div class="card cfg"><div class="chips">${Object.entries(HMODE).map(([k,l])=>`<button class="chip ${c.mode===k?'on':''}" data-act="hymode" data-v="${k}">${l}</button>`).join('')}</div>
-  <p class="warn" style="margin:8px 0 0">${c.mode==='full'?'The race: 8 × 1 km runs, each followed by a station.':c.mode==='half'?'4 × 1 km runs, each followed by two stations at half volume.':c.mode==='comp'?'Short runs straight into a station, repeated. Builds the skill of running on tired legs.':'One station for time.'}</p>
+ <div class="card cfg"><div class="chips" style="flex-wrap:wrap;overflow:visible">${Object.entries(HMODE).map(([k,l])=>`<button class="chip ${c.mode===k?'on':''}" data-act="hymode" data-v="${k}">${l}</button>`).join('')}</div>
+  <p class="warn" style="margin:8px 0 0">${c.mode==='full'?'The race: 8 × 1 km runs, each followed by a station.':c.mode==='half'?'4 × 1 km runs, each followed by two stations at half volume.':c.mode==='comp'?'Short runs straight into a station, repeated. Builds the skill of running on tired legs.':c.mode==='custom'?'Pick the parts of the race you want and set how much of each to do. Moving an All slider sets every run or station to that amount; you can still fine-tune any part afterwards.':'One station for time.'}</p>
+  ${c.mode==='custom'?hyCusUI(c):''}
   ${c.mode==='comp'?`<div class="cgrid"><div class="cf"><span>Rounds</span><div class="stp"><button class="ib" data-act="hyround" data-d="-1">−</button><b>${c.rounds}</b><button class="ib" data-act="hyround" data-d="1">+</button></div></div>
    <label class="cf"><span>Run distance</span><select data-hy="runM">${selOpts([200,400,500,800,1000],c.runM,v=>v+' m')}</select></label>
    <label class="cf"><span>Station amount</span><select data-hy="scale">${[[1,'Race amount'],[0.75,'¾'],[0.5,'Half'],[0.25,'Quarter']].map(([v,l])=>`<option value="${v}" ${+c.scale===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
@@ -1714,8 +1733,9 @@ function vBuildHyrox(){const d=S.draft, c=d.hyrox, L=hyLaps(c), inv=[...new Set(
  ${inv.length?`<div class="sec"><h3>Substitutions</h3><span>no official kit?</span></div><div class="card cfg">${inv.map(k=>`<label class="hrow" style="align-items:center;margin:4px 0"><span>${HSTK[k].n}</span><select class="mini" data-hsub="${k}"><option value="">Official</option>${HSUB[k].map(o=>`<option ${(c.subs||{})[k]===o?'selected':''}>${o}</option>`).join('')}</select></label>`).join('')}<p class="warn" style="margin:8px 0 0">Substituted stations are marked and don't count toward station personal bests.</p></div>`:''}
  <div class="sec"><h3>Preview</h3><span>${L.filter(l=>l.kind!=='rox').length} parts${tot?' · goal '+fmtDur(tot):''}</span></div>
  <div class="card lst">${L.filter(l=>l.kind!=='rox').map(l=>`<div class="opt" style="cursor:default"><span class="nmw"><span>${esc(l.name)}${l.sub?' <span class="tag">sub</span>':''}</span><small class="eqs">${esc(l.kind==='run'?c.run:l.detail)}</small></span><small>${l.tgt?fmtDur(l.tgt+(c.rox&&l.kind==='st'?0:0)):''}</small></div>`).join('')}</div>
- <div class="dock"><div><button class="btn pri" data-act="saveplan" ${d.name.trim()?'':'disabled'}>Save</button></div></div>`;}
+ <div class="dock"><div><button class="btn pri" data-act="saveplan" ${d.name.trim()&&L.length?'':'disabled'}>Save</button></div></div>`;}
 
+function keepScroll(f){const y=window.scrollY; f(); window.scrollTo(0,y);}
 function hyState(){return S.session&&S.session.hy;}
 function hyElapsed(){const h=hyState(); if(!h||!h.t0) return 0; return h.phase==='final'?h.total:Date.now()-h.t0;}
 function hyProj(){const h=hyState(); if(!h||!h.t0) return 0; const L=h.laps; if(!L.some(l=>l.tgt)) return 0; const lap=L[h.i]; const inLap=Date.now()-h.lapStart;
@@ -2370,7 +2390,8 @@ document.addEventListener('click',async ev=>{
   case 'ylogp': if(S.ypend) await yBank(S.ypend.id); break;
   case 'ynotyet': S.ypend=null; try{localStorage.removeItem('banked.ypend');}catch(e){} render(); break;
   case 'yrand': {const l=YOGA_V.filter(yMatch); if(!l.length) break; const v=l[Math.floor(Math.random()*l.length)]; render(); setTimeout(()=>{const el=$app.querySelector(`[data-y="${v.id}"]`); if(el){el.scrollIntoView({block:'center'}); el.classList.add('pick'); setTimeout(()=>el.classList.remove('pick'),1600);}},30); break;}
-  case 'hymode': {const c=S.draft.hyrox; c.mode=b.dataset.v; if(!S.draft.editing) S.draft.name={full:'Hyrox Race Sim',half:'Hyrox Half Sim',comp:'Compromised Running',station:'Station Practice'}[c.mode]; render(); break;}
+  case 'hycusset': {const u=hyCus(S.draft.hyrox), v=b.dataset.v; HPARTS.forEach(p=>u.on[p.id]=v==='all'||p.kind===v); render(); break;}
+  case 'hymode': {const c=S.draft.hyrox; c.mode=b.dataset.v; if(!S.draft.editing) S.draft.name={full:'Hyrox Race Sim',half:'Hyrox Half Sim',comp:'Compromised Running',station:'Station Practice',custom:'Custom Hyrox Sim'}[c.mode]; render(); break;}
   case 'hydiv': S.draft.hyrox.div=b.dataset.v; render(); break;
   case 'hydbl': S.draft.hyrox.dbl=!S.draft.hyrox.dbl; render(); break;
   case 'hyrun': S.draft.hyrox.run=b.dataset.v; render(); break;
@@ -2493,6 +2514,10 @@ document.addEventListener('click',async ev=>{
 });
 
 document.addEventListener('input',ev=>{
+ if((ev.target.dataset.hyp||ev.target.dataset.hyall)&&S.draft&&S.draft.hyrox){const u=hyCus(S.draft.hyrox), v=+ev.target.value, upd=id=>{const p=HPARTS.find(x=>x.id===id), el=document.querySelector(`[data-hypv="${id}"]`); if(el) el.textContent=v+'% · '+hyPartAmt(p,v);};
+  if(ev.target.dataset.hyall){const k=ev.target.dataset.hyall; u['all_'+k]=v; HPARTS.filter(p=>p.kind===k).forEach(p=>{u.pct[p.id]=v; const r=document.querySelector(`[data-hyp="${p.id}"]`); if(r) r.value=v; upd(p.id);}); const m=document.querySelector(`[data-hyallv="${k}"]`); if(m) m.textContent=v+'%';}
+  else{const id=ev.target.dataset.hyp, k=HPARTS.find(x=>x.id===id).kind; u.pct[id]=v; upd(id); const L=HPARTS.filter(p=>p.kind===k).map(p=>u.pct[p.id]), m=document.querySelector(`[data-hyallv="${k}"]`); if(m) m.textContent=L.every(x=>x===L[0])?L[0]+'%':'Mixed';}
+  return;}
  const el=ev.target;
  if(el.id==='pq'){S.pick.q=el.value; S.pick.addOpen=false; S.pick.tag=null; drawPicker(true); return;}
  if(el.id==='le_name'){const w=document.getElementById('le_angw'); if(w) w.hidden=!isAngled({name:el.value}); return;}
@@ -2516,7 +2541,9 @@ document.addEventListener('input',ev=>{
   if(isCardio(e)&&(f==='dist'||f==='time')){const pc=setEl.querySelector('.pace'); if(pc) pc.textContent=paceText(e,x);}}
  if(S.view==='log') saveActive();
 });
-document.addEventListener('change',ev=>{if(S.view==='progsched'&&S.ps){const id=ev.target.id; if(id==='ps_prog'){S.ps={prog:ev.target.value}; render(); return;} if(id==='ps_start'){S.ps.start=ev.target.value; render(); return;} if(id==='ps_weeks'){S.ps.weeks=Math.max(1,Math.min(52,parseInt(ev.target.value)||1)); render(); return;} if(ev.target.classList.contains('pday')){S.ps.extra[ev.target.dataset.tid]=ev.target.value===''?undefined:+ev.target.value; render(); return;}}
+document.addEventListener('change',ev=>{
+ if((ev.target.dataset.hyp||ev.target.dataset.hyall)&&S.draft&&S.draft.hyrox){keepScroll(render); return;}
+ if(ev.target.dataset.hyon&&S.draft&&S.draft.hyrox){hyCus(S.draft.hyrox).on[ev.target.dataset.hyon]=ev.target.checked; keepScroll(render); return;}if(S.view==='progsched'&&S.ps){const id=ev.target.id; if(id==='ps_prog'){S.ps={prog:ev.target.value}; render(); return;} if(id==='ps_start'){S.ps.start=ev.target.value; render(); return;} if(id==='ps_weeks'){S.ps.weeks=Math.max(1,Math.min(52,parseInt(ev.target.value)||1)); render(); return;} if(ev.target.classList.contains('pday')){S.ps.extra[ev.target.dataset.tid]=ev.target.value===''?undefined:+ev.target.value; render(); return;}}
 if(ev.target.id==='pex'){S.pex=ev.target.value; render(); return;}
  if(ev.target.id==='csvfile'){const f=ev.target.files&&ev.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{S.csv={...(S.csv||{wu:WU(),du:(cfg().units||{}).long||'km'}),text:String(rd.result||''),name:f.name,err:''}; render();}; rd.onerror=()=>toast('Could not read that file'); rd.readAsText(f); return;}
 if(ev.target.id==='balbw'){clearTimeout(S._bb); saveCfg({bal:{...balCfg(),bw:toKg(ev.target.value.replace(/[^0-9.]/g,''))}}).then(render); return;}
@@ -2543,7 +2570,7 @@ store.init().then(()=>{const c=cfg(); if(!c.onb&&S.view==='home'&&!store.list('t
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.04.024743';
+ var APP_VERSION='2026.12.05.183756';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;

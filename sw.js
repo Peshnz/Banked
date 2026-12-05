@@ -1,6 +1,6 @@
 /* Banked service worker: always tries the network first so every open gets the newest version,
    falls back to the saved copy when offline. Workout data is in localStorage, which this never touches. */
-const APP_VERSION='2026.12.04.024743';
+const APP_VERSION='2026.12.05.183756';
 const CACHE='banked-'+APP_VERSION;
 const CORE=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{
