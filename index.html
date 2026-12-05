@@ -1700,8 +1700,8 @@ const dsec=ms=>{const v=Math.round(ms/1000), a=Math.abs(v); return (v<0?'−':'+
 
 function hyCusUI(c){const u=hyCus(c), runs=HPARTS.filter(p=>p.kind==='run'), sts=HPARTS.filter(p=>p.kind==='st');
  const same=L=>{const v=L.map(p=>u.pct[p.id]); return v.every(x=>x===v[0])?v[0]:null;};
- const master=(k,label,L)=>{const v=same(L), shown=v==null?(u['all_'+k]||100):v; return `<div class="hsl hall"><div class="hsl-h"><b>${label}</b><span class="clock" data-hyallv="${k}">${v==null?'Mixed':shown+'%'}</span></div><input type="range" min="10" max="150" step="10" value="${shown}" data-hyall="${k}" aria-label="${label} percent of race distance"></div>`;};
- const row=p=>`<div class="hsl ${u.on[p.id]?'':'off'}" data-hyrow="${p.id}"><div class="hsl-h"><label class="eqt"><input type="checkbox" data-hyon="${p.id}" ${u.on[p.id]?'checked':''}> <b>${esc(p.n)}</b></label><span class="clock" data-hypv="${p.id}">${u.pct[p.id]}% · ${hyPartAmt(p,u.pct[p.id])}</span></div><input type="range" min="10" max="150" step="10" value="${u.pct[p.id]}" data-hyp="${p.id}" ${u.on[p.id]?'':'disabled'} aria-label="${esc(p.n)} percent of race distance"></div>`;
+ const master=(k,label,L)=>{const v=same(L), shown=v==null?(u['all_'+k]||100):v; return `<div class="hsl hall"><div class="hsl-h"><b>${label}</b><span class="clock" data-hyallv="${k}">${v==null?'Mixed':shown+'%'}</span></div><input type="range" min="10" max="100" step="10" value="${shown}" data-hyall="${k}" aria-label="${label} percent of race distance"></div>`;};
+ const row=p=>`<div class="hsl ${u.on[p.id]?'':'off'}" data-hyrow="${p.id}"><div class="hsl-h"><label class="eqt"><input type="checkbox" data-hyon="${p.id}" ${u.on[p.id]?'checked':''}> <b>${esc(p.n)}</b></label><span class="clock" data-hypv="${p.id}">${u.pct[p.id]}% · ${hyPartAmt(p,u.pct[p.id])}</span></div><input type="range" min="10" max="100" step="10" value="${u.pct[p.id]}" data-hyp="${p.id}" ${u.on[p.id]?'':'disabled'} aria-label="${esc(p.n)} percent of race distance"></div>`;
  const nOn=HPARTS.filter(p=>u.on[p.id]).length;
  return `<div class="hcus">${master('run','All runs',runs)}${master('st','All stations',sts)}
   <div class="row" style="margin:6px 0 4px;flex-wrap:wrap;gap:8px"><button class="btn sm" data-act="hycusset" data-v="all">Tick all</button><button class="btn sm" data-act="hycusset" data-v="run">Runs only</button><button class="btn sm" data-act="hycusset" data-v="st">Stations only</button></div>
@@ -1711,6 +1711,9 @@ function vBuildHyrox(){const d=S.draft, c=d.hyrox, L=hyLaps(c), inv=[...new Set(
  const tot=L.reduce((a,l)=>a+(l.tgt||0),0);
  return bar(d.editing?'Edit Hyrox':'New Hyrox')+`
  <label class="f"><span>Name</span><input class="t" id="wname" data-f="name" value="${esc(d.name)}" placeholder="e.g. Race Sim" autocomplete="off"></label>
+ <div class="sec"><h3>Division</h3><span>loads</span></div>
+ <div class="card cfg"><div class="chips" style="flex-wrap:wrap;overflow:visible">${Object.entries(HDIV).map(([k,l])=>`<button class="chip ${c.div===k?'on':''}" data-act="hydiv" data-v="${k}">${l}</button>`).join('')}<button class="chip ${c.dbl?'on':''}" data-act="hydbl" aria-pressed="${c.dbl}">Doubles</button></div>
+  <p class="warn" style="margin:8px 0 0">Official 2026/27 loads. Doubles uses the same loads as the division you pick.</p></div>
  <div class="sec"><h3>Session</h3></div>
  <div class="card cfg">${c.mode==='custom'?'':`<div class="chips" style="flex-wrap:wrap;overflow:visible">${Object.entries(HMODE).map(([k,l])=>`<button class="chip ${c.mode===k?'on':''}" data-act="hymode" data-v="${k}">${l}</button>`).join('')}</div>`}
   <p class="warn" style="margin:${c.mode==='custom'?0:8}px 0 0">${c.mode==='full'?'The race: 8 × 1 km runs, each followed by a station.':c.mode==='half'?'4 × 1 km runs, each followed by two stations at half volume.':c.mode==='comp'?'Short runs straight into a station, repeated. Builds the skill of running on tired legs.':c.mode==='custom'?'Pick the parts of the race you want and set how much of each to do. Moving an All slider sets every run or station to that amount; you can still fine-tune any part afterwards.':'One station for time.'}</p>
@@ -1722,9 +1725,6 @@ function vBuildHyrox(){const d=S.draft, c=d.hyrox, L=hyLaps(c), inv=[...new Set(
   ${c.mode==='station'?`<div class="fdiv" style="margin-top:12px"><span>Station</span><div class="chips">${HST.map(st=>`<button class="chip ${c.st===st.k?'on':''}" data-act="hyst" data-v="${st.k}">${st.n}</button>`).join('')}</div></div>
    <label class="cf" style="margin-top:12px;max-width:200px"><span>Amount</span><select data-hy="scale">${[[1,'Race amount'],[0.75,'¾'],[0.5,'Half'],[0.25,'Quarter']].map(([v,l])=>`<option value="${v}" ${+c.scale===v?'selected':''}>${l}</option>`).join('')}</select></label>`:''}
  </div>
- <div class="sec"><h3>Division</h3><span>loads</span></div>
- <div class="card cfg"><div class="chips">${Object.entries(HDIV).map(([k,l])=>`<button class="chip ${c.div===k?'on':''}" data-act="hydiv" data-v="${k}">${l}</button>`).join('')}<button class="chip ${c.dbl?'on':''}" data-act="hydbl" aria-pressed="${c.dbl}">Doubles</button></div>
-  <p class="warn" style="margin:8px 0 0">Official 2026/27 loads. Doubles uses the same loads as the division you pick.</p></div>
  <div class="sec"><h3>Options</h3></div>
  <div class="card cfg"><div class="hrow" style="align-items:center"><span>Runs</span><div class="seg" role="group" aria-label="Run type">${['Outdoor Run','Treadmill Run'].map(r=>`<button data-act="hyrun" data-v="${r}" class="${c.run===r?'on':''}">${r.split(' ')[0]}</button>`).join('')}</div></div>
   <label class="eqt" style="margin-top:12px"><input type="checkbox" id="hyrox_rz" ${c.rox?'checked':''}> Time Roxzone separately (tap on arrival and on leaving)</label>
@@ -2566,7 +2566,7 @@ store.init().then(()=>{const c=cfg(); if(!c.onb&&S.view==='home'&&!store.list('t
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.05.184633';
+ var APP_VERSION='2026.12.05.185058';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
