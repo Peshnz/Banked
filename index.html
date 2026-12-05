@@ -166,7 +166,9 @@ details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12p
 .hkit-r{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.35}.hkit-r b{font-weight:600;text-align:right}.hkit-r em{font-style:normal;color:var(--gold);font-size:12px;margin-left:4px}
 .hgrp{border:1px solid var(--line);border-radius:14px;padding:12px 14px 6px;margin:0 0 12px;background:rgba(255,255,255,.025)}
 .hgrp-h{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;padding-bottom:8px;border-bottom:1px solid var(--line)}.hgrp-h b{font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:17px;color:var(--gold)}.hgrp-h span{font-size:13px;color:var(--muted)}
-.hst{border:1px solid var(--line);border-radius:12px;padding:2px 12px;margin:10px 0;background:var(--card)}.hst .hsl{border-top:0}
+.hst{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:10px 0;background:var(--card)}.hst.off{opacity:.5}.hst .hsl{border-top:0;padding-top:0}.hst>summary{list-style:none;cursor:pointer;padding:10px 0}.hst>summary::-webkit-details-marker{display:none}
+.hsum{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 0 30px}.hcus .hsum .clock{font-family:var(--body);font-weight:700;color:var(--fg);font-size:15px}
+.hchev::after{content:'▾';color:var(--muted)}.hst[open] .hchev::after{content:'▴'}
 .hfold{margin:14px 0 0}.hfold>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}.hfold>summary b{font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:17px}.hfold>summary span{flex:1;font-size:13px;color:var(--muted)}.hfold>summary::after{content:'▾';color:var(--muted)}.hfold[open]>summary::after{content:'▴'}.hfold[open]>summary{margin-bottom:8px}
 .hcus .hsl-h .clock[data-hypv],.hcus .hsl-h .clock[data-hywv]{font-family:var(--body);font-weight:700;color:var(--fg);font-size:15px}
 .hruns{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px 0}.hruns>summary{cursor:pointer;padding:10px 0;display:flex;justify-content:space-between;font-weight:600;list-style:none}.hruns>summary::after{content:'▾';margin-left:8px;color:var(--muted)}.hruns[open]>summary::after{content:'▴'}.hruns>summary .clock{margin-left:auto;font-size:13px;color:var(--muted);font-weight:400}
@@ -1728,6 +1730,11 @@ function hyCusUI0(c){const u=hyCus(c), runs=HPARTS.filter(p=>p.kind==='run'), st
  const row=p=>{const st=p.kind==='st'?HSTK[p.k]:null, on=u.on[p.id];
   return `<div class="hsl ${on?'':'off'}" data-hyrow="${p.id}"><div class="hsl-h"><label class="eqt"><input type="checkbox" data-hyon="${p.id}" ${on?'checked':''}> <b>${esc(p.n)}</b></label><span class="clock" data-hypv="${p.id}">${u.pct[p.id]}% · ${hyPartAmt(p,u.pct[p.id])}</span></div><input type="range" min="0" max="200" step="10" value="${u.pct[p.id]}" data-hyp="${p.id}" ${on?'':'disabled'} aria-label="${esc(p.n)} percent of race distance">
   ${st&&st.w?`<div class="hsl-h hw"><span>Weight</span><span class="clock" data-hywv="${st.k}">${hyWp(c,st.k)}% · ${esc(hyW(st,c))}</span></div><input type="range" min="0" max="200" step="10" value="${hyWp(c,st.k)}" data-hyw="${st.k}" ${on?'':'disabled'} aria-label="${esc(p.n)} weight percent">`:''}</div>`;};
+ const stRow=p=>{const st=HSTK[p.k], on=u.on[p.id], op=S.hyStOpen&&S.hyStOpen[p.k];
+  return `<details class="hst ${on?'':'off'}" data-hyst="${p.k}" ${op?'open':''}><summary><div class="hsl-h"><span class="eqt"><input type="checkbox" data-hyon="${p.id}" ${on?'checked':''} aria-label="Include ${esc(p.n)}"> <b>${esc(p.n)}</b></span><span class="hchev" aria-hidden="true"></span></div>
+   <div class="hsum"><span class="clock" data-hypv="${p.id}">${u.pct[p.id]}% · ${hyPartAmt(p,u.pct[p.id])}</span>${st.w?`<span class="clock" data-hywv="${st.k}">${hyWp(c,st.k)}% · ${esc(hyW(st,c))}</span>`:''}</div></summary>
+   <div class="hsl"><div class="hsl-h hw"><span>${st.u==='reps'?'Reps':'Distance'}</span></div><input type="range" min="0" max="200" step="10" value="${u.pct[p.id]}" data-hyp="${p.id}" ${on?'':'disabled'} aria-label="${esc(p.n)} percent of race distance">
+   ${st.w?`<div class="hsl-h hw"><span>Weight</span></div><input type="range" min="0" max="200" step="10" value="${hyWp(c,st.k)}" data-hyw="${st.k}" ${on?'':'disabled'} aria-label="${esc(p.n)} weight percent">`:''}</div></details>`;};
  const rOn=runs.filter(p=>u.on[p.id]).length, nOn=HPARTS.filter(p=>u.on[p.id]&&u.pct[p.id]>0).length;
  return `<div class="hcus">
   <div class="row" style="margin:0 0 10px;flex-wrap:wrap;gap:8px"><button class="btn sm" data-act="hycusset" data-v="all">Tick all</button><button class="btn sm" data-act="hycusset" data-v="run">Runs only</button><button class="btn sm" data-act="hycusset" data-v="st">Stations only</button><button class="btn sm" data-act="hyreset">Reset all to 100%</button></div>
@@ -1735,7 +1742,7 @@ function hyCusUI0(c){const u=hyCus(c), runs=HPARTS.filter(p=>p.kind==='run'), st
   <section class="hgrp"><div class="hgrp-h"><b>Runs</b><span>${rOn} of 8 on</span></div>${master('run','All runs',runs)}
    <details class="hruns" ${S.hyRunsOpen?'open':''}><summary>Adjust runs one by one</summary>${runs.map(row).join('')}</details></section>
   <section class="hgrp"><div class="hgrp-h"><b>Stations</b><span>${sts.filter(p=>u.on[p.id]).length} of 8 on</span></div>${master('st','All stations · distance or reps',sts)}${wmaster}
-   ${sts.map(p=>`<div class="hst">${row(p)}</div>`).join('')}</section>
+   ${sts.map(stRow).join('')}</section>
   <p class="warn" style="margin:8px 0 0">100% distance is the race amount: 1 km per run and the official station distances or reps. 100% weight is the official load for your division. 0% skips that part or uses no weight.</p>
   ${hyKitHtml(c)}</div>`;}
 function hyWtUI(c){return wrapR(hyWtUI0(c));}
@@ -2585,7 +2592,7 @@ document.addEventListener('input',ev=>{
   if(isCardio(e)&&(f==='dist'||f==='time')){const pc=setEl.querySelector('.pace'); if(pc) pc.textContent=paceText(e,x);}}
  if(S.view==='log') saveActive();
 });
-document.addEventListener('toggle',ev=>{const t=ev.target; if(!t.classList) return; if(t.classList.contains('hruns')) S.hyRunsOpen=t.open; if(t.dataset&&t.dataset.fold){S.hyFold=S.hyFold||{}; S.hyFold[t.dataset.fold]=t.open;}},true);
+document.addEventListener('toggle',ev=>{const t=ev.target; if(!t.classList) return; if(t.classList.contains('hruns')) S.hyRunsOpen=t.open; if(t.dataset&&t.dataset.hyst){S.hyStOpen=S.hyStOpen||{}; S.hyStOpen[t.dataset.hyst]=t.open;} if(t.dataset&&t.dataset.fold){S.hyFold=S.hyFold||{}; S.hyFold[t.dataset.fold]=t.open;}},true);
 document.addEventListener('change',ev=>{
  if((ev.target.dataset.hyp||ev.target.dataset.hyall||ev.target.dataset.hyw||ev.target.hasAttribute('data-hywall'))&&S.draft&&S.draft.hyrox){keepScroll(render); return;}
  if(ev.target.dataset.hyon&&S.draft&&S.draft.hyrox){hyCus(S.draft.hyrox).on[ev.target.dataset.hyon]=ev.target.checked; keepScroll(render); return;}if(S.view==='progsched'&&S.ps){const id=ev.target.id; if(id==='ps_prog'){S.ps={prog:ev.target.value}; render(); return;} if(id==='ps_start'){S.ps.start=ev.target.value; render(); return;} if(id==='ps_weeks'){S.ps.weeks=Math.max(1,Math.min(52,parseInt(ev.target.value)||1)); render(); return;} if(ev.target.classList.contains('pday')){S.ps.extra[ev.target.dataset.tid]=ev.target.value===''?undefined:+ev.target.value; render(); return;}}
@@ -2615,7 +2622,7 @@ store.init().then(()=>{const c=cfg(); if(!c.onb&&S.view==='home'&&!store.list('t
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.05.204925';
+ var APP_VERSION='2026.12.05.205525';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
