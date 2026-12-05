@@ -1712,8 +1712,8 @@ function vBuildHyrox(){const d=S.draft, c=d.hyrox, L=hyLaps(c), inv=[...new Set(
  return bar(d.editing?'Edit Hyrox':'New Hyrox')+`
  <label class="f"><span>Name</span><input class="t" id="wname" data-f="name" value="${esc(d.name)}" placeholder="e.g. Race Sim" autocomplete="off"></label>
  <div class="sec"><h3>Session</h3></div>
- <div class="card cfg"><div class="chips" style="flex-wrap:wrap;overflow:visible">${Object.entries(HMODE).map(([k,l])=>`<button class="chip ${c.mode===k?'on':''}" data-act="hymode" data-v="${k}">${l}</button>`).join('')}</div>
-  <p class="warn" style="margin:8px 0 0">${c.mode==='full'?'The race: 8 × 1 km runs, each followed by a station.':c.mode==='half'?'4 × 1 km runs, each followed by two stations at half volume.':c.mode==='comp'?'Short runs straight into a station, repeated. Builds the skill of running on tired legs.':c.mode==='custom'?'Pick the parts of the race you want and set how much of each to do. Moving an All slider sets every run or station to that amount; you can still fine-tune any part afterwards.':'One station for time.'}</p>
+ <div class="card cfg">${c.mode==='custom'?'':`<div class="chips" style="flex-wrap:wrap;overflow:visible">${Object.entries(HMODE).map(([k,l])=>`<button class="chip ${c.mode===k?'on':''}" data-act="hymode" data-v="${k}">${l}</button>`).join('')}</div>`}
+  <p class="warn" style="margin:${c.mode==='custom'?0:8}px 0 0">${c.mode==='full'?'The race: 8 × 1 km runs, each followed by a station.':c.mode==='half'?'4 × 1 km runs, each followed by two stations at half volume.':c.mode==='comp'?'Short runs straight into a station, repeated. Builds the skill of running on tired legs.':c.mode==='custom'?'Pick the parts of the race you want and set how much of each to do. Moving an All slider sets every run or station to that amount; you can still fine-tune any part afterwards.':'One station for time.'}</p>
   ${c.mode==='custom'?hyCusUI(c):''}
   ${c.mode==='comp'?`<div class="cgrid"><div class="cf"><span>Rounds</span><div class="stp"><button class="ib" data-act="hyround" data-d="-1">−</button><b>${c.rounds}</b><button class="ib" data-act="hyround" data-d="1">+</button></div></div>
    <label class="cf"><span>Run distance</span><select data-hy="runM">${selOpts([200,400,500,800,1000],c.runM,v=>v+' m')}</select></label>
@@ -1856,11 +1856,7 @@ function popular(k){const T=[];
   W('Tabata Squat & Push','20 s on, 10 s off for 8 rounds of jump squats and push-ups.',[sx('Jump Squat',1,null),sx('Push-up',1,null)],{circuit:{format:'timed',rounds:8,work:20,rest:10,restRound:0,restStation:0}});
   W('Bodyweight 30/30 Burner','Five moves, 30 s on and 30 s off, four rounds.',[sx('Burpee',1,null),sx('Mountain Climbers',1,null),sx('Air Squat',1,null),sx('Plank',1,null),sx('Bodyweight Lunge',1,null)],{circuit:{format:'timed',rounds:4,work:30,rest:30,restRound:60,restStation:0}});
   W('Kettlebell 40/20','One kettlebell, four moves, four rounds.',[sx('Kettlebell Swing',1,null),sx('Goblet Squat',1,null),sx('Kettlebell Clean and Press',1,null),sx('Russian Twist',1,null)],{circuit:{format:'timed',rounds:4,work:40,rest:20,restRound:60,restStation:0}});}
- if(k==='hyrox'){
-  T.push({name:'Hyrox Race Sim',desc:'The full race: 8 × 1 km runs, each followed by a station. Set your division before you start.',type:'hyrox',hyrox:{...HY_DEF(),mode:'full'},exercises:[]});
-  T.push({name:'Hyrox Half Sim',desc:'4 × 1 km runs, each followed by two stations at half volume.',type:'hyrox',hyrox:{...HY_DEF(),mode:'half'},exercises:[]});
-  T.push({name:'Compromised Running',desc:'4 × (1 km run + 50 wall balls + 25 m sled push). Running on tired legs.',type:'hyrox',hyrox:{...HY_DEF(),mode:'comp',rounds:4,runM:1000,cst:['push','wb'],scale:0.5},exercises:[]});
-  T.push({name:'Wall Ball Practice',desc:'100 wall balls for time, the last station of the race.',type:'hyrox',hyrox:{...HY_DEF(),mode:'station',st:'wb',scale:1},exercises:[]});}
+ if(k==='hyrox'){}
  return T;}
 function tplNeeds(w){if(w.hyrox){const n=new Set(); hyBlocks(w.hyrox).forEach(b=>{if(b.kind==='st'){if(['ski'].includes(b.k)) n.add('skierg'); if(['push','pull'].includes(b.k)) n.add('sled'); if(b.k==='row') n.add('rower'); if(b.k==='farm') n.add('kettlebell|dumbbell'); if(b.k==='wb') n.add('med_ball'); if(b.k==='lunge') n.add('strongman|dumbbell');}}); return [...n];}
  const n=new Set(); w.exercises.forEach(e=>exEq(e.name).forEach(x=>n.add(x))); return [...n].filter(x=>!x.includes('|')||!x.split('|').some(k=>n.has(k)));}
@@ -2334,7 +2330,7 @@ document.addEventListener('click',async ev=>{
   case 'schedstop': {const r=b.closest('[data-sid]'); await store.del(r.dataset.sid); S.schedX=null; render(); toast('Removed from your schedule'); break;}
   case 'schedstart': {const r=b.closest('[data-sid]'), sc=store.items[r.dataset.sid], tw=sc&&store.items[sc.tid]; if(!tw) break; if(S.session){toast('Finish or discard your current workout first'); go('log'); break;} startFrom(tw); S.session.sched={id:sc.id,k:r.dataset.k}; saveActive(); break;}
   case 'pillar': {const k=b.dataset.p; if(k==='flow'){go('yoga'); break;} if(k==='hybrid'){S.cfil='hybrid'; go('choose'); break;} S.ccat=k==='lift'?'weights':'cardio'; go('chooseCat'); break;}
-  case 'newplan': if(b.dataset.k==='yoga'){go('yoga'); break;} S.draft={id:uid('w_'),kind:'template',type:b.dataset.k,name:'',notes:'',exercises:[]}; if(b.dataset.k==='circuit') S.draft.circuit={format:'timed',rounds:4,work:40,rest:20,restRound:60,restStation:0}; if(b.dataset.k==='hyrox'){S.draft.hyrox=HY_DEF(); S.draft.name='Hyrox Race Sim';} go('build'); break;
+  case 'newplan': if(b.dataset.k==='yoga'){go('yoga'); break;} S.draft={id:uid('w_'),kind:'template',type:b.dataset.k,name:'',notes:'',exercises:[]}; if(b.dataset.k==='circuit') S.draft.circuit={format:'timed',rounds:4,work:40,rest:20,restRound:60,restStation:0}; if(b.dataset.k==='hyrox'){S.draft.hyrox={...HY_DEF(),mode:'custom'}; S.draft.name='Custom Hyrox Sim';} go('build'); break;
   case 'pick': openPicker(null,b.dataset.k); break;
   case 'addopen': S.pick.addOpen=true; drawPicker(true); setTimeout(()=>{const el=$layer.querySelector('.sl .opt.custom'); if(el) el.scrollIntoView({block:'nearest'});},30); break;
   case 'closepick': closeTopSheet(); break;
@@ -2570,7 +2566,7 @@ store.init().then(()=>{const c=cfg(); if(!c.onb&&S.view==='home'&&!store.list('t
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.05.183756';
+ var APP_VERSION='2026.12.05.184633';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
