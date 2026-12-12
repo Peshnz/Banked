@@ -237,6 +237,13 @@ const EX=`Bench Press|Chest;Dumbbell Bench Press|Chest;Incline Bench Press|Chest
 const BW=/push-up|pull-up|chin-up|plank|dead bug|glute bridge|air squat|burpee|inverted row|dip|hanging leg|nordic|box jump/i;
 const CARDIO=[{n:'Treadmill Run',cat:'Run & Walk'},{n:'Outdoor Run',cat:'Run & Walk'},{n:'Rowing Machine',cat:'Row & Ski'},{n:'SkiErg',cat:'Row & Ski'},{n:'Stationary Bike',cat:'Cycle'},{n:'Assault Bike',cat:'Cycle'},{n:'Walk',cat:'Run & Walk'}];
 
+/* ---------- search: every typed word must be the start of a word in the name ("f" finds Front Squat, not Leg Curl) ---------- */
+const words=t=>String(t||'').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+const ABBR={db:'dumbbell',bb:'barbell',kb:'kettlebell'};
+const wmatch=(text,q)=>{const W=words(text), Q=words(q).map(x=>ABBR[x]||x); return Q.length>0&&Q.every(x=>W.some(w=>w.startsWith(x)));};
+const wrank=(text,q)=>{const W=words(text), Q=words(q).map(x=>ABBR[x]||x); return W[0]&&W[0].startsWith(Q[0])?0:1;};
+function exSearch(q){const all=[...EX,...CARDIO.map(c=>({n:c.n,m:'Cardio',cardio:true}))]; return all.filter(e=>wmatch(e.n,q)).sort((a,b)=>wrank(a.n,q)-wrank(b.n,q)||a.n.localeCompare(b.n)).slice(0,30);}
+
 /* ---------- storage ---------- */
 let D=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){D=null;}}
@@ -359,7 +366,7 @@ function vToday(){const now=Date.now(), t0=sod(now); const today=D.sessions.filt
  <div class="card feed">${feed.length?feed.map(({c,l})=>`<button class="item" data-act="client" data-id="${c.id}">${av(c)}<div class="tx"><b>${esc(c.local?'You (LMF demo)':c.name.split(' ')[0])} · ${esc(l.name)}</b><span>${ago(l.t)}${l.vol?' · '+l.vol.toLocaleString()+' kg volume':''}${l.pb?' · PB: '+esc(l.pb):''}</span></div></button>`).join(''):'<p class="muted small">No workouts logged in the last few days.</p>'}</div>
  </div></div>`;}
 
-function vClients(){const q=S.q.toLowerCase(); const L=D.clients.filter(c=>!q||c.name.toLowerCase().includes(q)||String(c.goal).toLowerCase().includes(q));
+function vClients(){const q=S.q.toLowerCase(); const L=D.clients.filter(c=>!q.trim()||wmatch(c.name,q)||wmatch(c.goal,q));
  return `<div class="top"><div><h1>Clients</h1><div class="sub">${D.clients.length} active</div></div><button class="btn pri sm" data-act="newclient">+ Add client</button></div>
  <label class="sr" for="cq">Search clients</label><input id="cq" class="in" placeholder="Search clients" value="${esc(S.q)}" style="margin-bottom:12px">
  <div class="list">${L.map(c=>{const a=adherence(c.id), l=lastLog(c.id), u=unreadOf(c.id);
@@ -422,7 +429,7 @@ function vBuild(){const W=D.workouts, P=D.programs;
  :`<button class="btn pri full" data-act="newprog" style="margin-bottom:12px">+ New program</button><div class="list">${P.map(p=>{const n=D.assigned.filter(a=>a.pid===p.id).length; return `<button class="item" data-act="editprog" data-id="${p.id}"><div class="tx"><b>${esc(p.name)}</b><span>${Object.keys(p.days).length} days a week · ${p.weeks} weeks${n?' · '+n+' client'+(n>1?'s':''):''}</span></div><span class="chev">›</span></button>`;}).join('')}</div>`}`;}
 
 function vWEdit(){const w=S.draft; const q=(S.exq||'').toLowerCase();
- const res=q?[...EX.map(e=>({...e})),...CARDIO.map(c=>({n:c.n,m:'Cardio',cardio:true}))].filter(e=>e.n.toLowerCase().includes(q)).slice(0,30):[];
+ const res=q.trim()?exSearch(q):[];
  return `<div class="top"><button class="back" data-act="nav" data-v="build" aria-label="Back to build">${I.back}</button><h2 style="flex:1">${w.id?'Edit workout':'New workout'}</h2></div>
  <label class="f"><span>Workout name</span><input class="in" id="wname" value="${esc(w.name)}" placeholder="e.g. Upper Strength"></label>
  <div class="sec"><h3>Exercises</h3><span>${w.ex.length}</span></div>
@@ -432,7 +439,7 @@ function vWEdit(){const w=S.draft; const q=(S.exq||'').toLowerCase();
  <div class="pick" id="pick">${pickList(res,q)}</div></div>
  <div class="row" style="margin-top:14px"><button class="btn pri" data-act="savework" style="flex:1">Save workout</button>${w.id?`<button class="btn dng" data-act="delwork">Delete</button>`:''}</div>`;}
 function pickList(res,q){if(!q) return '<p class="small muted" style="margin:6px 2px 0">Type to search '+(EX.length+CARDIO.length)+' exercises, or add your own.</p>';
- return res.map(e=>`<button data-act="exadd" data-n="${esc(e.n)}" data-m="${esc(e.m)}" ${e.cardio?'data-cardio="1"':''}><span>${esc(e.n)}</span><small>${esc(e.m)}</small></button>`).join('')+(res.some(e=>e.n.toLowerCase()===q)?'':`<button data-act="exadd" data-n="${esc(q.replace(/\b\w/g,c=>c.toUpperCase()))}" data-m="Other"><span>+ Add “${esc(q)}”</span><small>custom</small></button>`);}
+ return res.map(e=>`<button data-act="exadd" data-n="${esc(e.n)}" data-m="${esc(e.m)}" ${e.cardio?'data-cardio="1"':''}><span>${esc(e.n)}</span><small>${esc(e.m)}</small></button>`).join('')+(q.length<3||res.some(e=>e.n.toLowerCase()===q)?'':`<button data-act="exadd" data-n="${esc(q.replace(/\b\w/g,c=>c.toUpperCase()))}" data-m="Other"><span>+ Add “${esc(q)}”</span><small>custom</small></button>`);}
 
 function vPEdit(){const p=S.draft;
  return `<div class="top"><button class="back" data-act="nav" data-v="build" aria-label="Back to build">${I.back}</button><h2 style="flex:1">${p.id?'Edit program':'New program'}</h2></div>
@@ -532,7 +539,7 @@ function readP(){const n=document.getElementById('pname'); if(n) S.draft.name=n.
 
 document.addEventListener('input',ev=>{const t=ev.target;
  if(t.id==='cq'){S.q=t.value; const pos=t.selectionStart; render(); const n=document.getElementById('cq'); if(n){n.focus(); n.setSelectionRange(pos,pos);}}
- if(t.id==='exq'){S.exq=t.value; const q=t.value.toLowerCase().trim(); const res=q?[...EX,...CARDIO.map(c=>({n:c.n,m:'Cardio',cardio:true}))].filter(e=>e.n.toLowerCase().includes(q)).slice(0,30):[]; document.getElementById('pick').innerHTML=pickList(res,q);}
+ if(t.id==='exq'){S.exq=t.value; const q=t.value.toLowerCase().trim(); const res=q?exSearch(q):[]; document.getElementById('pick').innerHTML=pickList(res,q);}
  if(t.id==='cnotes'){D.notes[S.cid]=t.value; save();}
  if(t.id==='msgin'){t.style.height='auto'; t.style.height=Math.min(140,t.scrollHeight)+'px';}
 });
