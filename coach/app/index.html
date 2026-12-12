@@ -153,6 +153,9 @@ textarea.in{min-height:90px;resize:vertical}
 .ymg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.ymg i{aspect-ratio:1;border-radius:3px;background:var(--surface-2)}.ymg i:empty:first-child{}
 .ymg i.pad{background:none}.ymg i.td{outline:1.5px solid var(--cur)}
 /* builder */
+.lmfframe{display:block;width:100%;height:calc(100dvh - 260px);min-height:480px;border:1px solid var(--line);border-radius:14px;background:#0B0B0A}
+@media (min-width:900px){.lmfframe{height:calc(100vh - 200px)}}
+
 .exr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--bg)}
 .exr .h{display:flex;align-items:center;gap:8px}
 .exr .h b{flex:1}
@@ -244,6 +247,16 @@ const wmatch=(text,q)=>{const W=words(text), Q=words(q).map(x=>ABBR[x]||x); retu
 const wrank=(text,q)=>{const W=words(text), Q=words(q).map(x=>ABBR[x]||x); return W[0]&&W[0].startsWith(Q[0])?0:1;};
 function exSearch(q){const all=[...EX,...CARDIO.map(c=>({n:c.n,m:'Cardio',cardio:true}))]; return all.filter(e=>wmatch(e.n,q)).sort((a,b)=>wrank(a.n,q)-wrank(b.n,q)||a.n.localeCompare(b.n)).slice(0,30);}
 
+/* ---------- coach library: workouts built with the real LMF builder (LMF ?coach=1, store 'lmfcoach.items') ---------- */
+const LIBK='lmfcoach.items', SEEDK='lmfcoach.seed';
+function coachItems(){try{return JSON.parse(localStorage.getItem(LIBK)||'{}');}catch(e){return {};}}
+function coachTemplates(){return Object.values(coachItems()).filter(x=>x&&x.kind==='template').sort((a,b)=>String(a.name).localeCompare(b.name));}
+const tplById=id=>coachItems()[id];
+const TYPEN={weights:'Lift',cardio:'Move',yoga:'Flow',mixed:'Hybrid',circuit:'Circuit',hyrox:'Hyrox'};
+function tplDesc(t){if(!t) return 'Missing workout'; if(t.hyrox) return 'Hyrox'; if(t.circuit) return (t.exercises||[]).length+' stations · '+t.circuit.rounds+' rounds'; const n=(t.exercises||[]).length; return (TYPEN[t.type]||'Workout')+' · '+n+' exercise'+(n===1?'':'s');}
+function seedOf(W){return {lmf_version:1,program:'',workouts:W.map(w=>({id:w.id,name:w.name,exercises:w.ex.map(e=>e.cardio?{name:e.n,type:'cardio',category:(CARDIO.find(c=>c.n===e.n)||{cat:'Run & Walk'}).cat,unit:'km',intervals:[{time:(e.min||20)+':00'}]}:{name:e.n,muscle:e.m==='Other'?'Full Body':e.m,type:BW.test(e.n)?'bodyweight':'weighted',sets:Array.from({length:e.sets||3},()=>e.kg?{kg:e.kg,reps:e.reps}:{reps:e.reps}),rest_seconds:e.rest||90,...(e.ss?{superset_with_next:true}:{})})}))};}
+function warmLibrary(){const f=document.createElement('iframe'); f.style.cssText='position:absolute;width:1px;height:1px;opacity:0;border:0;left:-9px'; f.setAttribute('aria-hidden','true'); f.tabIndex=-1; f.src='../../?coach=1'; document.body.appendChild(f); setTimeout(()=>f.remove(),9000);}
+
 /* ---------- storage ---------- */
 let D=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){D=null;}}
@@ -266,7 +279,7 @@ function seed(name,biz){
   {id:'c5',name:'Priya Shah',goal:'Half marathon under 2 hours',since:now-90*DAY,email:'priya@example.com'}];
  clients.forEach((c,i)=>c.color=COLORS[i%COLORS.length]);
  const W=[
-  {id:'w1',name:'Upper Strength',ex:[{n:'Bench Press',m:'Chest',sets:4,reps:6,kg:60,rest:120},{n:'Barbell Row',m:'Back',sets:4,reps:8,kg:50,rest:90},{n:'Dumbbell Shoulder Press',m:'Shoulders',sets:3,reps:10,kg:16,rest:90},{n:'Lat Pulldown',m:'Back',sets:3,reps:10,kg:45,rest:90},{n:'Hammer Curl',m:'Arms',sets:3,reps:12,kg:12,rest:60}]},
+  {id:'w1',name:'Upper Strength',ex:[{n:'Bench Press',m:'Chest',sets:4,reps:6,kg:60,rest:120},{n:'Barbell Row',m:'Back',sets:4,reps:8,kg:50,rest:90},{n:'Dumbbell Shoulder Press',m:'Shoulders',sets:3,reps:10,kg:16,rest:90},{n:'Lat Pulldown',m:'Back',sets:3,reps:10,kg:45,rest:90,ss:true},{n:'Hammer Curl',m:'Arms',sets:3,reps:12,kg:12,rest:60}]},
   {id:'w2',name:'Lower Strength',ex:[{n:'Back Squat',m:'Legs',sets:4,reps:6,kg:80,rest:150},{n:'Romanian Deadlift',m:'Legs',sets:3,reps:8,kg:70,rest:120},{n:'Bulgarian Split Squat',m:'Legs',sets:3,reps:10,kg:14,rest:90},{n:'Leg Curl',m:'Legs',sets:3,reps:12,kg:35,rest:60},{n:'Plank',m:'Core',sets:3,reps:45,kg:0,rest:60}]},
   {id:'w3',name:'Full Body A',ex:[{n:'Goblet Squat',m:'Legs',sets:3,reps:10,kg:20,rest:90},{n:'Dumbbell Bench Press',m:'Chest',sets:3,reps:10,kg:20,rest:90},{n:'Single-arm Dumbbell Row',m:'Back',sets:3,reps:10,kg:22,rest:90},{n:'Glute Bridge',m:'Legs',sets:3,reps:12,kg:0,rest:60},{n:'Dead Bug',m:'Core',sets:3,reps:10,kg:0,rest:60}]},
   {id:'w4',name:'Hyrox Engine',ex:[{n:'Rowing Machine',cardio:true,min:10},{n:'Wall Ball',m:'Full Body',sets:4,reps:20,kg:6,rest:60},{n:'Farmers Carry',m:'Full Body',sets:4,reps:40,kg:24,rest:60},{n:'SkiErg',cardio:true,min:10},{n:'Burpee',m:'Full Body',sets:3,reps:15,kg:0,rest:60}]}];
@@ -289,11 +302,13 @@ function seed(name,biz){
  const freq={c1:4,c2:4,c3:2,c4:1,c5:4}, base={c1:5200,c2:7400,c3:3100,c4:1800,c5:0};
  Object.keys(names).forEach(cid=>{logs[cid]=[]; for(let w=0;w<6;w++){const n=cid==='c4'&&w<2?0:freq[cid]-(w%3===2?1:0); for(let k=0;k<n;k++){const t=now-(w*7+k*2+1+(cid.charCodeAt(1)%2))*DAY-3600e3*(6+k); const nm=names[cid][(w+k)%names[cid].length]; logs[cid].push({t,name:nm,vol:base[cid]?Math.round(base[cid]*(1+(5-w)*.04)+((k*37+w*13)%9)*40):0,min:cid==='c5'?40+((w+k)%3)*20:45+((k+w)%3)*10,pb:(w===0&&k===0&&cid!=='c4')?(cid==='c2'?'Back squat 120 kg × 3':cid==='c1'?'Wall balls 100 unbroken':cid==='c5'?'10 km in 52:40':'Goblet squat 26 kg × 10'):null});}}});
  logs.c4=logs.c4.filter(l=>l.t<now-9*DAY);
- D={v:1,trainer:{name,biz},clients,workouts:W,programs:P,sessions,chats,logs,assigned:[{id:'a1',cid:'c2',pid:'p1',start:today-10*DAY,sent:now-11*DAY},{id:'a2',cid:'c1',pid:'p2',start:today-21*DAY,sent:now-22*DAY}],notes:{c4:'Left knee: avoid deep loaded flexion until cleared. Progress split squat range slowly.'},read:{}};
+ try{localStorage.removeItem(LIBK); localStorage.setItem(SEEDK,JSON.stringify(seedOf(W)));}catch(e){}
+ D={v:1,trainer:{name,biz},clients,programs:P,sessions,chats,logs,assigned:[{id:'a1',cid:'c2',pid:'p1',start:today-10*DAY,sent:now-11*DAY},{id:'a2',cid:'c1',pid:'p2',start:today-21*DAY,sent:now-22*DAY}],notes:{c4:'Left knee: avoid deep loaded flexion until cleared. Progress split squat range slowly.'},read:{}};
  Object.keys(chats).forEach(cid=>D.read[cid]=chats[cid].filter(m=>m.from==='coach').reduce((a,m)=>Math.max(a,m.t),0));
  D.read.c2=now; D.read.c5=now;
  save();
  const L=getLink()||{};
+ warmLibrary();
  setLink({v:1,coach:{name,biz},client:{id:'me',name:'You'},msgs:(L.msgs&&L.msgs.length?L.msgs:[{id:uid('m'),from:'coach',text:'Hi! Welcome to '+biz+'. I\'ve booked us a quick online check-in tomorrow. Message me here any time.',t:now-20*6e4}]),sessions:[{id:'s3',start:at(1,18,0),dur:45,type:'Online',loc:'Video call',note:'Program check-in'}],programs:L.programs||[],readC:L.readC||0,readP:now});
 }
 
@@ -422,12 +437,13 @@ function vSchedule(){const t0=sod(Date.now()), sd=new Date(S.day), mode=S.calMod
  return `<div class="top"><div><h1>Schedule</h1><div class="sub">${new Date(start).toLocaleDateString('en-NZ',{day:'numeric',month:'short'})} – ${new Date(start+6*DAY).toLocaleDateString('en-NZ',{day:'numeric',month:'short'})}</div></div>${navBtns('week')}</div>${calModes()}
  <div class="week">${days.map(d=>{const has=sessOn(d).length; return `<button class="wd ${d===S.day?'sel':''} ${d===t0?'today':''}" data-act="day" data-v="${d}" aria-label="${new Date(d).toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long'})}${has?', '+has+' sessions':''}"><small>${new Date(d).toLocaleDateString('en-NZ',{weekday:'short'})}</small><b>${new Date(d).getDate()}</b><i class="${has?'on':''}"></i></button>`;}).join('')}</div>
  ${dayList()}`;}
-function vBuild(){const W=D.workouts, P=D.programs;
- return `<div class="top"><div><h1>Build</h1><div class="sub">Workouts and programs to assign to clients</div></div></div>
- <div class="seg" style="margin-bottom:14px"><button class="chip ${S.bTab==='workouts'?'on':''}" data-act="btab" data-v="workouts">Workouts · ${W.length}</button><button class="chip ${S.bTab==='programs'?'on':''}" data-act="btab" data-v="programs">Programs · ${P.length}</button></div>
- ${S.bTab==='workouts'?`<button class="btn pri full" data-act="newwork" style="margin-bottom:12px">+ New workout</button><div class="list">${W.map(w=>`<button class="item" data-act="editwork" data-id="${w.id}"><div class="tx"><b>${esc(w.name)}</b><span>${w.ex.length} exercises · ${esc(w.ex.slice(0,3).map(e=>e.n).join(', '))}${w.ex.length>3?'…':''}</span></div><span class="chev">›</span></button>`).join('')}</div>`
- :`<button class="btn pri full" data-act="newprog" style="margin-bottom:12px">+ New program</button><div class="list">${P.map(p=>{const n=D.assigned.filter(a=>a.pid===p.id).length; return `<button class="item" data-act="editprog" data-id="${p.id}"><div class="tx"><b>${esc(p.name)}</b><span>${Object.keys(p.days).length} days a week · ${p.weeks} weeks${n?' · '+n+' client'+(n>1?'s':''):''}</span></div><span class="chev">›</span></button>`;}).join('')}</div>`}`;}
-
+function vBuild(){const P=D.programs, T=coachTemplates();
+ const tabs=`<div class="seg" style="margin-bottom:12px"><button class="chip ${S.bTab==='workouts'?'on':''}" data-act="btab" data-v="workouts">Workouts · ${T.length}</button><button class="chip ${S.bTab==='programs'?'on':''}" data-act="btab" data-v="programs">Programs · ${P.length}</button></div>`;
+ if(S.bTab==='workouts') return `<div class="top" style="margin-bottom:10px"><div><h1>Build</h1><div class="sub">The full LMF builder: supersets, drop sets, warm-up and failure sets, circuits, Hyrox, cardio</div></div></div>${tabs}
+  <iframe class="lmfframe" src="../../?coach=1" title="LMF workout builder (coach library)" allow="screen-wake-lock"></iframe>`;
+ return `<div class="top"><div><h1>Build</h1><div class="sub">Programs: workouts from your library on set days</div></div></div>${tabs}
+ <button class="btn pri full" data-act="newprog" style="margin-bottom:12px" ${T.length?'':'disabled'}>+ New program</button>${T.length?'':'<p class="small muted">Build a workout first in the Workouts tab.</p>'}
+ <div class="list">${P.map(p=>{const n=D.assigned.filter(a=>a.pid===p.id).length, miss=Object.values(p.days).filter(id=>!tplById(id)).length; return `<button class="item" data-act="editprog" data-id="${p.id}"><div class="tx"><b>${esc(p.name)}</b><span>${Object.keys(p.days).length} days a week · ${p.weeks} weeks${n?' · '+n+' client'+(n>1?'s':''):''}${miss?' · '+miss+' missing workout'+(miss>1?'s':''):''}</span></div><span class="chev">›</span></button>`;}).join('')}</div>`;}
 function vWEdit(){const w=S.draft; const q=(S.exq||'').toLowerCase();
  const res=q.trim()?exSearch(q):[];
  return `<div class="top"><button class="back" data-act="nav" data-v="build" aria-label="Back to build">${I.back}</button><h2 style="flex:1">${w.id?'Edit workout':'New workout'}</h2></div>
@@ -446,7 +462,7 @@ function vPEdit(){const p=S.draft;
  <label class="f"><span>Program name</span><input class="in" id="pname" value="${esc(p.name)}" placeholder="e.g. 8-Week Strength"></label>
  <label class="f"><span>Length</span><div class="seg">${[2,4,6,8,10,12].map(n=>`<button type="button" class="chip goldon ${p.weeks===n?'on':''}" data-act="pweeks" data-v="${n}">${n} weeks</button>`).join('')}</div></label>
  <div class="sec"><h3>Weekly plan</h3><span>pick a workout for each training day</span></div>
- <div class="card days">${[1,2,3,4,5,6,0].map(d=>`<label class="dayrow"><b>${DOW[d].slice(0,3)}</b><select class="in" data-pday="${d}"><option value="">Rest</option>${D.workouts.map(w=>`<option value="${w.id}" ${p.days[d]===w.id?'selected':''}>${esc(w.name)}</option>`).join('')}</select></label>`).join('')}</div>
+ <div class="card days">${[1,2,3,4,5,6,0].map(d=>`<label class="dayrow"><b>${DOW[d].slice(0,3)}</b><select class="in" data-pday="${d}"><option value="">Rest</option>${coachTemplates().map(w=>`<option value="${w.id}" ${p.days[d]===w.id?'selected':''}>${esc(w.name)} · ${esc(tplDesc(w))}</option>`).join('')}${p.days[d]&&!tplById(p.days[d])?`<option value="${p.days[d]}" selected>Missing workout</option>`:''}</select></label>`).join('')}</div>
  <div class="row" style="margin-top:14px"><button class="btn pri" data-act="saveprog" style="flex:1">Save program</button>${p.id?`<button class="btn" data-act="assign" data-pid="${p.id}">Assign</button><button class="btn dng" data-act="delprog">Delete</button>`:''}</div>`;}
 
 function vInbox(){const L=D.clients.map(c=>{const m=msgsOf(c.id); return {c,last:m[m.length-1],u:unreadOf(c.id)};}).sort((a,b)=>((b.last&&b.last.t)||0)-((a.last&&a.last.t)||0));
@@ -485,7 +501,7 @@ function render(soft){
  if(!D){ $app.innerHTML=vAuth(); return; }
  syncMeFromLink();
  if(soft&&S.view==='thread'){const t=document.getElementById('thread'); if(t){const html=vThread(); const tmp=document.createElement('div'); tmp.innerHTML=html; const nt=tmp.querySelector('#thread'); t.innerHTML=nt.innerHTML; scrollThread(); updNav(); return;}}
- if(soft&&document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){updNav(); return;}
+ if(soft&&(S.view==='build'&&S.bTab==='workouts'||document.activeElement&&/^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(document.activeElement.tagName))){updNav(); return;}
  const V={today:vToday,clients:vClients,client:vClient,schedule:vSchedule,build:vBuild,wedit:vWEdit,pedit:vPEdit,inbox:vInbox,thread:vThread}[S.view]||vToday;
  const n=nav(); const body=V();
  $app.innerHTML=`<div class="shell">${n.side}<main class="main" id="main">${body}</main></div>${n.tabs}${sheetHtml()}`;
@@ -532,7 +548,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]'); 
   case 'saveprog': {readP(); const p=S.draft; if(!p.name.trim()){toast('Give the program a name'); break;} if(!Object.keys(p.days).length){toast('Pick a workout for at least one day'); break;}
    if(p.id){const i=D.programs.findIndex(x=>x.id===p.id); D.programs[i]=p;} else {p.id=uid('p'); D.programs.push(p);} save(); toast('Program saved'); go('build',{bTab:'programs'}); break;}
   case 'delprog': {D.programs=D.programs.filter(p=>p.id!==S.draft.id); D.assigned=D.assigned.filter(a=>a.pid!==S.draft.id); save(); toast('Program deleted'); go('build'); break;}
-  case 'signout': if(confirm('Reset the demo? This clears the sample clients on this device.')){localStorage.removeItem(KEY); const L=getLink(); if(L){L.coach=null; setLink(L);} localStorage.removeItem(LINK); D=null; S.view='today'; render();} break;
+  case 'signout': if(confirm('Reset the demo? This clears the sample clients on this device.')){localStorage.removeItem(KEY); const L=getLink(); if(L){L.coach=null; setLink(L);} localStorage.removeItem(LINK); localStorage.removeItem(LIBK); localStorage.removeItem(SEEDK); D=null; S.view='today'; render();} break;
  }});
 function readW(){const n=document.getElementById('wname'); if(n) S.draft.name=n.value; document.querySelectorAll('[data-ex]').forEach(i=>{const e=S.draft.ex[+i.dataset.ex]; if(e) e[i.dataset.k]=i.value===''?0:+i.value;});}
 function readP(){const n=document.getElementById('pname'); if(n) S.draft.name=n.value; document.querySelectorAll('[data-pday]').forEach(s=>{if(s.value) S.draft.days[s.dataset.pday]=s.value; else delete S.draft.days[s.dataset.pday];});}
@@ -555,12 +571,13 @@ document.addEventListener('submit',ev=>{const f=ev.target; const k=f.dataset.for
   if(s.id){const i=D.sessions.findIndex(x=>x.id===s.id); const old=D.sessions[i]; D.sessions[i]=rec; if(old.cid==='me'||rec.cid==='me') pushMeToLink();} else D.sessions.push(rec);
   save(); if(rec.cid==='me') pushMeToLink(); S.sheet=null; S.day=sod(start); render(); toast(clash?'Booked · overlaps another session':'Session booked for '+fmtDay(start)+' '+fmtTime(start)); return;}
  if(k==='assign'){const p=D.programs.find(x=>x.id===v.pid), [y,m,d]=v.start.split('-').map(Number); const a={id:uid('a'),cid:v.cid,pid:v.pid,start:new Date(y,m-1,d).getTime(),sent:Date.now()}; D.assigned.push(a); save();
-  if(v.cid==='me'){const L=getLink()||{v:1,msgs:[],sessions:[],programs:[],readC:0}; L.coach={name:D.trainer.name,biz:D.trainer.biz}; L.programs=(L.programs||[]).concat({id:uid('lp'),aid:a.id,name:p.name,weeks:p.weeks,start:a.start,sent:a.sent,plan:planJSON(p),added:false}); L.msgs=(L.msgs||[]).concat({id:uid('m'),from:'coach',text:'I\'ve sent you a new program: '+p.name+'. Open My coach in LMF to add it to your schedule.',t:Date.now()}); setLink(L);}
+  if(v.cid==='me'){const L=getLink()||{v:1,msgs:[],sessions:[],programs:[],readC:0}; L.coach={name:D.trainer.name,biz:D.trainer.biz}; const ci=coachItems(), tids=[...new Set(Object.values(p.days))], templates=tids.map(id=>ci[id]).filter(Boolean), names=new Set(templates.flatMap(t=>(t.exercises||[]).map(e=>e.name))), lib=((ci.cfg&&ci.cfg.lib)||[]).filter(e=>names.has(e.name)&&!e.src);
+  L.programs=(L.programs||[]).concat({id:uid('lp'),aid:a.id,name:p.name,weeks:p.weeks,start:a.start,sent:a.sent,templates,days:p.days,lib,added:false}); L.msgs=(L.msgs||[]).concat({id:uid('m'),from:'coach',text:'I\'ve sent you a new program: '+p.name+'. Open My coach in LMF to add it to your schedule.',t:Date.now()}); setLink(L);}
   S.sheet=null; const c=client(v.cid); toast(p.name+' sent to '+(c.local?'LMF on this device':c.name.split(' ')[0])); if(S.view==='client') {S.tab='program';} render(); return;}
 });
 /* live updates from LMF (other tab) */
 let _lmfN=lmfSessions().length;
-window.addEventListener('storage',e=>{if(!D) return; if(e.key===LINK||e.key===LMF_ITEMS){render(true); if(e.key===LINK){const L=getLink(); const m=L&&L.msgs&&L.msgs[L.msgs.length-1]; if(m&&m.from==='client'&&Date.now()-m.t<5000&&!(S.view==='thread'&&S.cid==='me')) toast('New message from your LMF client');} if(e.key===LMF_ITEMS){const n=lmfSessions().length; if(n>_lmfN) toast('Workout logged in LMF'); _lmfN=n;}}});
+window.addEventListener('storage',e=>{if(!D) return; if(e.key===LIBK&&!(S.view==='build'&&S.bTab==='workouts')) render(true); if(e.key===LINK||e.key===LMF_ITEMS){render(true); if(e.key===LINK){const L=getLink(); const m=L&&L.msgs&&L.msgs[L.msgs.length-1]; if(m&&m.from==='client'&&Date.now()-m.t<5000&&!(S.view==='thread'&&S.cid==='me')) toast('New message from your LMF client');} if(e.key===LMF_ITEMS){const n=lmfSessions().length; if(n>_lmfN) toast('Workout logged in LMF'); _lmfN=n;}}});
 
 
 /* Tapping a number box selects what's in it, so typing replaces the old value.
@@ -570,7 +587,7 @@ window.addEventListener('storage',e=>{if(!D) return; if(e.key===LINK||e.key===LM
  document.addEventListener('focusin',e=>{const t=e.target; if(!t.matches||!t.matches(NUM)) return; t._fresh=true; sel(t); setTimeout(()=>sel(t),0); setTimeout(()=>{if(document.activeElement===t) sel(t);},120); setTimeout(()=>{t._fresh=false;},600);});
  ['mouseup','touchend','click'].forEach(k=>document.addEventListener(k,e=>{const t=e.target; if(t&&t._fresh&&t.matches&&t.matches(NUM)){if(k==='mouseup') e.preventDefault(); setTimeout(()=>sel(t),0); if(k==='click') t._fresh=false;}},true));
 })();
-load(); if(D) pushMeToLink(); render();
+load(); if(D){pushMeToLink(); if(D.workouts&&D.workouts.length&&!coachTemplates().length){try{localStorage.setItem(SEEDK,JSON.stringify(seedOf(D.workouts)));}catch(e){} warmLibrary();} delete D.workouts; save();} render();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script>
 </body>

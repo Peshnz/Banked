@@ -162,6 +162,9 @@ details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12p
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:14px}
 .chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+html.coachmode [data-act=start],html.coachmode [data-act=schedtpl],html.coachmode [data-act=resume],html.coachmode [data-act=replacestart],html.coachmode [data-act=freestyle],html.coachmode [data-act=popstart],html.coachmode .llv,html.coachmode .gear{display:none!important}
+.coachlib{border-color:var(--gold)}
+
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .coachbtn{border-color:var(--gold)}.cav{width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--accent-fg);display:grid;place-items:center;font-family:var(--display);font-size:15px;flex:none}.cav.lg{width:56px;height:56px;font-size:20px}
 .cun{margin-left:auto;min-width:24px;height:24px;border-radius:12px;background:var(--gold);color:var(--accent-fg);font-weight:700;font-size:13px;display:grid;place-items:center;padding:0 7px;flex:none}
@@ -796,6 +799,9 @@ function eff(e,x,bw){if(!isBW(e)) return +val(x,'kg')||0;
  return Math.max(0,Math.round((base+add-ast)*10)/10);}
 const loadHead=e=>!isBW(e)?WU():((e.bwMode||'add')==='band'?'Band':'+'+WU());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Coach library mode: LMF opened as ?coach=1 (inside LMF Coach) keeps the trainer's workouts in their own store */
+const COACH=/[?&]coach=1\b/.test(location.search), IKEY=COACH?'lmfcoach.items':'ironlog.items', AKEY=COACH?'lmfcoach.active':'ironlog.active';
+if(COACH) document.documentElement.classList.add('coachmode');
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const fmtRest=s=>s<60?s+'s':(s%60?Math.floor(s/60)+'m '+s%60+'s':s/60+' min');
@@ -817,7 +823,7 @@ function muscleOf(name){for(const m in LIB) if(LIB[m].includes(name)) return m; 
 const store={mode:'loading',items:{},col:null,
  async init(){
   try{
-   if(window.claude&&window.claude.use){
+   if(!COACH&&window.claude&&window.claude.use){
     const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
     const id=db&&user?await user.id():null;
     let canW=null; try{canW=user&&user.can?await user.can('data.write'):null;}catch(e){}
@@ -830,11 +836,11 @@ const store={mode:'loading',items:{},col:null,
     }
    }
   }catch(e){}
-  try{this.items=JSON.parse(localStorage.getItem('ironlog.items')||'{}');}catch(e){this.items={};}
+  try{this.items=JSON.parse(localStorage.getItem(IKEY)||'{}');}catch(e){this.items={};}
   this.mode='local';
  },
- _local(){try{localStorage.setItem('ironlog.items',JSON.stringify(this.items));}catch(e){}},
- toLocal(){let loc={}; try{loc=JSON.parse(localStorage.getItem('ironlog.items')||'{}');}catch(e){} this.items={...loc,...this.items}; this.mode='local'; this.viewOnly=true; this.col=null; this._local();},
+ _local(){try{localStorage.setItem(IKEY,JSON.stringify(this.items));}catch(e){}},
+ toLocal(){let loc={}; try{loc=JSON.parse(localStorage.getItem(IKEY)||'{}');}catch(e){} this.items={...loc,...this.items}; this.mode='local'; this.viewOnly=true; this.col=null; this._local();},
  async put(obj){this.items[obj.id]=obj;
   if(this.mode==='cloud'){try{await this.col.doc(obj.id).set(clone(obj));}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='not_granted'||e.code==='permission_denied')){this.toLocal(); toast('Saving on this device only');} else toast('Could not save. Check your connection and try again.');}}
   else this._local();},
@@ -846,10 +852,10 @@ const store={mode:'loading',items:{},col:null,
 
 /* ---------- App state ---------- */
 const S={view:'home',stack:[],draft:null,session:null,histId:null,confirm:null,pick:{q:'',m:'All'},rest:null,open:new Set(),expandAll:false,lastCur:null};
-try{const a=localStorage.getItem('ironlog.active'); if(a) S.session=JSON.parse(a);}catch(e){}
-try{const z=S.session; if(z&&Date.now()-z.started>12*3600e3&&!(z.exercises||[]).some(e=>e.sets.some(x=>x.done))&&!(z.hy&&z.hy.t0)&&!(z.circuit&&z.circuit.t0)){S.session=null; localStorage.removeItem('ironlog.active');}}catch(e){}
+try{const a=localStorage.getItem(AKEY); if(a) S.session=JSON.parse(a);}catch(e){}
+try{const z=S.session; if(z&&Date.now()-z.started>12*3600e3&&!(z.exercises||[]).some(e=>e.sets.some(x=>x.done))&&!(z.hy&&z.hy.t0)&&!(z.circuit&&z.circuit.t0)){S.session=null; localStorage.removeItem(AKEY);}}catch(e){}
 try{const y=localStorage.getItem('banked.ypend'); if(y) S.ypend=JSON.parse(y);}catch(e){}
-function saveActive(){try{S.session?localStorage.setItem('ironlog.active',JSON.stringify(S.session)):localStorage.removeItem('ironlog.active');}catch(e){}}
+function saveActive(){try{S.session?localStorage.setItem(AKEY,JSON.stringify(S.session)):localStorage.removeItem(AKEY);}catch(e){}}
 
 function go(v,push=true){if(push) S.stack.push(S.view); S.view=v; S.confirm=null; S.setMenu=null; S.gedit=null; render(); window.scrollTo(0,0); if(v==='log') setTimeout(scrollToCurrent,80);}
 function back(){S.view=S.stack.pop()||'home'; S.confirm=null; render(); window.scrollTo(0,0);}
@@ -977,9 +983,11 @@ const coachUnread=L=>(L.msgs||[]).filter(m=>m.from==='coach'&&m.t>(L.readC||0)).
 const coachNext=L=>(L.sessions||[]).filter(x=>!x.cancelled&&x.start+x.dur*6e4>Date.now()).sort((a,b)=>a.start-b.start);
 const cDay=t=>{const d=new Date(t); d.setHours(0,0,0,0); const n=new Date(); n.setHours(0,0,0,0); const k=(d-n)/864e5; return k===0?'Today':k===1?'Tomorrow':new Date(t).toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short'});};
 const cTime=t=>new Date(t).toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit'});
-function coachHomeCard(){const L=coachLink(); if(!L) return ''; const u=coachUnread(L), nx=coachNext(L)[0], np=(L.programs||[]).filter(p=>!p.added).length;
+function coachHomeCard(){if(COACH) return ''; const L=coachLink(); if(!L) return ''; const u=coachUnread(L), nx=coachNext(L)[0], np=(L.programs||[]).filter(p=>!p.added).length;
  const sub=[u?u+' new message'+(u>1?'s':''):'', np?np+' new program'+(np>1?'s':''):'', nx?'Next session '+cDay(nx.start)+' '+cTime(nx.start):''].filter(Boolean).join(' · ')||'Messages, sessions and programs from your coach';
  return `<div class="menu"><button class="mbtn coachbtn" data-act="nav" data-v="coach"><span class="cav" aria-hidden="true">${esc((L.coach.name||'C').split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</span><div class="txt"><b>My coach · ${esc(L.coach.name)}</b><span>${esc(sub)}</span></div>${u?`<span class="cun" aria-label="${u} unread">${u}</span>`:''}</button></div>`;}
+const CDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function coachProgDesc(x){const D=Object.entries(x.days).sort((a,b)=>((+a[0]+6)%7)-((+b[0]+6)%7)); const n=id=>(x.templates.find(t=>t.id===id)||{}).name||'Workout'; return `${D.length} workout${D.length===1?'':'s'} a week · ${x.weeks} weeks · ${esc(D.map(([d,id])=>CDN[d]+' '+n(id)).join(', '))}`;}
 function coachThread(L){let last=''; return (L.msgs||[]).map(m=>{const d=cDay(m.t), sep=d!==last?`<div class="cdl">${d}</div>`:''; last=d; return sep+`<div class="cmsg ${m.from==='client'?'me':''}">${esc(m.text)}<small>${cTime(m.t)}</small></div>`;}).join('')||'<div class="cdl">No messages yet</div>';}
 function vCoach(){const L=coachLink(); if(!L) return bar('My coach')+`<div class="card"><h4>No coach linked</h4><div class="meta">When a personal trainer adds you in LMF Coach, they appear here.</div></div>`;
  L.readC=Date.now(); setCoachLink(L);
@@ -988,12 +996,18 @@ function vCoach(){const L=coachLink(); if(!L) return bar('My coach')+`<div class
  <div class="sec"><h3>Sessions</h3><span>${nx.length} booked</span></div>
  ${nx.length?nx.map(x=>`<div class="card csess"><div class="ct"><b>${cDay(x.start)}</b><span>${cTime(x.start)} · ${x.dur} min</span></div><div class="cb"><b>${esc(x.type)}</b><span>${esc([x.loc,x.note].filter(Boolean).join(' · '))}</span></div></div>`).join(''):'<div class="card"><div class="meta" style="margin:0">Nothing booked. Your coach books sessions from their app.</div></div>'}
  <div class="sec"><h3>Programs</h3><span>from your coach</span></div>
- ${P.length?P.map(x=>`<div class="card"><h4 style="margin:0 0 4px">${esc(x.name)}</h4><div class="meta" style="margin:0 0 10px">${x.plan.workouts.length} workout${x.plan.workouts.length===1?'':'s'} a week · ${x.weeks} weeks · ${esc(x.plan.workouts.map(w=>w.day.slice(0,3)+' '+w.name).join(', '))}</div>${x.added?'<span class="tag on">Added to your schedule</span>':`<button class="btn ok sm" data-act="coachprog" data-id="${x.id}">Add to my schedule</button>`}</div>`).join(''):'<div class="card"><div class="meta" style="margin:0">No programs yet.</div></div>'}
+ ${P.length?P.map(x=>`<div class="card"><h4 style="margin:0 0 4px">${esc(x.name)}</h4><div class="meta" style="margin:0 0 10px">${x.templates?coachProgDesc(x):`${x.plan.workouts.length} workout${x.plan.workouts.length===1?'':'s'} a week · ${x.weeks} weeks · ${esc(x.plan.workouts.map(w=>w.day.slice(0,3)+' '+w.name).join(', '))}`}</div>${x.added?'<span class="tag on">Added to your schedule</span>':`<button class="btn ok sm" data-act="coachprog" data-id="${x.id}">Add to my schedule</button>`}</div>`).join(''):'<div class="card"><div class="meta" style="margin:0">No programs yet.</div></div>'}
  <div class="sec"><h3>Messages</h3></div>
  <div class="cthread" id="cthread" aria-live="polite">${coachThread(L)}</div>
  <div class="ccompose"><label class="sr" for="cmsgin">Message your coach</label><textarea id="cmsgin" class="t" rows="1" placeholder="Message ${esc(L.coach.name.split(' ')[0])}…"></textarea><button class="btn pri" data-act="coachsend" aria-label="Send">Send</button></div>`;}
 document.addEventListener('keydown',e=>{if(e.target.id==='cmsgin'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault(); const b=document.querySelector('[data-act=coachsend]'); if(b) b.click();}});
 window.addEventListener('storage',e=>{if(e.key!=='lmf.coach') return; if(S.view==='coach'){const t=document.getElementById('cthread'), L=coachLink(); if(t&&L&&document.activeElement&&document.activeElement.id==='cmsgin'){t.innerHTML=coachThread(L); L.readC=Date.now(); setCoachLink(L); return;}} if(S.view==='coach'||S.view==='home'){const y=window.scrollY; render(); window.scrollTo(0,y);} const L=coachLink(); const m=L&&L.msgs&&L.msgs[L.msgs.length-1]; if(m&&m.from==='coach'&&Date.now()-m.t<5000&&S.view!=='coach') toast('New message from '+L.coach.name.split(' ')[0]);});
+
+/* Coach library: LMF Coach leaves its sample workouts (AI-plan format, with ids) in 'lmfcoach.seed'; build them here so they're real LMF workouts */
+async function coachSeed(){if(!COACH) return; let sd=null; try{sd=JSON.parse(localStorage.getItem('lmfcoach.seed')||'null');}catch(e){} if(!sd) return; localStorage.removeItem('lmfcoach.seed');
+ if(store.list('template').length) return; let r; try{r=parseImport(JSON.stringify(sd));}catch(e){return;}
+ const have=new Set(lib().map(x=>x.name)), add=r.newEx.filter(x=>!have.has(x.name)); if(add.length) await saveCfg({lib:[...lib(),...add]});
+ const now=Date.now(); for(const [i,w] of r.workouts.entries()) await store.put({id:(sd.workouts[i]&&sd.workouts[i].id)||uid('w_'),kind:'template',type:w.type||'weights',...(w.circuit?{circuit:w.circuit}:{}),...(w.hyrox?{hyrox:w.hyrox}:{}),name:w.name,notes:w.notes||'',created:now+i,updated:now-i,exercises:w.exercises});}
 
 /* ---------- Programs: workouts imported together share a program name ---------- */
 function progAll(){const m={}; store.list('template').forEach(t=>{if(t.program) (m[t.program]=m[t.program]||[]).push(t);}); return m;}
@@ -1049,18 +1063,19 @@ function vHome(){
  const resume=S.session?`<button class="mbtn" data-act="resume" style="border-color:var(--cur)">${bsym('play')}<div class="txt"><b>Resume workout</b><span>${esc(S.session.name)} · started ${new Date(S.session.started).toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit'})}</span></div></button>`:'';
  return `<div class="hero"><div class="hrow" style="align-items:center"><div class="date">${esc(today)}</div><button class="gear" data-act="nav" data-v="settings" aria-label="Settings">${ICON.gear}</button></div><div class="logo" role="img" aria-label="LMF: Lift, Move, Flow"><div class="lmf"><div><svg viewBox="0 0 40 24"><path d="M9 12H31" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect fill="currentColor" x="4" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="32" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="9.5" y="7" width="3" height="10" rx="1.2"/><rect fill="currentColor" x="27.5" y="7" width="3" height="10" rx="1.2"/></svg><span>L</span></div><i></i><div><svg viewBox="0 0 40 24"><path d="M2 8H21M6 16H23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><circle fill="currentColor" cx="31" cy="12" r="6.5"/></svg><span>M</span></div><i></i><div><svg viewBox="0 0 40 24"><path d="M3 16C9 3 14 3 20 12C26 21 31 21 37 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>F</span></div></div></div><p>${store.mode==='loading'?'Loading your workouts…':'<span class="slogan">Lift<i></i>Move<i></i>Flow</span>'}</p></div>
  ${S.session?`<div class="menu">${resume}</div>`:''}
+ ${COACH?`<div class="card coachlib"><h4 style="margin:0 0 4px">Coach library</h4><div class="meta" style="margin:0">Build workouts here with every LMF feature: supersets, drop sets, warm-up and failure sets, circuits, Hyrox, cardio and more. Then add them to programs in the Programs tab and send them to clients.</div></div>`:''}
  ${coachHomeCard()}
- ${schedSection()}
+ ${COACH?'':schedSection()}
  <div class="pillars">${PILLARS.map(p=>`<button class="pill" data-act="pillar" data-p="${p.k}"><span class="psym">${pillSym(p.k)}</span><b>${p.n}</b><span class="pd">${esc(p.d)}</span><small>${esc(pillSub(p))}</small></button>`).join('')}</div>
- <div class="menu"><button class="mbtn" data-act="nav" data-v="history">${bsym('log')}<div class="txt"><b>Logged Workouts</b><span>${s.length?s.length+' logged session'+(s.length>1?'s':''):'Every finished session lands here'}</span></div></button>
- </div>
- ${showOn('muscle')?muscleCard('mloadh'):''}
+ ${COACH?'':`<div class="menu"><button class="mbtn" data-act="nav" data-v="history">${bsym('log')}<div class="txt"><b>Logged Workouts</b><span>${s.length?s.length+' logged session'+(s.length>1?'s':''):'Every finished session lands here'}</span></div></button>
+ </div>`}
+ ${!COACH&&showOn('muscle')?muscleCard('mloadh'):''}
 
- ${showOn('week')?weekCard():''}
- ${showOn('stats')?`<div class="stats"><div><b>${thisWeek}</b><span>Last 7 days</span></div><div><b>${fmtVol(vol,true)}</b><span>Volume</span></div><div><b>${s.length}</b><span>All time</span></div></div>`:''}
- <div id="schedbox" style="margin-top:18px">${S.schedForm?schedForm():`<button class="btn dash" data-act="nav" data-v="cal">${dsym('cal')}Workout Schedule</button><button class="btn dash" data-act="schedopen" style="margin-top:10px">${dsym('cal')}Schedule a workout</button>`}</div>
+ ${!COACH&&showOn('week')?weekCard():''}
+ ${!COACH&&showOn('stats')?`<div class="stats"><div><b>${thisWeek}</b><span>Last 7 days</span></div><div><b>${fmtVol(vol,true)}</b><span>Volume</span></div><div><b>${s.length}</b><span>All time</span></div></div>`:''}
+ ${COACH?'':`<div id="schedbox" style="margin-top:18px">${S.schedForm?schedForm():`<button class="btn dash" data-act="nav" data-v="cal">${dsym('cal')}Workout Schedule</button><button class="btn dash" data-act="schedopen" style="margin-top:10px">${dsym('cal')}Schedule a workout</button>`}</div>`}
  ${showOn('ai')?`<button class="btn dash" data-act="nav" data-v="import" style="margin-top:10px">${dsym('free')}Import a plan from AI</button>`:''}
- <button class="btn dash" data-act="onbopen" style="margin-top:10px">${dsym('lift')}New to training? Get a starter plan</button>`;
+ ${COACH?'':`<button class="btn dash" data-act="onbopen" style="margin-top:10px">${dsym('lift')}New to training? Get a starter plan</button>`}`;
 }
 
 function vCreate(){
@@ -2386,7 +2401,12 @@ document.addEventListener('click',async ev=>{
  switch(a){
   case 'back': back(); break;
   case 'coachsend': {const ta=document.getElementById('cmsgin'), t=(ta&&ta.value||'').trim(); if(!t) break; const L=coachLink(); if(!L) break; L.msgs=(L.msgs||[]).concat({id:uid('m'),from:'client',text:t,t:Date.now()}); L.readC=Date.now(); setCoachLink(L); ta.value=''; document.getElementById('cthread').innerHTML=coachThread(L); ta.focus(); window.scrollTo(0,document.body.scrollHeight); break;}
-  case 'coachprog': {const L=coachLink(); const x=L&&(L.programs||[]).find(p=>p.id===b.dataset.id); if(!x) break; x.added=true; setCoachLink(L); S.imp={text:JSON.stringify(x.plan),res:null,err:'',name:x.name}; S.stack=['home','coach']; await impCommit(); break;}
+  case 'coachprog': {const L=coachLink(); const x=L&&(L.programs||[]).find(p=>p.id===b.dataset.id); if(!x) break; x.added=true; setCoachLink(L);
+   if(x.templates){const pname=uniqProg(x.name), now=Date.now(), byId={}; x.templates.forEach(t=>byId[t.id]=t);
+    const have=new Set(lib().map(e=>e.name)), add=(x.lib||[]).filter(e=>!have.has(e.name)); if(add.length) await saveCfg({lib:[...lib(),...add]});
+    let i=0; for(const [d,tid] of Object.entries(x.days)){const t=byId[tid]; if(!t) continue; const c=clone(t); delete c._rev; await store.put({...c,id:uid('w_'),kind:'template',program:pname,day:+d,week:0,imported:true,coach:L.coach.name,created:now+i,updated:now-i}); i++;}
+    S.ps={prog:pname}; S.stack=['home','coach']; S.view='progsched'; render(); window.scrollTo(0,0); toast('Added '+i+' workouts from '+L.coach.name.split(' ')[0]+'. Now pick when it starts.'); break;}
+   S.imp={text:JSON.stringify(x.plan),res:null,err:'',name:x.name}; S.stack=['home','coach']; await impCommit(); break;}
   case 'onbopen': S.onb={step:1,days:3,cardio:true}; go('start'); break;
   case 'onb1': if(b.dataset.v==='exp'){S.onb.step='exp'; await saveCfg({onb:1});} else S.onb.step=2; render(); window.scrollTo(0,0); break;
   case 'onbskip': await saveCfg({onb:1}); S.onb=null; S.stack=[]; S.view='home'; render(); break;
@@ -2687,19 +2707,19 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 })();
 
 render();
-store.init().then(()=>{const c=cfg(); if(!c.onb&&S.view==='home'&&!store.list('template').length&&!store.list('session').length){S.onb={step:1,days:3,cardio:true}; S.view='start';} render();});
+store.init().then(async()=>{await coachSeed(); const c=cfg(); if(!COACH&&!c.onb&&S.view==='home'&&!store.list('template').length&&!store.list('session').length){S.onb={step:1,days:3,cardio:true}; S.view='start';} render();});
 })();
 </script>
 
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.12.052659';
+ var APP_VERSION='2026.12.12.054231';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
  navigator.serviceWorker.register('sw.js').catch(function(){});
- function busy(){try{return !!localStorage.getItem('ironlog.active');}catch(e){return false;}}
+ function busy(){try{return !!localStorage.getItem(AKEY);}catch(e){return false;}}
  function bar(v){if(document.getElementById('updbar')) return; var b=document.createElement('button'); b.id='updbar'; b.type='button';
   b.textContent='LMF has updated. Tap to refresh (your data stays)'; b.onclick=function(){try{sessionStorage.setItem('banked.reloadFor',v);}catch(e){} location.reload();}; document.body.appendChild(b);}
  var checking=false;
