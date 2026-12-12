@@ -135,6 +135,23 @@ textarea.in{min-height:90px;resize:vertical}
 .sess .bd{flex:1;border-left:3px solid var(--gold);padding-left:12px;text-align:left}.sess .bd b,.sess .bd span{display:block}
 .sess.cx .bd{border-color:var(--line);opacity:.55;text-decoration:line-through}
 
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.mh{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:2px 0}
+.mc{min-height:62px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;display:flex;flex-direction:column;gap:2px;text-align:left;overflow:hidden;min-width:0}
+.mc.out{background:none;border-color:transparent}
+.mc b{font-family:var(--display);font-size:14px}
+.mc.today b{color:var(--cur)}.mc.sel{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.mcs{display:block;height:5px;border-radius:3px;margin-top:2px}.mcs em{display:none}
+@media (min-width:700px){.mcs{height:auto;background:none!important;border-left:3px solid;border-radius:0;padding-left:4px;font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mcs em{display:inline;font-style:normal;color:var(--fg)}}
+.mcm{font-size:10px;color:var(--muted)}
+@media (min-width:700px){.mc{min-height:104px;padding:6px}}
+.yr{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:640px){.yr{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1000px){.yr{grid-template-columns:repeat(4,1fr)}}
+.ym{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:left}
+.ymh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.ymh b{font-family:var(--display);text-transform:uppercase;letter-spacing:.06em}.ymh span{font-family:var(--mono);font-size:12px;color:var(--gold)}
+.ymg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.ymg i{aspect-ratio:1;border-radius:3px;background:var(--surface-2)}.ymg i:empty:first-child{}
+.ymg i.pad{background:none}.ymg i.td{outline:1.5px solid var(--cur)}
 /* builder */
 .exr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--bg)}
 .exr .h{display:flex;align-items:center;gap:8px}
@@ -302,7 +319,7 @@ const lastLog=cid=>logsOf(cid)[0];
 function attention(){return D.clients.filter(c=>{const l=lastLog(c.id); return !c.local&&(!l||l.t<Date.now()-7*DAY);});}
 
 /* ---------- UI state ---------- */
-const S={view:'today',cid:null,tab:'overview',sheet:null,wid:null,pid:null,day:sod(Date.now()),q:'',bTab:'workouts'};
+const S={calMode:'week',view:'today',cid:null,tab:'overview',sheet:null,wid:null,pid:null,day:sod(Date.now()),q:'',bTab:'workouts'};
 function go(v,extra){Object.assign(S,{view:v},extra||{}); render(); window.scrollTo(0,0);}
 function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove()); const el=document.createElement('div'); el.className='toast'; el.setAttribute('role','status'); el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),2200);}
 const client=id=>D.clients.find(c=>c.id===id);
@@ -374,14 +391,30 @@ function vClient(){const c=client(S.cid); if(!c) return go('clients'),''; const 
  <div class="grid2" style="margin-bottom:14px"><button class="btn" data-act="thread" data-id="${c.id}">Message${u?` <span class="unread">${u}</span>`:''}</button><button class="btn" data-act="newsess" data-cid="${c.id}">Book session</button></div>
  <div class="seg" role="tablist" style="margin-bottom:14px">${tabs.map(([k,l])=>`<button class="chip ${S.tab===k?'on':''}" role="tab" aria-selected="${S.tab===k}" data-act="ctab" data-v="${k}">${l}</button>`).join('')}</div>${body}`;}
 
-function vSchedule(){const t0=sod(Date.now()); const start=S.day-((new Date(S.day).getDay()+6)%7)*DAY; const days=[...Array(7)].map((_,i)=>start+i*DAY);
- const dayS=D.sessions.filter(s=>s.start>=S.day&&s.start<S.day+DAY).sort((a,b)=>a.start-b.start);
- return `<div class="top"><div><h1>Schedule</h1><div class="sub">${new Date(start).toLocaleDateString('en-NZ',{day:'numeric',month:'short'})} – ${new Date(start+6*DAY).toLocaleDateString('en-NZ',{day:'numeric',month:'short'})}</div></div><div class="row"><button class="ib" data-act="wk" data-v="-1" aria-label="Previous week">${I.back}</button><button class="ib" data-act="wk" data-v="1" aria-label="Next week" style="transform:scaleX(-1)">${I.back}</button></div></div>
- <div class="week">${days.map(d=>{const has=D.sessions.some(s=>!s.cancelled&&s.start>=d&&s.start<d+DAY); return `<button class="wd ${d===S.day?'sel':''} ${d===t0?'today':''}" data-act="day" data-v="${d}" aria-label="${new Date(d).toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long'})}${has?', has sessions':''}"><small>${new Date(d).toLocaleDateString('en-NZ',{weekday:'short'})}</small><b>${new Date(d).getDate()}</b><i class="${has?'on':''}"></i></button>`;}).join('')}</div>
- <div class="sec" style="margin-top:6px"><h3>${fmtDay(S.day)}</h3><span>${dayS.filter(s=>!s.cancelled).length} session${dayS.length===1?'':'s'}</span></div>
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const sessOn=d=>D.sessions.filter(s=>!s.cancelled&&s.start>=d&&s.start<d+DAY).sort((a,b)=>a.start-b.start);
+const ymd=(y,m,d)=>new Date(y,m,d).getTime();
+function calModes(){return `<div class="seg" role="group" aria-label="Calendar view" style="margin-bottom:14px">${[['week','Week'],['month','Month'],['year','Year']].map(([k,l])=>`<button class="chip ${S.calMode===k?'on':''}" data-act="calmode" data-v="${k}" aria-pressed="${S.calMode===k}">${l}</button>`).join('')}</div>`;}
+function dayList(){const dayS=D.sessions.filter(s=>s.start>=S.day&&s.start<S.day+DAY).sort((a,b)=>a.start-b.start);
+ return `<div class="sec" style="margin-top:6px"><h3>${fmtDay(S.day)}</h3><span>${dayS.filter(s=>!s.cancelled).length} session${dayS.filter(s=>!s.cancelled).length===1?'':'s'}</span></div>
  ${dayS.length?`<div class="list">${dayS.map(s=>sessRow(s)).join('')}</div>`:'<div class="empty">Nothing booked.</div>'}
  <button class="btn pri full" data-act="newsess" data-day="${S.day}" style="margin-top:12px">+ Book a session</button>`;}
-
+function vSchedule(){const t0=sod(Date.now()), sd=new Date(S.day), mode=S.calMode||'week';
+ const navBtns=lbl=>`<div class="row"><button class="ib" data-act="calprev" aria-label="Previous ${lbl}">${I.back}</button><button class="ib" data-act="caltoday" aria-label="Go to today" style="width:auto;padding:0 10px;font-size:12px;letter-spacing:.06em;text-transform:uppercase">Today</button><button class="ib" data-act="calnext" aria-label="Next ${lbl}" style="transform:scaleX(-1)">${I.back}</button></div>`;
+ if(mode==='year'){const y=sd.getFullYear(); const per=MON.map((_,m)=>D.sessions.filter(s=>!s.cancelled&&new Date(s.start).getFullYear()===y&&new Date(s.start).getMonth()===m).length); const mx=Math.max(1,...per.map((_,m)=>{let b=0; const n=new Date(y,m+1,0).getDate(); for(let d=1;d<=n;d++) b=Math.max(b,sessOn(ymd(y,m,d)).length); return b;}));
+  return `<div class="top"><div><h1>Schedule</h1><div class="sub">${y} · ${per.reduce((a,b)=>a+b,0)} sessions</div></div>${navBtns('year')}</div>${calModes()}
+  <div class="yr">${MON.map((mn,m)=>{const first=(new Date(y,m,1).getDay()+6)%7, n=new Date(y,m+1,0).getDate();
+   return `<button class="ym" data-act="pickmonth" data-v="${ymd(y,m,1)}" aria-label="${mn} ${y}, ${per[m]} sessions"><div class="ymh"><b>${mn.slice(0,3)}</b><span>${per[m]||''}</span></div><div class="ymg">${Array(first).fill('<i class="pad"></i>').join('')}${[...Array(n)].map((_,k)=>{const d=ymd(y,m,k+1), c=sessOn(d).length; return `<i class="${d===t0?'td':''}" style="${c?`background:rgba(211,170,86,${.25+.75*c/mx})`:''}"></i>`;}).join('')}</div></button>`;}).join('')}</div>
+  <p class="small muted" style="margin-top:12px">Darker gold means more sessions that day. Tap a month to open it.</p>`;}
+ if(mode==='month'){const y=sd.getFullYear(), m=sd.getMonth(), first=(new Date(y,m,1).getDay()+6)%7, n=new Date(y,m+1,0).getDate(); const tot=D.sessions.filter(s=>!s.cancelled&&new Date(s.start).getFullYear()===y&&new Date(s.start).getMonth()===m).length;
+  const cells=[]; for(let k=0;k<first;k++) cells.push('<div class="mc out"></div>');
+  for(let d=1;d<=n;d++){const t=ymd(y,m,d), L=sessOn(t); cells.push(`<button class="mc ${t===S.day?'sel':''} ${t===t0?'today':''}" data-act="day" data-v="${t}" aria-label="${new Date(t).toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long'})}, ${L.length} session${L.length===1?'':'s'}"><b>${d}</b>${L.slice(0,2).map(x=>{const c=client(x.cid)||{name:'?',color:'#888'}; return `<span class="mcs" style="border-color:${c.color};background-color:${c.color}"><em>${fmtTime(x.start).replace(/:00| /g,'').replace('am','a').replace('pm','p')} ${esc(c.local?'You':c.name.split(' ')[0])}</em></span>`;}).join('')}${L.length>2?`<span class="mcm">+${L.length-2} more</span>`:''}</button>`);}
+  return `<div class="top"><div><h1>Schedule</h1><div class="sub">${MON[m]} ${y} · ${tot} sessions</div></div>${navBtns('month')}</div>${calModes()}
+  <div class="mgrid" role="grid"><div class="mh">Mon</div><div class="mh">Tue</div><div class="mh">Wed</div><div class="mh">Thu</div><div class="mh">Fri</div><div class="mh">Sat</div><div class="mh">Sun</div>${cells.join('')}</div>${dayList()}`;}
+ const start=S.day-((sd.getDay()+6)%7)*DAY; const days=[...Array(7)].map((_,i)=>start+i*DAY);
+ return `<div class="top"><div><h1>Schedule</h1><div class="sub">${new Date(start).toLocaleDateString('en-NZ',{day:'numeric',month:'short'})} – ${new Date(start+6*DAY).toLocaleDateString('en-NZ',{day:'numeric',month:'short'})}</div></div>${navBtns('week')}</div>${calModes()}
+ <div class="week">${days.map(d=>{const has=sessOn(d).length; return `<button class="wd ${d===S.day?'sel':''} ${d===t0?'today':''}" data-act="day" data-v="${d}" aria-label="${new Date(d).toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long'})}${has?', '+has+' sessions':''}"><small>${new Date(d).toLocaleDateString('en-NZ',{weekday:'short'})}</small><b>${new Date(d).getDate()}</b><i class="${has?'on':''}"></i></button>`;}).join('')}</div>
+ ${dayList()}`;}
 function vBuild(){const W=D.workouts, P=D.programs;
  return `<div class="top"><div><h1>Build</h1><div class="sub">Workouts and programs to assign to clients</div></div></div>
  <div class="seg" style="margin-bottom:14px"><button class="chip ${S.bTab==='workouts'?'on':''}" data-act="btab" data-v="workouts">Workouts · ${W.length}</button><button class="chip ${S.bTab==='programs'?'on':''}" data-act="btab" data-v="programs">Programs · ${P.length}</button></div>
@@ -466,7 +499,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]'); 
   case 'ctab': S.tab=b.dataset.v; render(); break;
   case 'thread': go('thread',{cid:b.dataset.id}); break;
   case 'day': S.day=+b.dataset.v; render(); break;
-  case 'wk': S.day+= (+b.dataset.v)*7*DAY; render(); break;
+  case 'calmode': S.calMode=b.dataset.v; render(); break;
+  case 'caltoday': S.day=sod(Date.now()); render(); break;
+  case 'calprev': case 'calnext': {const k=a==='calnext'?1:-1, d=new Date(S.day), m=S.calMode||'week';
+   if(m==='week') S.day+=k*7*DAY; else if(m==='month'){const y=d.getFullYear(), mo=d.getMonth()+k, last=new Date(y,mo+1,0).getDate(); S.day=new Date(y,mo,Math.min(d.getDate(),last)).getTime();} else S.day=new Date(d.getFullYear()+k,d.getMonth(),1).getTime(); render(); break;}
+  case 'pickmonth': S.day=+b.dataset.v; S.calMode='month'; render(); break;
   case 'btab': S.bTab=b.dataset.v; render(); break;
   case 'newsess': {const base=b.dataset.day?+b.dataset.day:sod(Date.now()); const st=base+(base===sod(Date.now())?Math.min(20,new Date().getHours()+2):9)*3600e3; S.sheet={k:'sess',s:{cid:b.dataset.cid||S.cid||D.clients[1].id,start:st,dur:60,type:'In person',loc:'',note:''}}; render(); break;}
   case 'editsess': {const s=D.sessions.find(x=>x.id===b.dataset.id); if(s){S.sheet={k:'sess',s:clone(s)}; render();} break;}
