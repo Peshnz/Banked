@@ -2678,10 +2678,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
  if(b.classList.contains('iinline')){const p=b.nextElementSibling; const on=p.classList.toggle('ishow'); b.classList.toggle('on',on); b.setAttribute('aria-expanded',on); return;}
  const box=infoBox(b); if(!box) return; const on=box.classList.toggle('iopen'); b.classList.toggle('on',on); b.setAttribute('aria-expanded',on);},true);
 
-/* Tapping a number box selects what's in it, so typing replaces the old value */
-(function(){const NUM='input[type=number],input[inputmode=numeric],input[inputmode=decimal]'; let fresh=null;
- document.addEventListener('focusin',e=>{const t=e.target; if(!t.matches||!t.matches(NUM)) return; fresh=t; setTimeout(()=>{try{t.select();}catch(_){}},0);});
- document.addEventListener('mouseup',e=>{if(fresh&&e.target===fresh){e.preventDefault();} fresh=null;},true);
+/* Tapping a number box selects what's in it, so typing replaces the old value.
+   Phones place the cursor after focus, so select again once the tap finishes. */
+(function(){const NUM='input[type=number],input[inputmode=numeric],input[inputmode=decimal]';
+ const sel=t=>{try{t.select();}catch(_){} try{if(t.type!=='number') t.setSelectionRange(0,t.value.length);}catch(_){}};
+ document.addEventListener('focusin',e=>{const t=e.target; if(!t.matches||!t.matches(NUM)) return; t._fresh=true; sel(t); setTimeout(()=>sel(t),0); setTimeout(()=>{if(document.activeElement===t) sel(t);},120); setTimeout(()=>{t._fresh=false;},600);});
+ ['mouseup','touchend','click'].forEach(k=>document.addEventListener(k,e=>{const t=e.target; if(t&&t._fresh&&t.matches&&t.matches(NUM)){if(k==='mouseup') e.preventDefault(); setTimeout(()=>sel(t),0); if(k==='click') t._fresh=false;}},true));
 })();
 
 render();
@@ -2692,7 +2694,7 @@ store.init().then(()=>{const c=cfg(); if(!c.onb&&S.view==='home'&&!store.list('t
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.12.052237';
+ var APP_VERSION='2026.12.12.052659';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;

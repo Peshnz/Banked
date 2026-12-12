@@ -556,10 +556,12 @@ let _lmfN=lmfSessions().length;
 window.addEventListener('storage',e=>{if(!D) return; if(e.key===LINK||e.key===LMF_ITEMS){render(true); if(e.key===LINK){const L=getLink(); const m=L&&L.msgs&&L.msgs[L.msgs.length-1]; if(m&&m.from==='client'&&Date.now()-m.t<5000&&!(S.view==='thread'&&S.cid==='me')) toast('New message from your LMF client');} if(e.key===LMF_ITEMS){const n=lmfSessions().length; if(n>_lmfN) toast('Workout logged in LMF'); _lmfN=n;}}});
 
 
-/* Tapping a number box selects what's in it, so typing replaces the old value */
-(function(){const NUM='input[type=number],input[inputmode=numeric],input[inputmode=decimal]'; let fresh=null;
- document.addEventListener('focusin',e=>{const t=e.target; if(!t.matches||!t.matches(NUM)) return; fresh=t; setTimeout(()=>{try{t.select();}catch(_){}},0);});
- document.addEventListener('mouseup',e=>{if(fresh&&e.target===fresh){e.preventDefault();} fresh=null;},true);
+/* Tapping a number box selects what's in it, so typing replaces the old value.
+   Phones place the cursor after focus, so select again once the tap finishes. */
+(function(){const NUM='input[type=number],input[inputmode=numeric],input[inputmode=decimal]';
+ const sel=t=>{try{t.select();}catch(_){} try{if(t.type!=='number') t.setSelectionRange(0,t.value.length);}catch(_){}};
+ document.addEventListener('focusin',e=>{const t=e.target; if(!t.matches||!t.matches(NUM)) return; t._fresh=true; sel(t); setTimeout(()=>sel(t),0); setTimeout(()=>{if(document.activeElement===t) sel(t);},120); setTimeout(()=>{t._fresh=false;},600);});
+ ['mouseup','touchend','click'].forEach(k=>document.addEventListener(k,e=>{const t=e.target; if(t&&t._fresh&&t.matches&&t.matches(NUM)){if(k==='mouseup') e.preventDefault(); setTimeout(()=>sel(t),0); if(k==='click') t._fresh=false;}},true));
 })();
 load(); if(D) pushMeToLink(); render();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
