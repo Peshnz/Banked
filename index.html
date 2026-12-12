@@ -162,6 +162,16 @@ details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12p
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:14px}
 .chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.coachbtn{border-color:var(--gold)}.cav{width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--accent-fg);display:grid;place-items:center;font-family:var(--display);font-size:15px;flex:none}.cav.lg{width:56px;height:56px;font-size:20px}
+.cun{margin-left:auto;min-width:24px;height:24px;border-radius:12px;background:var(--gold);color:var(--accent-fg);font-weight:700;font-size:13px;display:grid;place-items:center;padding:0 7px;flex:none}
+.ccard{display:flex;align-items:center;gap:14px}.csess{display:flex;gap:14px;align-items:flex-start}.csess .ct{min-width:92px;display:grid}.csess .ct span,.csess .cb span{font-size:13px;color:var(--muted)}.csess .cb{display:grid;border-left:3px solid var(--gold);padding-left:12px}
+.cthread{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}.cmsg{max-width:82%;padding:9px 13px;border-radius:16px;border-bottom-left-radius:4px;background:var(--surface-2);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}.cmsg.me{align-self:flex-end;background:var(--gold);color:var(--accent-fg);border-radius:16px;border-bottom-right-radius:4px}.cmsg small{display:block;font-size:11px;opacity:.7}
+.cdl{align-self:center;font-size:12px;color:var(--muted);font-family:var(--mono);margin:4px 0}
+.ccompose{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}.ccompose textarea{flex:1;min-height:46px;resize:none}
+.ccompose textarea{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;font:inherit;font-size:16px}
+.ccompose .btn{width:auto;flex:none;padding:0 18px;margin:0}.mbtn .cav,.mbtn .cun{color:var(--accent-fg)!important;opacity:1!important;font-weight:700}.mbtn .cav{font-size:15px!important}.mbtn .cun{font-size:13px!important}
+
 .ibox{position:relative}.ibtn{position:absolute;top:-12px;right:14px;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--muted);font:italic 700 14px/22px Georgia,'Times New Roman',serif;margin:0;cursor:pointer;padding:0;z-index:2;flex:none}
 .prow>div:first-child{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}.prow>div:first-child>small{flex-basis:100%}
 .ibtn.on{color:var(--gold);border-color:var(--gold)}.ibtn.iinline,.ibtn.iprow{position:static;display:inline-block;vertical-align:middle;background:none}.ibtn.iinline{margin:6px 0}
@@ -960,6 +970,31 @@ function vStart(){const o=S.onb||(S.onb={step:1,days:3,cardio:true});
   <button class="btn pri" data-act="onbmake">Add to my schedule</button>
   <p class="warn" style="margin-top:10px">Next you pick a start date. The workouts are saved together as one program, so you can move or delete the whole lot later.</p></div>`;}
 
+/* ---------- My coach (demo link with the LMF Coach app in the same browser: localStorage 'lmf.coach') ---------- */
+function coachLink(){try{const L=JSON.parse(localStorage.getItem('lmf.coach')||'null'); return L&&L.coach?L:null;}catch(e){return null;}}
+function setCoachLink(L){try{localStorage.setItem('lmf.coach',JSON.stringify(L));}catch(e){}}
+const coachUnread=L=>(L.msgs||[]).filter(m=>m.from==='coach'&&m.t>(L.readC||0)).length;
+const coachNext=L=>(L.sessions||[]).filter(x=>!x.cancelled&&x.start+x.dur*6e4>Date.now()).sort((a,b)=>a.start-b.start);
+const cDay=t=>{const d=new Date(t); d.setHours(0,0,0,0); const n=new Date(); n.setHours(0,0,0,0); const k=(d-n)/864e5; return k===0?'Today':k===1?'Tomorrow':new Date(t).toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short'});};
+const cTime=t=>new Date(t).toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit'});
+function coachHomeCard(){const L=coachLink(); if(!L) return ''; const u=coachUnread(L), nx=coachNext(L)[0], np=(L.programs||[]).filter(p=>!p.added).length;
+ const sub=[u?u+' new message'+(u>1?'s':''):'', np?np+' new program'+(np>1?'s':''):'', nx?'Next session '+cDay(nx.start)+' '+cTime(nx.start):''].filter(Boolean).join(' · ')||'Messages, sessions and programs from your coach';
+ return `<div class="menu"><button class="mbtn coachbtn" data-act="nav" data-v="coach"><span class="cav" aria-hidden="true">${esc((L.coach.name||'C').split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</span><div class="txt"><b>My coach · ${esc(L.coach.name)}</b><span>${esc(sub)}</span></div>${u?`<span class="cun" aria-label="${u} unread">${u}</span>`:''}</button></div>`;}
+function coachThread(L){let last=''; return (L.msgs||[]).map(m=>{const d=cDay(m.t), sep=d!==last?`<div class="cdl">${d}</div>`:''; last=d; return sep+`<div class="cmsg ${m.from==='client'?'me':''}">${esc(m.text)}<small>${cTime(m.t)}</small></div>`;}).join('')||'<div class="cdl">No messages yet</div>';}
+function vCoach(){const L=coachLink(); if(!L) return bar('My coach')+`<div class="card"><h4>No coach linked</h4><div class="meta">When a personal trainer adds you in LMF Coach, they appear here.</div></div>`;
+ L.readC=Date.now(); setCoachLink(L);
+ const nx=coachNext(L), P=(L.programs||[]).slice().reverse();
+ return bar('My coach')+`<div class="card ccard"><span class="cav lg" aria-hidden="true">${esc(L.coach.name.split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</span><div><h4 style="margin:0">${esc(L.coach.name)}</h4><div class="meta" style="margin:2px 0 0">${esc(L.coach.biz||'')}</div></div></div>
+ <div class="sec"><h3>Sessions</h3><span>${nx.length} booked</span></div>
+ ${nx.length?nx.map(x=>`<div class="card csess"><div class="ct"><b>${cDay(x.start)}</b><span>${cTime(x.start)} · ${x.dur} min</span></div><div class="cb"><b>${esc(x.type)}</b><span>${esc([x.loc,x.note].filter(Boolean).join(' · '))}</span></div></div>`).join(''):'<div class="card"><div class="meta" style="margin:0">Nothing booked. Your coach books sessions from their app.</div></div>'}
+ <div class="sec"><h3>Programs</h3><span>from your coach</span></div>
+ ${P.length?P.map(x=>`<div class="card"><h4 style="margin:0 0 4px">${esc(x.name)}</h4><div class="meta" style="margin:0 0 10px">${x.plan.workouts.length} workout${x.plan.workouts.length===1?'':'s'} a week · ${x.weeks} weeks · ${esc(x.plan.workouts.map(w=>w.day.slice(0,3)+' '+w.name).join(', '))}</div>${x.added?'<span class="tag on">Added to your schedule</span>':`<button class="btn ok sm" data-act="coachprog" data-id="${x.id}">Add to my schedule</button>`}</div>`).join(''):'<div class="card"><div class="meta" style="margin:0">No programs yet.</div></div>'}
+ <div class="sec"><h3>Messages</h3></div>
+ <div class="cthread" id="cthread" aria-live="polite">${coachThread(L)}</div>
+ <div class="ccompose"><label class="sr" for="cmsgin">Message your coach</label><textarea id="cmsgin" class="t" rows="1" placeholder="Message ${esc(L.coach.name.split(' ')[0])}…"></textarea><button class="btn pri" data-act="coachsend" aria-label="Send">Send</button></div>`;}
+document.addEventListener('keydown',e=>{if(e.target.id==='cmsgin'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault(); const b=document.querySelector('[data-act=coachsend]'); if(b) b.click();}});
+window.addEventListener('storage',e=>{if(e.key!=='lmf.coach') return; if(S.view==='coach'){const t=document.getElementById('cthread'), L=coachLink(); if(t&&L&&document.activeElement&&document.activeElement.id==='cmsgin'){t.innerHTML=coachThread(L); L.readC=Date.now(); setCoachLink(L); return;}} if(S.view==='coach'||S.view==='home'){const y=window.scrollY; render(); window.scrollTo(0,y);} const L=coachLink(); const m=L&&L.msgs&&L.msgs[L.msgs.length-1]; if(m&&m.from==='coach'&&Date.now()-m.t<5000&&S.view!=='coach') toast('New message from '+L.coach.name.split(' ')[0]);});
+
 /* ---------- Programs: workouts imported together share a program name ---------- */
 function progAll(){const m={}; store.list('template').forEach(t=>{if(t.program) (m[t.program]=m[t.program]||[]).push(t);}); return m;}
 function uniqProg(n){n=String(n||'').trim()||'My program'; const have=progAll(); if(!have[n]) return n; let i=2; while(have[n+' ('+i+')']) i++; return n+' ('+i+')';}
@@ -1014,6 +1049,7 @@ function vHome(){
  const resume=S.session?`<button class="mbtn" data-act="resume" style="border-color:var(--cur)">${bsym('play')}<div class="txt"><b>Resume workout</b><span>${esc(S.session.name)} · started ${new Date(S.session.started).toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit'})}</span></div></button>`:'';
  return `<div class="hero"><div class="hrow" style="align-items:center"><div class="date">${esc(today)}</div><button class="gear" data-act="nav" data-v="settings" aria-label="Settings">${ICON.gear}</button></div><div class="logo" role="img" aria-label="LMF: Lift, Move, Flow"><div class="lmf"><div><svg viewBox="0 0 40 24"><path d="M9 12H31" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect fill="currentColor" x="4" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="32" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="9.5" y="7" width="3" height="10" rx="1.2"/><rect fill="currentColor" x="27.5" y="7" width="3" height="10" rx="1.2"/></svg><span>L</span></div><i></i><div><svg viewBox="0 0 40 24"><path d="M2 8H21M6 16H23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><circle fill="currentColor" cx="31" cy="12" r="6.5"/></svg><span>M</span></div><i></i><div><svg viewBox="0 0 40 24"><path d="M3 16C9 3 14 3 20 12C26 21 31 21 37 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>F</span></div></div></div><p>${store.mode==='loading'?'Loading your workouts…':'<span class="slogan">Lift<i></i>Move<i></i>Flow</span>'}</p></div>
  ${S.session?`<div class="menu">${resume}</div>`:''}
+ ${coachHomeCard()}
  ${schedSection()}
  <div class="pillars">${PILLARS.map(p=>`<button class="pill" data-act="pillar" data-p="${p.k}"><span class="psym">${pillSym(p.k)}</span><b>${p.n}</b><span class="pd">${esc(p.d)}</span><small>${esc(pillSub(p))}</small></button>`).join('')}</div>
  <div class="menu"><button class="mbtn" data-act="nav" data-v="history">${bsym('log')}<div class="txt"><b>Logged Workouts</b><span>${s.length?s.length+' logged session'+(s.length>1?'s':''):'Every finished session lands here'}</span></div></button>
@@ -2176,7 +2212,7 @@ async function csvCommit(){const c=S.csv; let r; try{r=parseHistoryCsv(c.text,c)
  for(const x of todo) await store.put(x);
  S.csv=null; S.stack=['home']; S.view='history'; render(); window.scrollTo(0,0); toast(`Imported ${todo.length} session${todo.length===1?'':'s'}${add.length?` and ${add.length} new exercise${add.length>1?'s':''}`:''}`);}
 
-const VIEWS={home:vHome,create:vCreate,build:vBuild,choose:vChoose,log:vLog,history:vHistory,hist:vHistDetail,settings:vSettings,lib:vLib,import:vImport,yoga:vYoga,chooseCat:vChooseCat,bank:vBank,cal:vCal,progsched:vProgSched,csvimp:vCsvImport,start:vStart};
+const VIEWS={home:vHome,create:vCreate,build:vBuild,choose:vChoose,log:vLog,history:vHistory,hist:vHistDetail,settings:vSettings,lib:vLib,import:vImport,yoga:vYoga,chooseCat:vChooseCat,bank:vBank,cal:vCal,progsched:vProgSched,csvimp:vCsvImport,start:vStart,coach:vCoach};
 function render(){
  try{$app.innerHTML=(VIEWS[S.view]||vHome)(); renderRest();}
  catch(err){console.error(err); $app.innerHTML=bar('Something went wrong')+`<div class="empty"><b>This screen failed to load</b>Tell Claude this message: ${esc(err&&err.message||err)}<div class="row"><button class="btn pri" data-act="gohome">Back to home</button></div></div>`;}
@@ -2349,6 +2385,8 @@ document.addEventListener('click',async ev=>{
  const card=b.closest('[data-id]'), w=card?store.items[card.dataset.id]:null;
  switch(a){
   case 'back': back(); break;
+  case 'coachsend': {const ta=document.getElementById('cmsgin'), t=(ta&&ta.value||'').trim(); if(!t) break; const L=coachLink(); if(!L) break; L.msgs=(L.msgs||[]).concat({id:uid('m'),from:'client',text:t,t:Date.now()}); L.readC=Date.now(); setCoachLink(L); ta.value=''; document.getElementById('cthread').innerHTML=coachThread(L); ta.focus(); window.scrollTo(0,document.body.scrollHeight); break;}
+  case 'coachprog': {const L=coachLink(); const x=L&&(L.programs||[]).find(p=>p.id===b.dataset.id); if(!x) break; x.added=true; setCoachLink(L); S.imp={text:JSON.stringify(x.plan),res:null,err:'',name:x.name}; S.stack=['home','coach']; await impCommit(); break;}
   case 'onbopen': S.onb={step:1,days:3,cardio:true}; go('start'); break;
   case 'onb1': if(b.dataset.v==='exp'){S.onb.step='exp'; await saveCfg({onb:1});} else S.onb.step=2; render(); window.scrollTo(0,0); break;
   case 'onbskip': await saveCfg({onb:1}); S.onb=null; S.stack=[]; S.view='home'; render(); break;
@@ -2648,7 +2686,7 @@ store.init().then(()=>{const c=cfg(); if(!c.onb&&S.view==='home'&&!store.list('t
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.05.210355';
+ var APP_VERSION='2026.12.12.050545';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;

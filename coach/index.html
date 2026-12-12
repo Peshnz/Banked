@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LMF Coach · Coaching for Lift, Move and Flow</title>
+<meta name="description" content="LMF Coach is the training app for personal trainers and gyms: build programs, book sessions, message clients and see every workout they log, under your own brand.">
+<meta name="theme-color" content="#0B0B0A">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Saira:wght@300;400;500;600&family=DM+Mono:wght@400&display=swap">
+<style>
+:root{--bg:#0B0B0A;--surface:#161512;--surface-2:#23211C;--line:#312E27;--fg:#ECE6D8;--muted:#A09889;--gold:#D3AA56;--gold-fg:#1A1406;--cur:#5F9F69;
+ --display:"Chakra Petch","Arial Narrow",Arial,sans-serif;--body:"Saira",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.03em;line-height:1.02;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.muted{color:var(--muted)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* header */
+header{position:sticky;top:0;z-index:10;background:rgba(11,11,10,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand .mk{display:flex;gap:3px;color:var(--gold)}
+.brand .mk svg{width:22px;height:14px}
+.brand b{font-family:var(--display);font-size:18px;letter-spacing:.12em;white-space:nowrap}
+.brand b span{color:var(--gold)}
+header nav{display:flex;gap:22px;align-items:center}
+header nav a.l{text-decoration:none;color:var(--muted);font-size:15px}
+header nav a.l:hover{color:var(--fg)}
+@media (max-width:760px){header nav a.l{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;min-height:48px;padding:12px 22px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:15px;text-decoration:none;color:var(--fg)}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:var(--gold-fg)}
+.btn.sm{min-height:40px;padding:8px 16px;font-size:13px}
+.btn:hover{filter:brightness(1.08)}
+
+/* hero */
+.hero{padding:72px 0 40px;overflow:hidden}
+.hero .wrap{display:grid;gap:40px;align-items:center}
+@media (min-width:900px){.hero .wrap{grid-template-columns:1.05fr .95fr}.hero{padding:96px 0 64px}}
+.hero h1{font-size:clamp(44px,7vw,84px);margin:16px 0 20px}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p.lead{font-size:20px;color:var(--muted);max-width:540px;margin:0 0 28px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .small{font-size:14px;color:var(--muted);margin-top:14px}
+.phones{position:relative;height:560px;max-width:520px;margin:0 auto;width:100%}
+.phone{position:absolute;width:250px;border-radius:30px;border:6px solid #2A2722;background:#000;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.phone img{display:block;width:100%;height:auto}
+.phone.a{left:0;top:30px;transform:rotate(-4deg)}
+.phone.b{right:0;top:0;transform:rotate(4deg);z-index:2}
+.phone .lbl{position:absolute;left:10px;bottom:10px;background:rgba(11,11,10,.86);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:12px;font-family:var(--mono);color:var(--gold)}
+@media (max-width:520px){.phones{height:470px}.phone{width:205px}}
+
+/* sections */
+section{padding:72px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(32px,4.4vw,52px);margin:12px 0 16px}
+section .intro{color:var(--muted);max-width:640px;font-size:19px;margin:0 0 36px}
+.feat{display:grid;gap:16px}
+@media (min-width:760px){.feat{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1000px){.feat{grid-template-columns:repeat(4,1fr)}}
+.f{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.f .ic{width:44px;height:44px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;color:var(--gold);margin-bottom:16px}
+.f .ic svg{width:24px;height:24px}
+.f h3{font-size:19px;margin-bottom:8px}
+.f p{margin:0;color:var(--muted);font-size:16px}
+
+.split{display:grid;gap:36px;align-items:center}
+@media (min-width:900px){.split{grid-template-columns:1fr 1fr}.split.rev>:first-child{order:2}}
+.shot{border-radius:24px;border:6px solid #2A2722;overflow:hidden;max-width:300px;margin:0 auto;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.shot img{display:block;width:100%}
+.shots{display:flex;gap:16px;justify-content:center}
+.shots .shot{max-width:240px;margin:0}
+@media (max-width:620px){.shots .shot:nth-child(2){display:none}}
+ul.ticks{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+ul.ticks li{display:flex;gap:12px}
+ul.ticks li::before{content:'';flex:none;width:20px;height:20px;margin-top:4px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%231A1406' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+
+.pillars{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
+@media (min-width:760px){.pillars{grid-template-columns:repeat(4,1fr)}}
+.pl{border:1px solid var(--line);border-radius:18px;padding:22px 18px;text-align:center;background:var(--surface)}
+.pl .s{color:var(--gold);height:30px;display:flex;justify-content:center;gap:4px}
+.pl .s svg{height:30px;width:50px}
+.pl b{display:block;font-family:var(--display);font-size:24px;letter-spacing:.06em;text-transform:uppercase;margin:10px 0 4px}
+.pl span{font-size:14px;color:var(--muted)}
+
+.steps{display:grid;gap:16px;counter-reset:s}
+@media (min-width:800px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{border-left:3px solid var(--gold);padding:4px 0 4px 18px}
+.step::before{counter-increment:s;content:'0' counter(s);font-family:var(--mono);color:var(--gold);font-size:14px}
+.step h3{font-size:20px;margin:6px 0 6px}
+.step p{margin:0;color:var(--muted)}
+
+.brandbox{background:linear-gradient(135deg,#1B1913,#0F0E0B);border:1px solid var(--line);border-radius:24px;padding:28px}
+.swatches{display:flex;gap:10px;margin:18px 0}
+.swatches i{width:44px;height:44px;border-radius:12px;border:1px solid var(--line)}
+.mock{border:1px solid var(--line);border-radius:16px;padding:16px;background:#0B0B0A;display:flex;align-items:center;gap:14px;margin-top:12px}
+.mock .logo{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-size:18px}
+.mock b{font-family:var(--display);letter-spacing:.06em;text-transform:uppercase}
+.mock small{display:block;color:var(--muted);font-size:13px}
+
+.plans{display:grid;gap:16px}
+@media (min-width:900px){.plans{grid-template-columns:repeat(3,1fr)}}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column}
+.plan.hot{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.plan h3{font-size:22px}
+.plan .who{color:var(--muted);margin:6px 0 16px;font-size:15px}
+.plan .price{font-family:var(--display);font-size:30px;margin:0 0 4px}
+.plan .price small{font-family:var(--body);font-size:14px;color:var(--muted);text-transform:none;letter-spacing:0}
+.plan ul{margin:16px 0 22px;flex:1}
+.plan .tag{align-self:flex-start;font-size:12px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-fg);background:var(--gold);border-radius:20px;padding:3px 10px;margin-bottom:12px}
+
+details.q{border-bottom:1px solid var(--line);padding:18px 0}
+details.q summary{cursor:pointer;font-weight:600;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+details.q summary::after{content:'+';color:var(--gold);font-family:var(--mono);font-size:22px;line-height:1}
+details.q[open] summary::after{content:'–'}
+details.q p{color:var(--muted);margin:10px 0 0;max-width:760px}
+
+.final{text-align:center;padding:96px 0}
+.final h2{font-size:clamp(36px,5vw,64px)}
+.final .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="brand" href="#top" aria-label="LMF Coach home"><span class="mk" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M9 12H31" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect fill="currentColor" x="4" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="32" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="9.5" y="7" width="3" height="10" rx="1.2"/><rect fill="currentColor" x="27.5" y="7" width="3" height="10" rx="1.2"/></svg><svg viewBox="0 0 40 24"><path d="M2 8H21M6 16H23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><circle fill="currentColor" cx="31" cy="12" r="6.5"/></svg><svg viewBox="0 0 40 24"><path d="M3 16C9 3 14 3 20 12C26 21 31 21 37 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>LMF <span>Coach</span></b></a>
+ <nav aria-label="Page"><a class="l" href="#features">Features</a><a class="l" href="#brand">Your brand</a><a class="l" href="#pricing">Pricing</a><a class="l" href="#faq">FAQ</a><a class="btn pri sm" href="app/">Try the demo</a></nav>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap">
+ <div>
+  <div class="eyebrow">For personal trainers and gyms</div>
+  <h1>Coach every rep. <em>Lift, move, flow.</em></h1>
+  <p class="lead">Build programs, book sessions, message clients and see every workout they log, all in one app, under your own brand. Your clients train with LMF; you coach from LMF Coach.</p>
+  <div class="cta"><a class="btn pri" href="app/">Try the demo</a><a class="btn" href="#how">How it works</a></div>
+  <p class="small">No sign-up needed. The demo fills in sample clients so you can try everything.</p>
+ </div>
+ <div class="phones" aria-hidden="true">
+  <div class="phone a"><img src="img/lmf-coach.jpg" alt="" width="390" height="844"><span class="lbl">Client · LMF</span></div>
+  <div class="phone b"><img src="img/pt-today.jpg" alt="" width="390" height="844"><span class="lbl">You · LMF Coach</span></div>
+ </div>
+</div></div>
+
+<section id="features"><div class="wrap">
+ <div class="eyebrow">Everything in one place</div>
+ <h2>Less admin. More coaching.</h2>
+ <p class="intro">Stop juggling spreadsheets, calendars and group chats. LMF Coach puts your whole client list in your pocket and on your laptop.</p>
+ <div class="feat">
+  <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 12h11"/><rect x="2.5" y="8" width="3" height="8" rx="1"/><rect x="18.5" y="8" width="3" height="8" rx="1"/></svg></div><h3>Build programs</h3><p>Create workouts with sets, reps, weights and rest, then turn them into multi-week programs in minutes.</p></div>
+  <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></div><h3>Book sessions</h3><p>Schedule in-person, online and check-in sessions. Clients see them in their app straight away.</p></div>
+  <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></div><h3>Chat with clients</h3><p>Every conversation in one inbox, next to each client's training. No more lost messages.</p></div>
+  <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 17l5-6 4 3 7-9"/><path d="M15 5h4v4"/></svg></div><h3>Track progress</h3><p>See logged workouts, adherence and personal bests, and who needs a nudge this week.</p></div>
+ </div>
+</div></section>
+
+<section><div class="wrap split">
+ <div>
+  <div class="eyebrow">Not just lifting</div>
+  <h2>One app for every kind of training</h2>
+  <p class="intro" style="margin-bottom:24px">Most coaching apps stop at sets and reps. LMF covers strength, cardio, yoga and Hyrox, so you can coach the whole athlete.</p>
+  <ul class="ticks"><li>Weights with supersets, drop sets, RPE and suggested weights</li><li>Running, rowing, cycling and swimming with splits</li><li>Yoga and mobility follow-alongs</li><li>A custom Hyrox simulator with division weights</li></ul>
+ </div>
+ <div class="pillars" role="list">
+  <div class="pl" role="listitem"><div class="s" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M9 12H31" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect fill="currentColor" x="4" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="32" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="9.5" y="7" width="3" height="10" rx="1.2"/><rect fill="currentColor" x="27.5" y="7" width="3" height="10" rx="1.2"/></svg></div><b>Lift</b><span>Weights and strength</span></div>
+  <div class="pl" role="listitem"><div class="s" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 8H21M6 16H23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><circle fill="currentColor" cx="31" cy="12" r="6.5"/></svg></div><b>Move</b><span>Run, ride, row, swim</span></div>
+  <div class="pl" role="listitem"><div class="s" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M3 16C9 3 14 3 20 12C26 21 31 21 37 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><b>Flow</b><span>Yoga and mobility</span></div>
+  <div class="pl" role="listitem"><div class="s" aria-hidden="true"><svg viewBox="0 0 40 24" style="width:28px"><path d="M9 12H31" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect fill="currentColor" x="4" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="32" y="4" width="4" height="16" rx="1.5"/><rect fill="currentColor" x="9.5" y="7" width="3" height="10" rx="1.2"/><rect fill="currentColor" x="27.5" y="7" width="3" height="10" rx="1.2"/></svg><svg viewBox="0 0 40 24" style="width:28px"><path d="M2 8H21M6 16H23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><circle fill="currentColor" cx="31" cy="12" r="6.5"/></svg><svg viewBox="0 0 40 24" style="width:28px"><path d="M3 16C9 3 14 3 20 12C26 21 31 21 37 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><b>Hybrid</b><span>Circuits and Hyrox</span></div>
+ </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+ <div class="eyebrow">How it works</div>
+ <h2>Up and running in an afternoon</h2>
+ <p class="intro">You coach from LMF Coach. Your clients train in the LMF app. Everything moves between the two automatically.</p>
+ <div class="steps">
+  <div class="step"><h3>Add your clients</h3><p>Invite them by email. They get the LMF app, linked to you.</p></div>
+  <div class="step"><h3>Send their program</h3><p>Build it once, assign it to one client or twenty, and pick a start date. It lands on their schedule.</p></div>
+  <div class="step"><h3>Coach as they train</h3><p>Their logged workouts, PBs and messages show up as they happen, so you can adjust, encourage and book the next session.</p></div>
+ </div>
+ <div class="shots" style="margin-top:44px"><div class="shot"><img src="img/pt-build.jpg" alt="Building a workout in LMF Coach: exercises with sets, reps, weight and rest" width="390" height="844" loading="lazy"></div><div class="shot"><img src="img/pt-client.jpg" alt="A client's progress in LMF Coach: adherence, workouts per week and personal bests" width="390" height="844" loading="lazy"></div><div class="shot"><img src="img/pt-chat.jpg" alt="Chatting with a client in LMF Coach" width="390" height="844" loading="lazy"></div></div>
+</div></section>
+
+<section id="brand"><div class="wrap split rev">
+ <div>
+  <div class="eyebrow">Your brand, not ours</div>
+  <h2>Your gym's own app</h2>
+  <p class="intro" style="margin-bottom:24px">On the Gym plan, your clients see your name, your logo and your colours. Everything else is the full LMF app, maintained and improved for you.</p>
+  <ul class="ticks"><li>Your logo, app icon and colours</li><li>Your own web address, such as train.yourgym.co.nz</li><li>Installs to clients' home screens with your name on it</li><li>Every trainer in your gym on one account</li></ul>
+ </div>
+ <div class="brandbox" aria-label="Example of a gym's branded app">
+  <div class="eyebrow">Example</div>
+  <div class="swatches" aria-hidden="true"><i style="background:#1E5AA8"></i><i style="background:#F2F2F2"></i><i style="background:#0E1B2C"></i></div>
+  <div class="mock"><span class="logo" style="background:#1E5AA8;color:#fff">HS</span><div><b>Harbour Strength</b><small>Your training · powered by LMF</small></div></div>
+  <div class="mock"><span class="logo" style="background:#C6644C;color:#fff">RP</span><div><b>Ridgeline Performance</b><small>Your training · powered by LMF</small></div></div>
+  <p class="muted" style="font-size:14px;margin:14px 0 0">Example gyms, made up for illustration.</p>
+ </div>
+</div></section>
+
+<section id="pricing"><div class="wrap">
+ <div class="eyebrow">Pricing</div>
+ <h2>Plans that grow with you</h2>
+ <p class="intro">Pricing is being finalised for launch. Try the full demo now, free.</p>
+ <div class="plans">
+  <div class="plan"><h3>Solo</h3><div class="who">For independent trainers</div><div class="price">At launch</div><ul class="ticks"><li>Your clients in one place</li><li>Programs, sessions and chat</li><li>Client progress tracking</li></ul><a class="btn" href="app/">Try the demo</a></div>
+  <div class="plan hot"><span class="tag">Best for teams</span><h3>Studio</h3><div class="who">For small teams of trainers</div><div class="price">At launch</div><ul class="ticks"><li>Everything in Solo</li><li>Several trainers, shared program library</li><li>Hand clients between trainers</li></ul><a class="btn pri" href="app/">Try the demo</a></div>
+  <div class="plan"><h3>Gym</h3><div class="who">For gyms that want their own app</div><div class="price">At launch</div><ul class="ticks"><li>Everything in Studio</li><li>Your logo, colours and web address</li><li>Priority support and setup help</li></ul><a class="btn" href="app/">Try the demo</a></div>
+ </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+ <div class="eyebrow">Questions</div>
+ <h2>FAQ</h2>
+ <details class="q"><summary>Do my clients need to pay for anything?</summary><p>Clients use the LMF app. How client access is billed is being finalised for launch.</p></details>
+ <details class="q"><summary>Does it work on iPhone and Android?</summary><p>Yes. LMF and LMF Coach run in the browser and install to the home screen on iPhone, Android and laptops, so there's nothing to download from an app store.</p></details>
+ <details class="q"><summary>Can clients still use LMF on their own?</summary><p>Yes. LMF works as a full training log on its own. Linking a coach adds their sessions, programs and messages on top.</p></details>
+ <details class="q"><summary>What happens to client data?</summary><p>In the demo, everything stays on your device. The live version will store data securely, keep each gym's data separate, and let clients export or delete their data at any time.</p></details>
+ <details class="q"><summary>How do I try it with the client side?</summary><p>Open the demo, then open the LMF app in the same browser. The sample client "You" is linked to it: book them a session, send a program or a message, and watch it appear in LMF. Log a workout in LMF and it shows up in your client's progress.</p></details>
+</div></section>
+
+<div class="final"><div class="wrap">
+ <h2>Ready to coach smarter?</h2>
+ <p class="muted" style="font-size:19px;margin:12px 0 0">Try the full demo now. No sign-up, no card.</p>
+ <div class="cta"><a class="btn pri" href="app/">Open the LMF Coach demo</a><a class="btn" href="../">Open the client app</a></div>
+</div></div>
+</main>
+
+<footer><div class="wrap"><span>LMF Coach · Lift · Move · Flow</span><span>Demo version</span></div></footer>
+</body>
+</html>
