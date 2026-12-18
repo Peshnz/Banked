@@ -1915,15 +1915,15 @@ function vYoga(){const f=S.yf||(S.yf={}), tab=S.ytab||'all', list=YOGA_V.filter(
  return bar('Yoga')+`${pend?`<div class="card ypend"><b>Finished “${esc(pend.t)}”?</b><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ok sm" data-act="ylogp">Log it</button><button class="btn sm" data-act="ynotyet">Not now</button></div></div>`:''}
  <div class="stats" style="margin-top:0"><div><b>${mins}</b><span>Yoga min this week</span></div><div><b>${ys.length}</b><span>Sessions</span></div><div><b>${YOGA_V.length}</b><span>Videos</span></div></div>
  <div class="seg wide" role="group" aria-label="Show" style="margin-top:14px">${[['all','All videos'],['fav','Favourites'],['fol','Following']].map(([k,l])=>`<button data-act="ytab" data-v="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>
- <details class="card yfil" ${Object.values(f).some(Boolean)?'open':''}><summary>Filters${Object.values(f).filter(Boolean).length?' · '+Object.values(f).filter(Boolean).length+' on':''}</summary>
+ <details class="card yfil" ${Object.values(f).some(Boolean)?'open':''}><summary>Choose your flow${Object.values(f).filter(Boolean).length?' · '+Object.values(f).filter(Boolean).length+' on':''}</summary>
   ${`<div class="yfr"><span>Length</span><div class="chips">${YLEN.map(([k,l])=>`<button class="chip ${(f.len||'any')===k?'on':''}" data-act="yfil" data-k="len" data-v="${k}">${l}</button>`).join('')}</div></div>`}
   ${chipRow('st',YSTYLES,f.st,'Style')}${chipRow('lv',YLEVELS,f.lv,'Level')}${chipRow('fo',YFOCUS,f.fo,'Focus')}${chipRow('be',YBEST,f.be,'Best for')}
   ${f.cr?`<div class="yfr"><span>Creator</span><div class="chips"><button class="chip on" data-act="yfil" data-k="cr" data-v="">${esc(f.cr)} ×</button></div></div>`:''}
-  ${Object.values(f).some(Boolean)?'<button class="lnk" data-act="yclear">Clear filters</button>':''}</details>
+  ${Object.values(f).some(Boolean)?'<button class="lnk" data-act="yclear">Clear choices</button>':''}</details>
  ${sg&&tab==='all'&&sl.length&&!Object.values(f).some(Boolean)?`<div class="sec"><h3>Suggested</h3><span>${esc(sg.why)}</span></div>${sl.map(yCard).join('')}`:''}
  ${f.cr?`<div class="card ycrc"><div class="hrow" style="align-items:center"><b>${esc(f.cr)}</b><button class="btn sm ${yFol().includes(f.cr)?'ok':''}" data-act="yfol" data-c="${esc(f.cr)}">${yFol().includes(f.cr)?'Following':'Follow creator'}</button></div><a class="lnk" href="https://www.youtube.com/results?search_query=${encodeURIComponent(f.cr)}" target="_blank" rel="noopener">Find their channel on YouTube</a></div>`:''}
  <div class="sec"><h3>${tab==='fav'?'Favourite videos':tab==='fol'?'From creators you follow':'Videos'}</h3><span>${list.length} match${list.length===1?'':'es'}${list.length>1?' · <button class="lnk" data-act="yrand" style="padding:0">Surprise me</button>':''}</span></div>
- ${list.length?list.map(yCard).join(''):`<div class="empty"><b>${tab==='fav'?'No favourites yet':tab==='fol'?'Not following anyone yet':'Nothing matches'}</b>${tab==='fav'?'Tap the heart on any video to save it here.':tab==='fol'?'Tap a creator’s name, then Follow creator.':'Try fewer filters.'}</div>`}
+ ${list.length?list.map(yCard).join(''):`<div class="empty"><b>${tab==='fav'?'No favourites yet':tab==='fol'?'Not following anyone yet':'Nothing matches'}</b>${tab==='fav'?'Tap the heart on any video to save it here.':tab==='fol'?'Tap a creator’s name, then Follow creator.':'Try fewer choices.'}</div>`}
  <div class="card ycreator"><b>Are you a yoga creator?</b><p class="warn" style="margin:6px 0 0">Creator submissions are coming soon. Videos will need a matching line in the YouTube description, like:</p><code>#LMF · Style: Vinyasa · 20 min · Beginner · Focus: Hips · Best for: Post-run</code><p class="warn" style="margin:8px 0 0">This starting list is curated. Every video plays on the creator’s own channel. Styles, levels and focus areas are LMF’s reading of each video. Lengths marked ≈ are taken from the video title.</p></div>`;}
 async function yBank(id){const v=YOGA_V.find(x=>x.id===id); if(!v) return; const now=Date.now();
  const s={id:uid('s_'),kind:'session',type:'yoga',name:v.t,started:now-v.m*60000,finished:now,exercises:[],yoga:{id:v.id,t:v.t,c:v.c,m:v.m,st:v.st,lv:v.lv,fo:v.fo}};
@@ -2714,7 +2714,7 @@ store.init().then(async()=>{await coachSeed(); const c=cfg(); if(!COACH&&!c.onb&
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.18.000817';
+ var APP_VERSION='2026.12.18.000926';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
