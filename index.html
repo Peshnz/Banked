@@ -162,6 +162,8 @@ details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12p
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:14px}
 .chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.csvrl{display:grid;gap:6px}.csvri{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.csvri input{width:20px;height:20px;margin-top:3px;accent-color:var(--gold);flex:none}.csvri .tx{display:grid;gap:2px;min-width:0}.csvri small{color:var(--muted);font-size:13px}.csvri em{font-style:normal;color:var(--gold)}
+
 html.coachmode [data-act=start],html.coachmode [data-act=schedtpl],html.coachmode [data-act=resume],html.coachmode [data-act=replacestart],html.coachmode [data-act=freestyle],html.coachmode [data-act=popstart],html.coachmode .llv,html.coachmode .gear{display:none!important}
 .coachlib{border-color:var(--gold)}
 
@@ -2208,6 +2210,12 @@ function parseHistoryCsv(text,opt){const R=csvRows(text); if(R.length<2) throw n
  const L=[...sessions.values()].filter(x=>x.exercises.length); L.forEach(x=>{const c=x.exercises.some(isCardio), w=x.exercises.some(e=>!isCardio(e)); x.type=c&&w?'mixed':c?'cardio':'weights';});
  if(!L.length) throw new Error('No sets found in that file.');
  return {sessions:L.sort((a,b)=>a.started-b.started),newEx:[...newEx.values()],unmatched:[...unmatched],sets,src:hevy?'Hevy':'Strong',needsUnits:!hevy};}
+/* Routines from an export: one per workout name, planned from the most recent time it was done */
+function csvRoutines(r){const by=new Map(); r.sessions.forEach(x=>{const k=nkey(x.name); const g=by.get(k)||{name:x.name,count:0,last:null}; g.count++; if(!g.last||x.started>g.last.started) g.last=x; by.set(k,g);});
+ const have=new Set(store.list('template').map(t=>nkey(t.name)));
+ return [...by.entries()].map(([k,g])=>({k,name:g.last.name,count:g.count,lastAt:g.last.started,type:g.last.type,exists:have.has(k),
+  exercises:g.last.exercises.map(e=>{const c=clone(e); c.planned=true; c.sets=(e.sets||[]).map(st=>{const o={}; Object.keys(st).forEach(f=>{if(!['done','rpe','ts'].includes(f)) o[f]=st[f];}); if(o.drops) o.drops=o.drops.map(d=>({kg:d.kg,reps:d.reps,band:''})); return o;}); return c;})}))
+  .sort((a,b)=>b.count-a.count||b.lastAt-a.lastAt);}
 function vCsvImport(){const c=S.csv||(S.csv={text:'',name:'',wu:WU(),du:(cfg().units||{}).long||'km',res:null,err:''});
  let r=null, err=c.err; if(c.text&&!err){try{r=parseHistoryCsv(c.text,c);}catch(e){err=e.message;}}
  const dup=r?r.sessions.filter(x=>store.items[x.id]).length:0;
@@ -2220,12 +2228,19 @@ function vCsvImport(){const c=S.csv||(S.csv={text:'',name:'',wu:WU(),du:(cfg().u
    <div class="meta">${r.sessions.length} session${r.sessions.length>1?'s':''} · ${r.sets} sets · ${fmtDate(r.sessions[0].started)} to ${fmtDate(r.sessions[r.sessions.length-1].started)}</div>
    ${dup?`<div class="meta">${dup} already imported. They'll be skipped.</div>`:''}
    ${r.unmatched.length?`<p class="warn" style="margin:10px 0 4px">${r.unmatched.length} exercise${r.unmatched.length>1?'s':''} will be added to your library:</p><div class="meta">${r.unmatched.slice(0,30).map(esc).join(', ')}${r.unmatched.length>30?'…':''}</div>`:'<div class="meta">Every exercise matched your library.</div>'}
-   <button class="btn pri" data-act="csvgo" style="margin-top:12px" ${r.sessions.length-dup?'':'disabled'}>Import ${r.sessions.length-dup} session${r.sessions.length-dup===1?'':'s'}</button></div>`:''}`;}
+   </div>${(()=>{const RT=csvRoutines(r); if(!c.rsel){c.rsel={}; RT.forEach(x=>c.rsel[x.k]=!x.exists);} const nR=RT.filter(x=>c.rsel[x.k]).length, nS=r.sessions.length-dup;
+   return `<div class="card csvr" style="margin-top:12px"><h4 style="margin:0 0 4px">Save as routines</h4><div class="meta" style="margin:0 0 10px">Tick the workouts you want as saved routines. Each uses the sets from the last time you did it.</div>
+    <div class="row" style="gap:8px;margin:0 0 8px"><button class="btn sm" data-act="csvrall" data-v="1">Tick all</button><button class="btn sm" data-act="csvrall" data-v="0">Untick all</button></div>
+    <div class="csvrl">${RT.map(x=>`<label class="csvri"><input type="checkbox" data-csvr="${esc(x.k)}" ${c.rsel[x.k]?'checked':''}><span class="tx"><b>${esc(x.name)}</b><small>${x.exercises.length} exercise${x.exercises.length===1?'':'s'} · done ${x.count}× · last ${fmtDate(x.lastAt)}${x.exists?' · <em>already in your workouts</em>':''}</small></span></label>`).join('')}</div></div>
+   <button class="btn pri full" data-act="csvgo" style="margin-top:12px" ${nS||nR?'':'disabled'}>${[nS?`Import ${nS} session${nS===1?'':'s'}`:'',nR?`save ${nR} routine${nR===1?'':'s'}`:''].filter(Boolean).join(' and ').replace(/^s/,'S')||'Nothing to import'}</button>`;})()}`:''}`;}
 async function csvCommit(){const c=S.csv; let r; try{r=parseHistoryCsv(c.text,c);}catch(e){c.err=e.message; render(); return;}
  const have=new Set(lib().map(x=>x.name)), add=r.newEx.filter(x=>!have.has(x.name)); if(add.length) await saveCfg({lib:[...lib(),...add]});
- const todo=r.sessions.filter(x=>!store.items[x.id]); toast('Importing '+todo.length+' sessions…');
+ const todo=r.sessions.filter(x=>!store.items[x.id]); if(todo.length) toast('Importing '+todo.length+' sessions…');
  for(const x of todo) await store.put(x);
- S.csv=null; S.stack=['home']; S.view='history'; render(); window.scrollTo(0,0); toast(`Imported ${todo.length} session${todo.length===1?'':'s'}${add.length?` and ${add.length} new exercise${add.length>1?'s':''}`:''}`);}
+ const RT=csvRoutines(r).filter(x=>c.rsel&&c.rsel[x.k]), now=Date.now();
+ for(const [i,x] of RT.entries()) await store.put({id:uid('w_'),kind:'template',type:x.type||'weights',name:x.name,notes:'',exercises:x.exercises,lastDone:x.lastAt,imported:r.src.toLowerCase(),created:now+i,updated:now-i});
+ S.csv=null; S.stack=['home']; S.view=RT.length&&!todo.length?'home':'history'; render(); window.scrollTo(0,0);
+ toast([todo.length?`Imported ${todo.length} session${todo.length===1?'':'s'}`:'',RT.length?`saved ${RT.length} routine${RT.length===1?'':'s'}`:'',add.length?`${add.length} new exercise${add.length>1?'s':''}`:''].filter(Boolean).join(', ').replace(/^s/,'S'));}
 
 const VIEWS={home:vHome,create:vCreate,build:vBuild,choose:vChoose,log:vLog,history:vHistory,hist:vHistDetail,settings:vSettings,lib:vLib,import:vImport,yoga:vYoga,chooseCat:vChooseCat,bank:vBank,cal:vCal,progsched:vProgSched,csvimp:vCsvImport,start:vStart,coach:vCoach};
 function render(){
@@ -2473,6 +2488,7 @@ document.addEventListener('click',async ev=>{
   case 'sugundo': {const e=S.session.exercises[ei]; if(!e) break; e.sets.forEach(x=>{if(x.phKg0!==undefined){x.phKg=x.phKg0; delete x.phKg0;}}); delete e.sug; saveActive(); render(); break;}
   case 'csvu': S.csv[b.dataset.k]=b.dataset.v; render(); break;
   case 'csvgo': await csvCommit(); break;
+  case 'csvrall': {const c=S.csv; Object.keys(c.rsel||{}).forEach(k=>c.rsel[k]=b.dataset.v==='1'); keepScroll(render); break;}
   case 'droppct': await saveCfg({dropPct:+b.dataset.v}); render(); break;
   case 'ccat': if(b.dataset.k==='yoga'){go('yoga'); break;} S.ccat=b.dataset.k; go('chooseCat'); break;
   case 'popstart': {const w=S.popList[+b.closest('[data-pop]').dataset.pop]; if(!w) break; if(S.session){toast('Finish or discard your current session first'); break;} startFrom({...clone(w),id:uid('w_'),kind:'template'}); break;}
@@ -2658,10 +2674,11 @@ document.addEventListener('input',ev=>{
 });
 document.addEventListener('toggle',ev=>{const t=ev.target; if(!t.classList) return; if(t.classList.contains('hruns')) S.hyRunsOpen=t.open; if(t.dataset&&t.dataset.hyst){S.hyStOpen=S.hyStOpen||{}; S.hyStOpen[t.dataset.hyst]=t.open;} if(t.dataset&&t.dataset.fold){S.hyFold=S.hyFold||{}; S.hyFold[t.dataset.fold]=t.open;}},true);
 document.addEventListener('change',ev=>{
+ if(ev.target.dataset&&ev.target.dataset.csvr!=null&&S.csv&&S.csv.rsel){S.csv.rsel[ev.target.dataset.csvr]=ev.target.checked; keepScroll(render); return;}
  if((ev.target.dataset.hyp||ev.target.dataset.hyall||ev.target.dataset.hyw||ev.target.hasAttribute('data-hywall'))&&S.draft&&S.draft.hyrox){keepScroll(render); return;}
  if(ev.target.dataset.hyon&&S.draft&&S.draft.hyrox){hyCus(S.draft.hyrox).on[ev.target.dataset.hyon]=ev.target.checked; keepScroll(render); return;}if(S.view==='progsched'&&S.ps){const id=ev.target.id; if(id==='ps_prog'){S.ps={prog:ev.target.value}; render(); return;} if(id==='ps_start'){S.ps.start=ev.target.value; render(); return;} if(id==='ps_weeks'){S.ps.weeks=Math.max(1,Math.min(52,parseInt(ev.target.value)||1)); render(); return;} if(ev.target.classList.contains('pday')){S.ps.extra[ev.target.dataset.tid]=ev.target.value===''?undefined:+ev.target.value; render(); return;}}
 if(ev.target.id==='pex'){S.pex=ev.target.value; render(); return;}
- if(ev.target.id==='csvfile'){const f=ev.target.files&&ev.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{S.csv={...(S.csv||{wu:WU(),du:(cfg().units||{}).long||'km'}),text:String(rd.result||''),name:f.name,err:''}; render();}; rd.onerror=()=>toast('Could not read that file'); rd.readAsText(f); return;}
+ if(ev.target.id==='csvfile'){const f=ev.target.files&&ev.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{S.csv={...(S.csv||{wu:WU(),du:(cfg().units||{}).long||'km'}),text:String(rd.result||''),name:f.name,err:'',rsel:null}; render();}; rd.onerror=()=>toast('Could not read that file'); rd.readAsText(f); return;}
 if(ev.target.id==='balbw'){clearTimeout(S._bb); saveCfg({bal:{...balCfg(),bw:toKg(ev.target.value.replace(/[^0-9.]/g,''))}}).then(render); return;}
  if(ev.target.id==='g_type'&&S.gedit){readGoalForm(); render(); return;}
 if(ev.target.id==='bwin'){render(); return;}
@@ -2714,7 +2731,7 @@ store.init().then(async()=>{await coachSeed(); const c=cfg(); if(!COACH&&!c.onb&
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.18.000926';
+ var APP_VERSION='2026.12.26.022235';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
