@@ -175,6 +175,8 @@ details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12p
 .bcempty{color:var(--muted);font-size:14px;padding:18px 0;text-align:center;border:1px dashed var(--line);border-radius:12px}
 .rvt{width:100%;border-collapse:collapse;margin:6px 0 12px;font-family:var(--mono)}.rvt th{font-family:var(--body);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:500;padding:4px 6px}
 .rvt td{padding:8px 6px;border-top:1px solid var(--line);font-size:16px}.rvt .rl{width:56px;font-weight:700}
+.rvexb{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}.rvexb:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}.rvchev::after{content:'▾';color:var(--gold);font-size:18px}.rvex.open .rvchev::after{content:'▴'}.rvmore{margin-top:2px}.rvh .rvseg{margin:0}
+.rvt td.rph{color:var(--muted);font-style:italic}
 .rvh>span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 
 .csvrl{display:grid;gap:6px}.csvri{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.csvri input{width:20px;height:20px;margin-top:3px;accent-color:var(--gold);flex:none}.csvri .tx{display:grid;gap:2px;min-width:0}.csvri small{color:var(--muted);font-size:13px}.csvri em{font-style:normal;color:var(--gold)}
@@ -1241,8 +1243,8 @@ function exPoints(name,metric){const k=nkey(name), cut=Date.now()-RV_RANGE[S.rvR
   let v=0; if(metric==='top') v=Math.max(...D.map(ld)); else if(metric==='e1rm') v=Math.max(...D.map(st=>e1rm(ld(st),st.reps))); else if(metric==='vol') v=e.sets.reduce((a,st)=>a+setVol(e,st,bw),0); else v=D.reduce((a,st)=>a+(+st.reps||0)+(st.drops||[]).filter(d=>d.done).reduce((b,d)=>b+(+d.reps||0),0),0);
   if(v>0) out.push({t:x.finished,v});}); return out.slice(-16);}
 function rvLoad(e,st){if(!isBW(e)) return st.kg!==''&&st.kg!=null?wv(st.kg):'–'; if((st.mode||e.bwMode)==='band'){const b=bandOf(st.band); return b?b.n+' band':'Band';} return +st.kg?'BW +'+wv(st.kg):+st.kg<0?'BW '+wv(st.kg):'BW';}
-function rvSetRows(e){let n=0; return e.sets.map(st=>{const lab=st.t==='w'?'W':st.t==='f'?'F':String(++n);
- return `<tr class="${st.t==='w'?'wu':st.t==='f'?'tf':''}"><td class="rl"><span class="stp ${st.t?'t'+st.t:''}">${lab}</span></td><td>${rvLoad(e,st)}</td><td>${st.reps||'–'}</td></tr>`+(st.drops||[]).map(d=>`<tr class="drop"><td class="rl"><span class="dl">${d.rp?'RP':'↓ Drop'}</span></td><td>${rvLoad(e,d)}</td><td>${d.reps||'–'}</td></tr>`).join('');}).join('');}
+function rvSetRows(e){let n=0; const last=lastFor(e.name,e.angle)||[]; return e.sets.map((st,j)=>{const lab=st.t==='w'?'W':st.t==='f'?'F':String(++n); const ls=last[j]||{}, blankKg=st.kg===''||st.kg==null, blankR=!st.reps; if(blankKg&&ls.kg!==''&&ls.kg!=null) st={...st,kg:ls.kg,_ph:1}; if(blankR&&ls.reps) st={...st,reps:ls.reps,_phr:1};
+ return `<tr class="${st.t==='w'?'wu':st.t==='f'?'tf':''}"><td class="rl"><span class="stp ${st.t?'t'+st.t:''}">${lab}</span></td><td class="${st._ph?'rph':''}">${rvLoad(e,st)}</td><td class="${st._phr?'rph':''}">${st.reps||'–'}</td></tr>`+(st.drops||[]).map(d=>`<tr class="drop"><td class="rl"><span class="dl">${d.rp?'RP':'↓ Drop'}</span></td><td>${rvLoad(e,d)}</td><td>${d.reps||'–'}</td></tr>`).join('');}).join('');}
 function vRoutine(){const w=store.items[S.rvId]; if(!w) return bar('Routine')+'<div class="card"><div class="meta">This routine has been deleted.</div></div>';
  const m=S.rvMetric||'vol', em=S.rvEx||'top', L=rvSessions(w);
  const pts=L.map(x=>({t:x.finished,v:m==='vol'?volume(x):m==='reps'?x.exercises.reduce((a,e)=>a+e.sets.filter(st=>st.done&&st.t!=='w').reduce((b,st)=>b+(+st.reps||0),0),0):Math.round((x.finished-x.started)/6e4)})).filter(p=>p.v>0);
@@ -1256,10 +1258,14 @@ function vRoutine(){const w=store.items[S.rvId]; if(!w) return bar('Routine')+'<
   ${barChart(pts,fm,'Finish this routine to start its history.')}
   ${chips('rvmetric',m,[['vol','Volume'],['reps','Reps'],['dur','Duration']])}</div>
   <div class="sec"><h3>Exercises</h3><span data-id="${w.id}"><button class="lnk" data-act="edit">Edit routine</button></span></div>
-  ${chips('rvex',em,[['top','Heaviest'],['e1rm','Best 1RM'],['vol','Volume'],['reps','Reps']])}
-  ${w.exercises.map(e=>{const bwx=isBW(e), noBw=bwx&&!latestBw()&&(em==='top'||em==='e1rm'||em==='vol'); const P=exPoints(e.name,em); return `<div class="card rvex"><h4>${esc(dispName(e))}</h4>
+  ${w.exercises.map((e,i)=>{const open=S.rvOpen&&S.rvOpen.has(i), em=(S.rvExM&&S.rvExM[i])||'top', bwx=isBW(e);
+   const efm=em==='vol'?(v=>fmtVol(v,true)):em==='reps'?(v=>String(v)):(v=>wv(v)+'');
+   let chart=''; if(open){const noBw=bwx&&!latestBw()&&em!=='reps'; const P=exPoints(e.name,em);
+    chart=`<div class="rvh">${chips('rvexm',em,[['top','Heaviest'],['e1rm','Best 1RM'],['vol','Volume'],['reps','Reps']]).replace(/data-act="rvexm"/g,'data-act="rvexm" data-i="'+i+'"')}
+     <span style="margin-top:12px">${em==='top'?(bwx?'Heaviest load: bodyweight ± added or band ('+WU()+')':'Heaviest weight ('+WU()+')'):em==='e1rm'?'Best estimated 1 rep max ('+WU()+')':em==='vol'?'Volume':'Total reps'}</span>${barChart(P,efm,noBw?'Log your bodyweight in a workout to see this. Reps still show under Reps.':'No history for this exercise yet.')}</div>`;}
+   return `<div class="card rvex${open?' open':''}"><h4><button class="rvexb" data-act="rvexopen" data-i="${i}" aria-expanded="${!!open}">${esc(dispName(e))}<span class="rvchev" aria-hidden="true"></span></button></h4>
    <table class="rvt"><thead><tr><th>Set</th><th>${isBW(e)?'Load':WU()}</th><th>Reps</th></tr></thead><tbody>${rvSetRows(e)}</tbody></table>
-   <div class="rvh"><span>${em==='top'?(bwx?'Heaviest load: bodyweight ± added or band ('+WU()+')':'Heaviest weight ('+WU()+')'):em==='e1rm'?'Best estimated 1 rep max ('+WU()+')':em==='vol'?'Volume':'Total reps'}</span>${barChart(P,efm,noBw?'Log your bodyweight in a workout to see this. Reps still show under Reps.':'No history for this exercise yet.')}</div></div>`;}).join('')}`;}
+   ${open?chart:`<button class="lnk rvmore" data-act="rvexopen" data-i="${i}">Show history</button>`}</div>`;}).join('')}`;}
 
 /* ---------- Set types: warm-up, to failure, drop sets and rest-pause ---------- */
 function setLabels(sets){let n=0; return sets.map(x=>x&&x.t==='w'?'W':String(++n));}
@@ -2663,7 +2669,9 @@ document.addEventListener('click',async ev=>{
   case 'saveplan': {const d=S.draft; const obj={...clone(d),name:d.name.trim(),updated:Date.now()}; delete obj.editing; if(!obj.created) obj.created=Date.now(); await store.put(obj); toast('Workout saved'); S.ccat=obj.type||'weights'; S.draft=null; {const prev=S.stack.pop(); S.view=prev&&prev!=='build'&&prev!=='log'&&prev!=='home'?prev:'chooseCat'; if(!S.stack.length) S.stack=['home'];} render(); break;}
   case 'example': {const o={...clone(EXAMPLE),id:uid('w_'),kind:'template',type:'weights',created:Date.now(),updated:Date.now()}; await store.put(o); render(); break;}
   case 'edit': S.draft={...clone(w),editing:true}; go('build'); break;
-  case 'rview': S.rvId=w.id; go('routine'); setTimeout(()=>document.querySelectorAll('.bch').forEach(c=>c.scrollLeft=c.scrollWidth),30); break;
+  case 'rview': S.rvId=w.id; S.rvOpen=new Set(); S.rvExM={}; go('routine'); setTimeout(()=>document.querySelectorAll('.bch').forEach(c=>c.scrollLeft=c.scrollWidth),30); break;
+  case 'rvexopen': {const i=+b.dataset.i; S.rvOpen=S.rvOpen||new Set(); S.rvOpen.has(i)?S.rvOpen.delete(i):S.rvOpen.add(i); keepScroll(render); document.querySelectorAll('.bch').forEach(c=>c.scrollLeft=c.scrollWidth); break;}
+  case 'rvexm': {S.rvExM=S.rvExM||{}; S.rvExM[+b.dataset.i]=b.dataset.v; keepScroll(render); document.querySelectorAll('.bch').forEach(c=>c.scrollLeft=c.scrollWidth); break;}
   case 'rvrange': case 'rvmetric': case 'rvex': S[{rvrange:'rvRange',rvmetric:'rvMetric',rvex:'rvEx'}[a]]=b.dataset.v; keepScroll(render); document.querySelectorAll('.bch').forEach(c=>c.scrollLeft=c.scrollWidth); break;
   case 'dup': {const o={...clone(w),id:uid('w_'),name:w.name+' (copy)',created:Date.now(),updated:Date.now()}; delete o.lastDone; await store.put(o); toast('Duplicated'); render(); break;}
   case 'askdel': S.confirm=w.id; render(); break;
@@ -2814,7 +2822,7 @@ store.init().then(async()=>{await coachSeed(); render();});
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.26.215932';
+ var APP_VERSION='2026.12.26.220509';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
