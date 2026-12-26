@@ -183,7 +183,7 @@ html.coachmode [data-act=start],html.coachmode [data-act=schedtpl],html.coachmod
 .coachlib{border-color:var(--gold)}
 
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.coachbtn{border-color:var(--gold)}.cav{width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--accent-fg);display:grid;place-items:center;font-family:var(--display);font-size:15px;flex:none}.cav.lg{width:56px;height:56px;font-size:20px}
+.coachbtn{border-color:var(--gold)}.crm{border-color:var(--danger)}.crml{margin:0;padding-left:18px;display:grid;gap:6px;color:var(--muted);font-size:14px}.cav{width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--accent-fg);display:grid;place-items:center;font-family:var(--display);font-size:15px;flex:none}.cav.lg{width:56px;height:56px;font-size:20px}
 .cun{margin-left:auto;min-width:24px;height:24px;border-radius:12px;background:var(--gold);color:var(--accent-fg);font-weight:700;font-size:13px;display:grid;place-items:center;padding:0 7px;flex:none}
 .ccard{display:flex;align-items:center;gap:14px}.csess{display:flex;gap:14px;align-items:flex-start}.csess .ct{min-width:92px;display:grid}.csess .ct span,.csess .cb span{font-size:13px;color:var(--muted)}.csess .cb{display:grid;border-left:3px solid var(--gold);padding-left:12px}
 .cthread{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}.cmsg{max-width:82%;padding:9px 13px;border-radius:16px;border-bottom-left-radius:4px;background:var(--surface-2);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}.cmsg.me{align-self:flex-end;background:var(--gold);color:var(--accent-fg);border-radius:16px;border-bottom-right-radius:4px}.cmsg small{display:block;font-size:11px;opacity:.7}
@@ -1007,7 +1007,7 @@ function vStart(){const o=S.onb||(S.onb={step:1,days:3,cardio:true});
   <p class="warn" style="margin-top:10px">Next you pick a start date. The workouts are saved together as one program, so you can move or delete the whole lot later.</p></div>`;}
 
 /* ---------- My coach (demo link with the LMF Coach app in the same browser: localStorage 'lmf.coach') ---------- */
-function coachLink(){try{const L=JSON.parse(localStorage.getItem('lmf.coach')||'null'); return L&&L.coach?L:null;}catch(e){return null;}}
+function coachLink(){try{const L=JSON.parse(localStorage.getItem('lmf.coach')||'null'); return L&&L.coach&&!L.removed?L:null;}catch(e){return null;}}
 function setCoachLink(L){try{localStorage.setItem('lmf.coach',JSON.stringify(L));}catch(e){}}
 const coachUnread=L=>(L.msgs||[]).filter(m=>m.from==='coach'&&m.t>(L.readC||0)).length;
 const coachNext=L=>(L.sessions||[]).filter(x=>!x.cancelled&&x.start+x.dur*6e4>Date.now()).sort((a,b)=>a.start-b.start);
@@ -1022,7 +1022,10 @@ function coachThread(L){let last=''; return (L.msgs||[]).map(m=>{const d=cDay(m.
 function vCoach(){const L=coachLink(); if(!L) return bar('My coach')+`<div class="card"><h4>No coach linked</h4><div class="meta">When a personal trainer adds you in LMF Coach, they appear here.</div></div>`;
  L.readC=Date.now(); setCoachLink(L);
  const nx=coachNext(L), P=(L.programs||[]).slice().reverse();
- return bar('My coach')+`<div class="card ccard"><span class="cav lg" aria-hidden="true">${esc(L.coach.name.split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</span><div><h4 style="margin:0">${esc(L.coach.name)}</h4><div class="meta" style="margin:2px 0 0">${esc(L.coach.biz||'')}</div></div></div>
+ return bar('My coach')+`<div class="card ccard"><span class="cav lg" aria-hidden="true">${esc(L.coach.name.split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</span><div><h4 style="margin:0">${esc(L.coach.name)}</h4><div class="meta" style="margin:2px 0 0">${esc(L.coach.biz||'')}</div></div><button class="lnk dng" data-act="coachrmask" style="margin-left:auto">Remove coach</button></div>
+ ${S.confirm==='coachrm'?`<div class="card crm"><h4 style="margin:0 0 6px">Remove ${esc(L.coach.name)} as your coach?</h4>
+  <ul class="crml"><li>You keep all your workouts, history and the programs they sent you.</li><li>${esc(L.coach.name.split(' ')[0])} won't see your workouts any more, and you won't get their messages or sessions.</li><li>LMF switches back to the individual version. In the live app you'd set up your own LMF membership, since your coach no longer covers it.</li></ul>
+  <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px"><button class="btn dng sm" data-act="coachrm">Remove coach</button><button class="btn sm" data-act="cancel">Keep coach</button></div></div>`:''}
  <div class="sec"><h3>Sessions</h3><span>${nx.length} booked</span></div>
  ${nx.length?nx.map(x=>`<div class="card csess"><div class="ct"><b>${cDay(x.start)}</b><span>${cTime(x.start)} · ${x.dur} min</span></div><div class="cb"><b>${esc(x.type)}</b><span>${esc([x.loc,x.note].filter(Boolean).join(' · '))}</span></div></div>`).join(''):'<div class="card"><div class="meta" style="margin:0">Nothing booked. Your coach books sessions from their app.</div></div>'}
  <div class="sec"><h3>Programs</h3><span>from your coach</span></div>
@@ -1451,7 +1454,8 @@ function profEditor(){const P=eqProfiles(), act=activeProf(), ed=S.pedit&&P.find
   <p class="warn" style="margin:12px 0 0">${act==='all'?'Right now every exercise is shown (Any equipment).':'Choose “Any” on the home screen to show every exercise.'}</p></div>`;}
 function vSettings(){
  const bands=cfg().bands||{};
- return bar('Settings')+`<div class="menu" style="margin-top:0"><button class="mbtn" data-act="nav" data-v="import">${bsym('free')}<div class="txt"><b>Import a plan</b><span>Paste a training plan from ChatGPT, Claude or another AI</span></div><span class="chev">${ICON.right}</span></button><button class="mbtn" data-act="nav" data-v="csvimp">${bsym('imp')}<div class="txt"><b>Import history</b><span>Bring your log over from Strong or Hevy</span></div><span class="chev">${ICON.right}</span></button><button class="mbtn" data-act="nav" data-v="lib">${bsym('lib')}<div class="txt"><b>Exercises</b><span>Rename, regroup, set bodyweight %, add or remove · ${lib().length} exercises</span></div><span class="chev">${ICON.right}</span></button></div>
+ const CL=coachLink();
+ return bar('Settings')+`${CL?`<div class="menu" style="margin-top:0"><button class="mbtn" data-act="nav" data-v="coach"><span class="cav" aria-hidden="true">${esc(CL.coach.name.split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</span><div class="txt"><b>My coach · ${esc(CL.coach.name)}</b><span>Messages, sessions, programs · remove coach</span></div><span class="chev">${ICON.right}</span></button></div>`:''}<div class="menu" style="margin-top:${CL?'12px':'0'}"><button class="mbtn" data-act="nav" data-v="import">${bsym('free')}<div class="txt"><b>Import a plan</b><span>Paste a training plan from ChatGPT, Claude or another AI</span></div><span class="chev">${ICON.right}</span></button><button class="mbtn" data-act="nav" data-v="csvimp">${bsym('imp')}<div class="txt"><b>Import history</b><span>Bring your log over from Strong or Hevy</span></div><span class="chev">${ICON.right}</span></button><button class="mbtn" data-act="nav" data-v="lib">${bsym('lib')}<div class="txt"><b>Exercises</b><span>Rename, regroup, set bodyweight %, add or remove · ${lib().length} exercises</span></div><span class="chev">${ICON.right}</span></button></div>
  <div class="sec"><h3>Units</h3><span>defaults</span></div>
  <div class="card"><div class="hrow" style="align-items:center;margin-bottom:10px"><span>Weights</span><div class="seg" role="group" aria-label="Weight unit">${['kg','lb'].map(u=>`<button data-act="wunit" data-u="${u}" class="${WU()===u?'on':''}">${u}</button>`).join('')}</div></div><div class="hrow" style="align-items:center"><span>Running, walking &amp; cycling</span><div class="seg" role="group" aria-label="Distance unit">${UNITS.long.map(u=>`<button data-act="setunit" data-k="long" data-u="${u}" class="${((cfg().units||{}).long||'km')===u?'on':''}">${u}</button>`).join('')}</div></div>
   <div class="hrow" style="align-items:center;margin-top:10px"><span>Swimming</span><div class="seg" role="group" aria-label="Swim unit">${UNITS.swim.map(u=>`<button data-act="setunit" data-k="swim" data-u="${u}" class="${((cfg().units||{}).swim||'m')===u?'on':''}">${u}</button>`).join('')}</div></div>
@@ -2473,6 +2477,8 @@ document.addEventListener('click',async ev=>{
  const card=b.closest('[data-id]'), w=card?store.items[card.dataset.id]:null;
  switch(a){
   case 'back': back(); break;
+  case 'coachrmask': S.confirm='coachrm'; render(); break;
+  case 'coachrm': {let L=null; try{L=JSON.parse(localStorage.getItem('lmf.coach')||'null');}catch(e){} if(L){const nm=L.coach&&L.coach.name; L.removed=Date.now(); L.msgs=(L.msgs||[]).concat({id:uid('m'),from:'client',text:'I\'ve removed you as my coach in LMF.',t:Date.now(),sys:true}); setCoachLink(L); S.confirm=null; S.stack=[]; S.view='home'; render(); window.scrollTo(0,0); toast((nm?nm.split(' ')[0]:'Coach')+' removed. You\'re on your own plan now.');} break;}
   case 'coachsend': {const ta=document.getElementById('cmsgin'), t=(ta&&ta.value||'').trim(); if(!t) break; const L=coachLink(); if(!L) break; L.msgs=(L.msgs||[]).concat({id:uid('m'),from:'client',text:t,t:Date.now()}); L.readC=Date.now(); setCoachLink(L); ta.value=''; document.getElementById('cthread').innerHTML=coachThread(L); ta.focus(); window.scrollTo(0,document.body.scrollHeight); break;}
   case 'coachprog': {const L=coachLink(); const x=L&&(L.programs||[]).find(p=>p.id===b.dataset.id); if(!x) break; x.added=true; setCoachLink(L);
    if(x.templates){const pname=uniqProg(x.name), now=Date.now(), byId={}; x.templates.forEach(t=>byId[t.id]=t);
@@ -2804,7 +2810,7 @@ store.init().then(async()=>{await coachSeed(); render();});
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.26.211641';
+ var APP_VERSION='2026.12.26.212052';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;

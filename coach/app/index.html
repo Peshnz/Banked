@@ -314,17 +314,18 @@ function seed(name,biz){
 
 /* ---------- linked client ("me") ---------- */
 function syncMeFromLink(){if(!D) return; const L=getLink(); if(!L) return; D.chats.me=L.msgs||[];}
-function pushMeToLink(){const L=getLink()||{v:1,client:{id:'me',name:'You'},msgs:[],sessions:[],programs:[],readC:0};
+function meLeft(){const L=getLink(); return !!(L&&L.removed);}
+function pushMeToLink(){if(meLeft()) return; const L=getLink()||{v:1,client:{id:'me',name:'You'},msgs:[],sessions:[],programs:[],readC:0};
  L.coach={name:D.trainer.name,biz:D.trainer.biz};
  L.sessions=D.sessions.filter(s=>s.cid==='me').map(s=>({id:s.id,start:s.start,dur:s.dur,type:s.type,loc:s.loc,note:s.note,cancelled:!!s.cancelled}));
  setLink(L);}
-function meLogs(){return lmfSessions().map(s=>({t:s.finished,name:s.name,vol:lmfVol(s),min:Math.round((s.finished-s.started)/6e4),pb:null,sets:(s.exercises||[]).reduce((a,e)=>a+(e.sets||[]).filter(x=>x.done!==false).length,0)})).sort((a,b)=>b.t-a.t);}
+function meLogs(){const L=getLink(); const cut=L&&L.removed; return lmfSessions().filter(x=>!cut||x.finished<cut).map(s=>({t:s.finished,name:s.name,vol:lmfVol(s),min:Math.round((s.finished-s.started)/6e4),pb:null,sets:(s.exercises||[]).reduce((a,e)=>a+(e.sets||[]).filter(x=>x.done!==false).length,0)})).sort((a,b)=>b.t-a.t);}
 const logsOf=cid=>cid==='me'?meLogs():(D.logs[cid]||[]).slice().sort((a,b)=>b.t-a.t);
 const msgsOf=cid=>{if(cid==='me'){const L=getLink(); return (L&&L.msgs)||[];} return D.chats[cid]||[];};
 function unreadOf(cid){const r=cid==='me'?((getLink()||{}).readP||0):(D.read[cid]||0); return msgsOf(cid).filter(m=>m.from==='client'&&m.t>r).length;}
 const unreadAll=()=>D.clients.reduce((a,c)=>a+unreadOf(c.id),0);
 function markRead(cid){if(cid==='me'){const L=getLink(); if(L){L.readP=Date.now(); setLink(L);}} else {D.read[cid]=Date.now(); save();}}
-function sendMsg(cid,text){const m={id:uid('m'),from:'coach',text,t:Date.now()};
+function sendMsg(cid,text){if(cid==='me'&&meLeft()){toast('This client removed you as their coach.'); return;} const m={id:uid('m'),from:'coach',text,t:Date.now()};
  if(cid==='me'){const L=getLink()||{v:1,msgs:[],sessions:[],programs:[]}; L.coach={name:D.trainer.name,biz:D.trainer.biz}; L.msgs=(L.msgs||[]).concat(m); L.readP=Date.now(); setLink(L);}
  else{(D.chats[cid]=D.chats[cid]||[]).push(m); D.read[cid]=Date.now(); save();
   // demo clients answer so the inbox feels alive
@@ -385,7 +386,7 @@ function vClients(){const q=S.q.toLowerCase(); const L=D.clients.filter(c=>!q.tr
  return `<div class="top"><div><h1>Clients</h1><div class="sub">${D.clients.length} active</div></div><button class="btn pri sm" data-act="newclient">+ Add client</button></div>
  <label class="sr" for="cq">Search clients</label><input id="cq" class="in" placeholder="Search clients" value="${esc(S.q)}" style="margin-bottom:12px">
  <div class="list">${L.map(c=>{const a=adherence(c.id), l=lastLog(c.id), u=unreadOf(c.id);
-  return `<button class="item" data-act="client" data-id="${c.id}">${av(c)}<div class="tx"><b>${esc(c.name)}${c.local?' <span class="linked">linked</span>':''}</b><span>${esc(c.goal||'')}</span><div class="bar ${a<50?'lo':a>=80?'hi':''}" title="Adherence ${a}%"><i style="width:${a}%"></i></div></div><div class="end">${u?`<span class="unread" aria-label="${u} unread">${u}</span><br>`:''}${a}%<br><small>${l?ago(l.t):'—'}</small></div></button>`;}).join('')||'<div class="empty">No clients match.</div>'}</div>`;}
+  return `<button class="item" data-act="client" data-id="${c.id}">${av(c)}<div class="tx"><b>${esc(c.name)}${c.local?(meLeft()?' <span class="badge red">left</span>':' <span class="linked">linked</span>'):''}</b><span>${esc(c.goal||'')}</span><div class="bar ${a<50?'lo':a>=80?'hi':''}" title="Adherence ${a}%"><i style="width:${a}%"></i></div></div><div class="end">${u?`<span class="unread" aria-label="${u} unread">${u}</span><br>`:''}${a}%<br><small>${l?ago(l.t):'—'}</small></div></button>`;}).join('')||'<div class="empty">No clients match.</div>'}</div>`;}
 
 function spark(L){const wk=[...Array(8)].map((_,i)=>{const end=sod(Date.now())+DAY-(7-i)*7*DAY; return L.filter(l=>l.t<end&&l.t>=end-7*DAY).length;});
  const mx=Math.max(4,...wk), w=300, h=56; const pts=wk.map((v,i)=>[i*(w/7),h-6-(v/mx)*(h-14)]);
@@ -409,7 +410,7 @@ function vClient(){const c=client(S.cid); if(!c) return go('clients'),''; const 
  else body=`<label class="f"><span>Private notes (only you see these)</span><textarea class="in" id="cnotes" rows="6" placeholder="Injuries, preferences, goals…">${esc(D.notes[c.id]||'')}</textarea></label><p class="small muted">Saves as you type.</p>`;
  if(c.local){const Lk=getLink(); const pr=(Lk&&Lk.programs)||[]; as.forEach(x=>{const m=pr.find(p=>p.aid===x.id); if(m) x.added=!!m.added;});}
  return `<div class="top"><button class="back" data-act="nav" data-v="clients" aria-label="Back to clients">${I.back}</button><div style="flex:1"></div></div>
- <div class="row" style="gap:14px;margin-bottom:14px">${av(c,true)}<div style="flex:1;min-width:0"><h2>${esc(c.name)}</h2><div class="muted small">${esc(c.goal||'')}</div><div class="small muted">Client since ${new Date(c.since).toLocaleDateString('en-NZ',{month:'short',year:'numeric'})}${c.local?' · <span class="linked">linked to LMF on this device</span>':''}</div></div></div>
+ <div class="row" style="gap:14px;margin-bottom:14px">${av(c,true)}<div style="flex:1;min-width:0"><h2>${esc(c.name)}</h2><div class="muted small">${esc(c.goal||'')}</div><div class="small muted">Client since ${new Date(c.since).toLocaleDateString('en-NZ',{month:'short',year:'numeric'})}${c.local?(meLeft()?' · <span class="badge red">removed you as coach</span>':' · <span class="linked">linked to LMF on this device</span>'):''}</div></div></div>
  <div class="grid2" style="margin-bottom:14px"><button class="btn" data-act="thread" data-id="${c.id}">Message${u?` <span class="unread">${u}</span>`:''}</button><button class="btn" data-act="newsess" data-cid="${c.id}">Book session</button></div>
  <div class="seg" role="tablist" style="margin-bottom:14px">${tabs.map(([k,l])=>`<button class="chip ${S.tab===k?'on':''}" role="tab" aria-selected="${S.tab===k}" data-act="ctab" data-v="${k}">${l}</button>`).join('')}</div>${body}`;}
 
@@ -571,6 +572,7 @@ document.addEventListener('submit',ev=>{const f=ev.target; const k=f.dataset.for
   if(s.id){const i=D.sessions.findIndex(x=>x.id===s.id); const old=D.sessions[i]; D.sessions[i]=rec; if(old.cid==='me'||rec.cid==='me') pushMeToLink();} else D.sessions.push(rec);
   save(); if(rec.cid==='me') pushMeToLink(); S.sheet=null; S.day=sod(start); render(); toast(clash?'Booked · overlaps another session':'Session booked for '+fmtDay(start)+' '+fmtTime(start)); return;}
  if(k==='assign'){const p=D.programs.find(x=>x.id===v.pid), [y,m,d]=v.start.split('-').map(Number); const a={id:uid('a'),cid:v.cid,pid:v.pid,start:new Date(y,m-1,d).getTime(),sent:Date.now()}; D.assigned.push(a); save();
+  if(v.cid==='me'&&meLeft()){S.sheet=null; render(); toast('This client removed you as their coach.'); return;}
   if(v.cid==='me'){const L=getLink()||{v:1,msgs:[],sessions:[],programs:[],readC:0}; L.coach={name:D.trainer.name,biz:D.trainer.biz}; const ci=coachItems(), tids=[...new Set(Object.values(p.days))], templates=tids.map(id=>ci[id]).filter(Boolean), names=new Set(templates.flatMap(t=>(t.exercises||[]).map(e=>e.name))), lib=((ci.cfg&&ci.cfg.lib)||[]).filter(e=>names.has(e.name)&&!e.src);
   L.programs=(L.programs||[]).concat({id:uid('lp'),aid:a.id,name:p.name,weeks:p.weeks,start:a.start,sent:a.sent,templates,days:p.days,lib,added:false}); L.msgs=(L.msgs||[]).concat({id:uid('m'),from:'coach',text:'I\'ve sent you a new program: '+p.name+'. Open My coach in LMF to add it to your schedule.',t:Date.now()}); setLink(L);}
   S.sheet=null; const c=client(v.cid); toast(p.name+' sent to '+(c.local?'LMF on this device':c.name.split(' ')[0])); if(S.view==='client') {S.tab='program';} render(); return;}
