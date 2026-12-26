@@ -162,6 +162,21 @@ details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12p
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:14px}
 .chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.rvname{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px}.rvname span{color:var(--gold);font-size:22px;line-height:1}.rvname:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.rvhead{margin:0 0 14px}.rvhead h2{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-size:26px;margin:0 0 4px}
+.rvtop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.rvtop b{font-family:var(--display);font-size:26px}.rvtop>span{color:var(--muted);font-size:14px;flex:1}
+.rvseg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.rvseg button{border:1px solid var(--line);background:none;color:var(--fg);border-radius:20px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}.rvseg button.on{background:var(--gold);border-color:var(--gold);color:var(--accent-fg)}
+.rvtop .rvseg{margin:0}
+.bch{display:flex;gap:8px;align-items:flex-end;height:170px;overflow-x:auto;padding:4px 2px 0;scrollbar-width:thin}
+.bcol{flex:0 0 46px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.bcol i{display:block;width:30px;background:var(--gold);border-radius:6px 6px 2px 2px;min-height:3px}
+.bcol .bv{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--fg);white-space:nowrap}
+.bcol small{font-size:11px;color:var(--muted);white-space:nowrap}
+.bcempty{color:var(--muted);font-size:14px;padding:18px 0;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.rvt{width:100%;border-collapse:collapse;margin:6px 0 12px;font-family:var(--mono)}.rvt th{font-family:var(--body);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:500;padding:4px 6px}
+.rvt td{padding:8px 6px;border-top:1px solid var(--line);font-size:16px}.rvt .rl{width:56px;font-weight:700}.rvt .rl.tw{color:var(--muted)}.rvt .rl.tf{color:var(--danger)}.rvt .rl.td{color:var(--gold)}.rvt tr.rd td{background:var(--surface-2)}
+.rvh>span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+
 .csvrl{display:grid;gap:6px}.csvri{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.csvri input{width:20px;height:20px;margin-top:3px;accent-color:var(--gold);flex:none}.csvri .tx{display:grid;gap:2px;min-width:0}.csvri small{color:var(--muted);font-size:13px}.csvri em{font-style:normal;color:var(--gold)}
 
 html.coachmode [data-act=start],html.coachmode [data-act=schedtpl],html.coachmode [data-act=resume],html.coachmode [data-act=replacestart],html.coachmode [data-act=freestyle],html.coachmode [data-act=popstart],html.coachmode .llv,html.coachmode .gear{display:none!important}
@@ -1179,7 +1194,7 @@ function tplPreview(w){
 function tplCard(w){
   const sets=w.exercises.reduce((a,e)=>a+e.sets.length,0);
   const conf=S.confirm===w.id;
-  return `<div class="card" data-id="${w.id}"><h4>${esc(w.name)}</h4>
+  return `<div class="card" data-id="${w.id}">${w.type==='weights'&&!w.hyrox&&!w.circuit?`<h4><button class="rvname" data-act="rview">${esc(w.name)}<span aria-hidden="true">›</span></button></h4>`:`<h4>${esc(w.name)}</h4>`}
    <div class="meta">${w.program?`<span class="tag">${esc(w.program)}</span>`:`<span class="tag">${esc(w.type)}</span>`} ${w.hyrox?esc(hyLabel(w.hyrox)):w.circuit?`${w.exercises.length} stations · ${w.circuit.rounds} rounds · ${CFMT[w.circuit.format]}`:`${w.exercises.length} exercises · ${sets} sets`}${w.lastDone?' · last done '+fmtDate(w.lastDone):''}</div>
    ${w.hyrox?hyKitHtml(w.hyrox):''}
    ${curEquip()&&tplNeeds(w).length?`<div class="meta"><span class="${fitsNow(w)?'good':'bad'}">${fitsNow(w)?'✓ Fits your current profile ('+esc(profName())+')':'Equipment missing in your current profile ('+esc(profName())+')'}</span></div>`:''}
@@ -1195,6 +1210,36 @@ function lastFor(name,angle){
  return null;
 }
 
+
+
+/* ---------- Routine view: the routine's history plus each exercise's own history, as bar charts ---------- */
+function barChart(P,fmt,empty){if(!P.length) return `<div class="bcempty">${empty||'No history yet.'}</div>`; const mx=Math.max(...P.map(p=>p.v))||1;
+ return `<div class="bch" role="img" aria-label="${esc(P.map(p=>fmtDate(p.t)+': '+fmt(p.v)).join('; '))}">${P.map(p=>`<div class="bcol"><span class="bv">${fmt(p.v)}</span><i style="height:${Math.max(3,Math.round(p.v/mx*100))}%"></i><small>${new Date(p.t).toLocaleDateString('en-NZ',{day:'numeric',month:'short'})}</small></div>`).join('')}</div>`;}
+const RV_RANGE={'3m':91,'1y':365,'all':1e6};
+function rvSessions(w){const k=nkey(w.name), cut=Date.now()-RV_RANGE[S.rvRange||'3m']*864e5; return store.list('session').filter(x=>x.finished&&x.finished>=cut&&(x.templateId===w.id||nkey(x.name)===k)).sort((a,b)=>a.finished-b.finished);}
+function exPoints(name,metric){const k=nkey(name), cut=Date.now()-RV_RANGE[S.rvRange||'3m']*864e5, out=[];
+ store.list('session').filter(x=>x.finished&&x.finished>=cut).sort((a,b)=>a.finished-b.finished).forEach(x=>{const e=x.exercises.find(e=>nkey(e.name)===k); if(!e) return; const D=e.sets.filter(st=>st.done&&st.t!=='w'); if(!D.length) return;
+  let v=0; if(metric==='top') v=Math.max(...D.map(st=>+st.kg||0)); else if(metric==='e1rm') v=Math.max(...D.map(st=>e1rm(st.kg,st.reps))); else if(metric==='vol') v=e.sets.reduce((a,st)=>a+setVol(e,st,x.bw),0); else v=D.reduce((a,st)=>a+(+st.reps||0)+(st.drops||[]).filter(d=>d.done).reduce((b,d)=>b+(+d.reps||0),0),0);
+  if(v>0) out.push({t:x.finished,v});}); return out.slice(-16);}
+function rvSetRows(e){let n=0; return e.sets.map(st=>{const lab=st.t==='w'?'W':st.t==='f'?'F':String(++n);
+ return `<tr class="${st.t==='w'?'rw':''}"><td class="rl ${st.t?'t'+st.t:''}">${lab}</td><td>${st.kg!==''&&st.kg!=null?wv(st.kg):'–'}</td><td>${st.reps||'–'}</td></tr>`+(st.drops||[]).map(d=>`<tr class="rd"><td class="rl td">D</td><td>${d.kg!==''&&d.kg!=null?wv(d.kg):'–'}</td><td>${d.reps||'–'}</td></tr>`).join('');}).join('');}
+function vRoutine(){const w=store.items[S.rvId]; if(!w) return bar('Routine')+'<div class="card"><div class="meta">This routine has been deleted.</div></div>';
+ const m=S.rvMetric||'vol', em=S.rvEx||'top', L=rvSessions(w);
+ const pts=L.map(x=>({t:x.finished,v:m==='vol'?volume(x):m==='reps'?x.exercises.reduce((a,e)=>a+e.sets.filter(st=>st.done&&st.t!=='w').reduce((b,st)=>b+(+st.reps||0),0),0):Math.round((x.finished-x.started)/6e4)})).filter(p=>p.v>0);
+ const fm=m==='vol'?(v=>fmtVol(v,true)):m==='reps'?(v=>String(v)):(v=>v+'m');
+ const efm=em==='vol'?(v=>fmtVol(v,true)):em==='reps'?(v=>String(v)):(v=>wv(v)+'');
+ const chips=(act,cur,opts)=>`<div class="seg rvseg" role="group">${opts.map(([k,l])=>`<button class="${cur===k?'on':''}" data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;
+ const sets=w.exercises.reduce((a,e)=>a+e.sets.length,0);
+ return bar('Routine')+`<div class="rvhead" data-id="${w.id}"><h2>${esc(w.name)}</h2><div class="meta">${w.exercises.length} exercises · ${sets} sets${w.lastDone?' · last done '+fmtDate(w.lastDone):''}</div>
+  <button class="btn ok full" data-act="start" style="margin-top:12px">Start routine</button></div>
+  <div class="card rvchart"><div class="rvtop"><b>${pts.length?fm(pts[pts.length-1].v):'–'}</b><span>${pts.length?fmtDate(pts[pts.length-1].t):'No sessions yet'}</span>${chips('rvrange',S.rvRange||'3m',[['3m','3 months'],['1y','Year'],['all','All']])}</div>
+  ${barChart(pts,fm,'Finish this routine to start its history.')}
+  ${chips('rvmetric',m,[['vol','Volume'],['reps','Reps'],['dur','Duration']])}</div>
+  <div class="sec"><h3>Exercises</h3><span data-id="${w.id}"><button class="lnk" data-act="edit">Edit routine</button></span></div>
+  ${chips('rvex',em,[['top','Heaviest'],['e1rm','Best 1RM'],['vol','Volume'],['reps','Reps']])}
+  ${w.exercises.map(e=>{const P=exPoints(e.name,em); return `<div class="card rvex"><h4>${esc(dispName(e))}</h4>
+   <table class="rvt"><thead><tr><th>Set</th><th>${WU()}</th><th>Reps</th></tr></thead><tbody>${rvSetRows(e)}</tbody></table>
+   <div class="rvh"><span>${em==='top'?'Heaviest weight ('+WU()+')':em==='e1rm'?'Best estimated 1 rep max ('+WU()+')':em==='vol'?'Volume':'Total reps'}</span>${barChart(P,efm,'No history for this exercise yet.')}</div></div>`;}).join('')}`;}
 
 /* ---------- Set types: warm-up, to failure, drop sets and rest-pause ---------- */
 function setLabels(sets){let n=0; return sets.map(x=>x&&x.t==='w'?'W':String(++n));}
@@ -2242,7 +2287,7 @@ async function csvCommit(){const c=S.csv; let r; try{r=parseHistoryCsv(c.text,c)
  S.csv=null; S.stack=['home']; S.view=RT.length&&!todo.length?'home':'history'; render(); window.scrollTo(0,0);
  toast([todo.length?`Imported ${todo.length} session${todo.length===1?'':'s'}`:'',RT.length?`saved ${RT.length} routine${RT.length===1?'':'s'}`:'',add.length?`${add.length} new exercise${add.length>1?'s':''}`:''].filter(Boolean).join(', ').replace(/^s/,'S'));}
 
-const VIEWS={home:vHome,create:vCreate,build:vBuild,choose:vChoose,log:vLog,history:vHistory,hist:vHistDetail,settings:vSettings,lib:vLib,import:vImport,yoga:vYoga,chooseCat:vChooseCat,bank:vBank,cal:vCal,progsched:vProgSched,csvimp:vCsvImport,start:vStart,coach:vCoach};
+const VIEWS={home:vHome,create:vCreate,build:vBuild,choose:vChoose,log:vLog,history:vHistory,hist:vHistDetail,settings:vSettings,lib:vLib,import:vImport,yoga:vYoga,chooseCat:vChooseCat,bank:vBank,cal:vCal,progsched:vProgSched,csvimp:vCsvImport,start:vStart,coach:vCoach,routine:vRoutine};
 function render(){
  try{$app.innerHTML=(VIEWS[S.view]||vHome)(); renderRest(); if(window.__lmfSyncBack) setTimeout(window.__lmfSyncBack,0);}
  catch(err){console.error(err); $app.innerHTML=bar('Something went wrong')+`<div class="empty"><b>This screen failed to load</b>Tell Claude this message: ${esc(err&&err.message||err)}<div class="row"><button class="btn pri" data-act="gohome">Back to home</button></div></div>`;}
@@ -2595,6 +2640,8 @@ document.addEventListener('click',async ev=>{
   case 'saveplan': {const d=S.draft; const obj={...clone(d),name:d.name.trim(),updated:Date.now()}; delete obj.editing; if(!obj.created) obj.created=Date.now(); await store.put(obj); toast('Workout saved'); S.ccat=obj.type||'weights'; S.draft=null; {const prev=S.stack.pop(); S.view=prev&&prev!=='build'&&prev!=='log'&&prev!=='home'?prev:'chooseCat'; if(!S.stack.length) S.stack=['home'];} render(); break;}
   case 'example': {const o={...clone(EXAMPLE),id:uid('w_'),kind:'template',type:'weights',created:Date.now(),updated:Date.now()}; await store.put(o); render(); break;}
   case 'edit': S.draft={...clone(w),editing:true}; go('build'); break;
+  case 'rview': S.rvId=w.id; go('routine'); setTimeout(()=>document.querySelectorAll('.bch').forEach(c=>c.scrollLeft=c.scrollWidth),30); break;
+  case 'rvrange': case 'rvmetric': case 'rvex': S[{rvrange:'rvRange',rvmetric:'rvMetric',rvex:'rvEx'}[a]]=b.dataset.v; keepScroll(render); document.querySelectorAll('.bch').forEach(c=>c.scrollLeft=c.scrollWidth); break;
   case 'dup': {const o={...clone(w),id:uid('w_'),name:w.name+' (copy)',created:Date.now(),updated:Date.now()}; delete o.lastDone; await store.put(o); toast('Duplicated'); render(); break;}
   case 'askdel': S.confirm=w.id; render(); break;
   case 'delplan': await store.del(w.id); S.confirm=null; toast('Plan deleted'); render(); break;
@@ -2744,7 +2791,7 @@ store.init().then(async()=>{await coachSeed(); render();});
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.26.023503';
+ var APP_VERSION='2026.12.26.211239';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
