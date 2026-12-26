@@ -504,7 +504,7 @@ function render(soft){
  if(soft&&(S.view==='build'&&S.bTab==='workouts'||document.activeElement&&/^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(document.activeElement.tagName))){updNav(); return;}
  const V={today:vToday,clients:vClients,client:vClient,schedule:vSchedule,build:vBuild,wedit:vWEdit,pedit:vPEdit,inbox:vInbox,thread:vThread}[S.view]||vToday;
  const n=nav(); const body=V();
- $app.innerHTML=`<div class="shell">${n.side}<main class="main" id="main">${body}</main></div>${n.tabs}${sheetHtml()}`;
+ $app.innerHTML=`<div class="shell">${n.side}<main class="main" id="main">${body}</main></div>${n.tabs}${sheetHtml()}`; if(window.__ptSyncBack) setTimeout(window.__ptSyncBack,0);
  if(S.view==='thread'){markRead(S.cid); scrollThread(); updNav();}
 }
 function updNav(){const n=nav(); const s=document.querySelector('.side'), t=document.querySelector('.tabs'); if(s) s.outerHTML=n.side; if(t) t.outerHTML=n.tabs;}
@@ -586,6 +586,16 @@ window.addEventListener('storage',e=>{if(!D) return; if(e.key===LIBK&&!(S.view==
  const sel=t=>{try{t.select();}catch(_){} try{if(t.type!=='number') t.setSelectionRange(0,t.value.length);}catch(_){}};
  document.addEventListener('focusin',e=>{const t=e.target; if(!t.matches||!t.matches(NUM)) return; t._fresh=true; sel(t); setTimeout(()=>sel(t),0); setTimeout(()=>{if(document.activeElement===t) sel(t);},120); setTimeout(()=>{t._fresh=false;},600);});
  ['mouseup','touchend','click'].forEach(k=>document.addEventListener(k,e=>{const t=e.target; if(t&&t._fresh&&t.matches&&t.matches(NUM)){if(k==='mouseup') e.preventDefault(); setTimeout(()=>sel(t),0); if(k==='click') t._fresh=false;}},true));
+})();
+
+/* Phone back button: close a pop-up, then step back (client → clients, chat → inbox, program → build, tab → today). Exits only from Today. */
+(function(){let guard=false; const PARENT={client:'clients',thread:'inbox',pedit:'build',wedit:'build'};
+ const deep=()=>!!D&&(!!S.sheet||S.view!=='today');
+ const sync=()=>{if(deep()&&!guard){try{history.pushState({ptBack:1},''); guard=true;}catch(e){}}};
+ window.__ptSyncBack=sync;
+ window.addEventListener('popstate',()=>{guard=false; if(!D) return;
+  if(S.sheet){S.sheet=null; render();} else if(S.view!=='today'){go(PARENT[S.view]||'today');}
+  setTimeout(sync,0);});
 })();
 load(); if(D){pushMeToLink(); if(D.workouts&&D.workouts.length&&!coachTemplates().length){try{localStorage.setItem(SEEDK,JSON.stringify(seedOf(D.workouts)));}catch(e){} warmLibrary();} delete D.workouts; save();} render();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}

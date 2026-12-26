@@ -2244,7 +2244,7 @@ async function csvCommit(){const c=S.csv; let r; try{r=parseHistoryCsv(c.text,c)
 
 const VIEWS={home:vHome,create:vCreate,build:vBuild,choose:vChoose,log:vLog,history:vHistory,hist:vHistDetail,settings:vSettings,lib:vLib,import:vImport,yoga:vYoga,chooseCat:vChooseCat,bank:vBank,cal:vCal,progsched:vProgSched,csvimp:vCsvImport,start:vStart,coach:vCoach};
 function render(){
- try{$app.innerHTML=(VIEWS[S.view]||vHome)(); renderRest();}
+ try{$app.innerHTML=(VIEWS[S.view]||vHome)(); renderRest(); if(window.__lmfSyncBack) setTimeout(window.__lmfSyncBack,0);}
  catch(err){console.error(err); $app.innerHTML=bar('Something went wrong')+`<div class="empty"><b>This screen failed to load</b>Tell Claude this message: ${esc(err&&err.message||err)}<div class="row"><button class="btn pri" data-act="gohome">Back to home</button></div></div>`;}
 }
 
@@ -2354,7 +2354,7 @@ function startFrom(w,ft){
   exercises:w?planToSession(w):[]};
  if(w&&w.circuit) S.session.circuit={...clone(w.circuit),phase:'ready',round:0,st:0};
  if(w&&w.hyrox) S.session.hy={cfg:clone(w.hyrox),laps:hyLaps(w.hyrox),i:0,phase:'ready'};
- S.expandAll=false; S.open=new Set(); S.lastCur=null; saveActive(); S.stack=['home']; S.view='log'; S.confirm=null; render(); window.scrollTo(0,0);
+ S.expandAll=false; S.open=new Set(); S.lastCur=null; saveActive(); if(S.view!=='log'&&S.view!=='home') S.stack.push(S.view); else if(S.view==='home') S.stack=['home']; S.stack=S.stack.filter(v=>v!=='log'&&v!=='build'); if(S.stack[0]!=='home') S.stack.unshift('home'); S.view='log'; S.confirm=null; render(); window.scrollTo(0,0);
 }
 const EXAMPLE={name:'Push Day (example)',notes:'Example plan. Edit or delete it.',exercises:[
  {name:'Bench Press',muscle:'Chest',rest:120,sets:[{kg:60,reps:8},{kg:60,reps:8},{kg:60,reps:8}]},
@@ -2592,7 +2592,7 @@ document.addEventListener('click',async ev=>{
    if(!isCardio(e)){if(l.t==='f') o.t='f'; if(l.drops&&l.drops.length) o.drops=l.drops.map(d=>blankDrop(d,S.view==='log'));}
    e.sets.push(o); if(S.view==='log') saveActive(); render(); break;}
   case 'rmset': S.draft.exercises[ei].sets.splice(si,1); S.setMenu=null; render(); break;
-  case 'saveplan': {const d=S.draft; const obj={...clone(d),name:d.name.trim(),updated:Date.now()}; delete obj.editing; if(!obj.created) obj.created=Date.now(); await store.put(obj); toast('Workout saved'); S.ccat=obj.type||'weights'; S.draft=null; S.stack=['home','choose']; S.view='chooseCat'; render(); break;}
+  case 'saveplan': {const d=S.draft; const obj={...clone(d),name:d.name.trim(),updated:Date.now()}; delete obj.editing; if(!obj.created) obj.created=Date.now(); await store.put(obj); toast('Workout saved'); S.ccat=obj.type||'weights'; S.draft=null; {const prev=S.stack.pop(); S.view=prev&&prev!=='build'&&prev!=='log'&&prev!=='home'?prev:'chooseCat'; if(!S.stack.length) S.stack=['home'];} render(); break;}
   case 'example': {const o={...clone(EXAMPLE),id:uid('w_'),kind:'template',type:'weights',created:Date.now(),updated:Date.now()}; await store.put(o); render(); break;}
   case 'edit': S.draft={...clone(w),editing:true}; go('build'); break;
   case 'dup': {const o={...clone(w),id:uid('w_'),name:w.name+' (copy)',created:Date.now(),updated:Date.now()}; delete o.lastDone; await store.put(o); toast('Duplicated'); render(); break;}
@@ -2723,6 +2723,19 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
  ['mouseup','touchend','click'].forEach(k=>document.addEventListener(k,e=>{const t=e.target; if(t&&t._fresh&&t.matches&&t.matches(NUM)){if(k==='mouseup') e.preventDefault(); setTimeout(()=>sel(t),0); if(k==='click') t._fresh=false;}},true));
 })();
 
+/* Phone back button = the app's back: close the top pop-up, cancel a confirm, or step back one screen. Exits only from home. */
+(function(){let guard=false;
+ const deep=()=>!!$layer.querySelector('.sheet')||!!S.confirm||S.view!=='home'||S.stack.length>0;
+ const sync=()=>{if(deep()&&!guard){try{history.pushState({lmfBack:1},''); guard=true;}catch(e){}}};
+ window.__lmfSyncBack=sync;
+ window.addEventListener('popstate',()=>{guard=false;
+  if($layer.querySelector('.sheet')){closeTopSheet(); if(S.pick&&!$layer.querySelector('.sheet')) S.pick.kind=null;}
+  else if(S.confirm){S.confirm=null; render();}
+  else if(S.view!=='home'||S.stack.length) back();
+  setTimeout(sync,0);});
+ new MutationObserver(()=>setTimeout(sync,0)).observe($layer,{childList:true});
+})();
+
 render();
 store.init().then(async()=>{await coachSeed(); render();});
 })();
@@ -2731,7 +2744,7 @@ store.init().then(async()=>{await coachSeed(); render();});
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.26.023152';
+ var APP_VERSION='2026.12.26.023503';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
