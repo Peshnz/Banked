@@ -2724,14 +2724,14 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 })();
 
 render();
-store.init().then(async()=>{await coachSeed(); const c=cfg(); if(!COACH&&!c.onb&&S.view==='home'&&!store.list('template').length&&!store.list('session').length){S.onb={step:1,days:3,cardio:true}; S.view='start';} render();});
+store.init().then(async()=>{await coachSeed(); render();});
 })();
 </script>
 
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.26.022944';
+ var APP_VERSION='2026.12.26.023152';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
