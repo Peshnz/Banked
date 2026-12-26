@@ -176,6 +176,7 @@ details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12p
 .rvt{width:100%;border-collapse:collapse;margin:6px 0 12px;font-family:var(--mono)}.rvt th{font-family:var(--body);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:500;padding:4px 6px}
 .rvt td{padding:8px 6px;border-top:1px solid var(--line);font-size:16px}.rvt .rl{width:56px;font-weight:700}
 .rvexb{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}.rvexb:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}.rvchev::after{content:'▾';color:var(--gold);font-size:18px}.rvex.open .rvchev::after{content:'▴'}.rvmore{margin-top:2px}.rvh .rvseg{margin:0}
+.rvhow{font-family:var(--body);font-style:normal;font-size:12px;color:var(--muted);margin-left:6px}
 .rvt td.rph{color:var(--muted);font-style:italic}
 .rvh>span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 
@@ -1242,7 +1243,9 @@ function exPoints(name,metric){const k=nkey(name), cut=Date.now()-RV_RANGE[S.rvR
   const bw=isBW(e)?sessBw(x):0, ld=st=>{if(!isBW(e)) return eff(e,st,0); const m=st.mode||e.bwMode||'add'; const add=m==='add'?(+val(st,'kg')||0):0, ast=m==='band'?((bandOf(val(st,'band'))||{}).a||0):0; return bw?Math.max(0,Math.round((bw+add-ast)*10)/10):0;};
   let v=0; if(metric==='top') v=Math.max(...D.map(ld)); else if(metric==='e1rm') v=Math.max(...D.map(st=>e1rm(ld(st),st.reps))); else if(metric==='vol') v=e.sets.reduce((a,st)=>a+setVol(e,st,bw),0); else v=D.reduce((a,st)=>a+(+st.reps||0)+(st.drops||[]).filter(d=>d.done).reduce((b,d)=>b+(+d.reps||0),0),0);
   if(v>0) out.push({t:x.finished,v});}); return out.slice(-16);}
-function rvLoad(e,st){if(!isBW(e)) return st.kg!==''&&st.kg!=null?wv(st.kg):'–'; if((st.mode||e.bwMode)==='band'){const b=bandOf(st.band); return b?b.n+' band':'Band';} return +st.kg?'BW +'+wv(st.kg):+st.kg<0?'BW '+wv(st.kg):'BW';}
+function rvLoad(e,st){if(!isBW(e)) return st.kg!==''&&st.kg!=null?wv(st.kg):'–';
+ const band=(st.mode||e.bwMode)==='band', b=band?bandOf(st.band):null, add=band?0:(+st.kg||0), ast=b?b.a:0, how=band?(b?b.n+' band':'Band'):(add>0?'BW +'+wv(add):add<0?'BW '+wv(add):'BW'), bw=latestBw();
+ if(!bw) return how; const v=Math.max(0,Math.round((bw+add-ast)*10)/10); return `${wv(v)} <small class="rvhow">${how}</small>`;}
 function rvSetRows(e){let n=0; const last=lastFor(e.name,e.angle)||[]; return e.sets.map((st,j)=>{const lab=st.t==='w'?'W':st.t==='f'?'F':String(++n); const ls=last[j]||{}, blankKg=st.kg===''||st.kg==null, blankR=!st.reps; if(blankKg&&ls.kg!==''&&ls.kg!=null) st={...st,kg:ls.kg,_ph:1}; if(blankR&&ls.reps) st={...st,reps:ls.reps,_phr:1};
  return `<tr class="${st.t==='w'?'wu':st.t==='f'?'tf':''}"><td class="rl"><span class="stp ${st.t?'t'+st.t:''}">${lab}</span></td><td class="${st._ph?'rph':''}">${rvLoad(e,st)}</td><td class="${st._phr?'rph':''}">${st.reps||'–'}</td></tr>`+(st.drops||[]).map(d=>`<tr class="drop"><td class="rl"><span class="dl">${d.rp?'RP':'↓ Drop'}</span></td><td>${rvLoad(e,d)}</td><td>${d.reps||'–'}</td></tr>`).join('');}).join('');}
 function vRoutine(){const w=store.items[S.rvId]; if(!w) return bar('Routine')+'<div class="card"><div class="meta">This routine has been deleted.</div></div>';
@@ -2822,7 +2825,7 @@ store.init().then(async()=>{await coachSeed(); render();});
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.26.220509';
+ var APP_VERSION='2026.12.26.221313';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
