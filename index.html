@@ -961,8 +961,8 @@ function vStart(){const o=S.onb||(S.onb={step:1,days:3,cardio:true});
   <button class="obig" data-act="onb1" data-v="exp"><b>Already training</b><span>I know my way around. Take me to the app.</span></button>
   <button class="btn ghost" data-act="onbskip" style="margin-top:6px">Skip for now</button></div>`;
  if(o.step==='exp') return bar('Get started',true)+`<div class="onb"><div class="onbq"><h3>Welcome in</h3></div><p class="warn">Bring your history and plans with you, or just start logging.</p>
-  <button class="btn dash" data-act="onbgo" data-v="csvimp">${dsym('log')}Import history from Strong or Hevy</button>
-  <button class="btn dash" data-act="onbgo" data-v="import" style="margin-top:10px">${dsym('free')}Import a plan from AI</button>
+  <button class="btn dash" data-act="onbgo" data-v="import">${dsym('free')}Import a plan from AI</button>
+  <button class="btn dash" data-act="onbgo" data-v="csvimp" style="margin-top:10px">${dsym('imp')}Import from Strong or Hevy</button>
   <button class="btn pri" data-act="onbgo" data-v="home" style="margin-top:16px">Start logging</button></div>`;
  if(o.step===2){const P=eqProfiles(); return bar('Get started',true)+`<div class="onb">${head(2,'Where will you train?')}<p class="warn">Your plan only uses equipment you have. You can change what's in each place later in Settings.</p>
   ${P.map(p=>`<button class="obig ${o.prof===p.id?'on':''}" data-act="onbprof" data-v="${esc(p.id)}"><b>${esc(p.n)}</b><span>${p.eq.length?esc(eqText(p.eq.slice(0,8)))+(p.eq.length>8?' and more':''):'No equipment'}</span></button>`).join('')}
@@ -1077,6 +1077,7 @@ function vHome(){
  ${!COACH&&showOn('stats')?`<div class="stats"><div><b>${thisWeek}</b><span>Last 7 days</span></div><div><b>${fmtVol(vol,true)}</b><span>Volume</span></div><div><b>${s.length}</b><span>All time</span></div></div>`:''}
  ${COACH?'':`<div id="schedbox" style="margin-top:18px">${S.schedForm?schedForm():`<button class="btn dash" data-act="nav" data-v="cal">${dsym('cal')}Workout Schedule</button><button class="btn dash" data-act="schedopen" style="margin-top:10px">${dsym('cal')}Schedule a workout</button>`}</div>`}
  ${showOn('ai')?`<button class="btn dash" data-act="nav" data-v="import" style="margin-top:10px">${dsym('free')}Import a plan from AI</button>`:''}
+ ${COACH?'':`<button class="btn dash" data-act="nav" data-v="csvimp" style="margin-top:10px">${dsym('imp')}Import from Strong or Hevy</button>`}
  ${COACH?'':`<button class="btn dash" data-act="onbopen" style="margin-top:10px">${dsym('lift')}New to training? Get a starter plan</button>`}`;
 }
 
@@ -1583,8 +1584,7 @@ function vImport(){const r=S.imp||(S.imp={text:'',res:null,err:''});
  <textarea class="t" id="imptext" rows="8" placeholder="Paste your AI's reply here">${esc(r.text)}</textarea>
  <label class="filep">Or choose a file<input type="file" id="impfile" accept=".json,.txt,application/json,text/plain"></label>
  ${r.err?`<p class="err">${esc(r.err)}</p>`:''}
- ${r.res?impPreview(r.res):'<button class="btn pri" data-act="impcheck" style="margin-top:12px">Check plan</button>'}
- <button class="btn dash" data-act="nav" data-v="csvimp" style="margin-top:18px">${dsym('imp')}Import past workouts from Strong or Hevy</button>`;}
+ ${r.res?impPreview(r.res):'<button class="btn pri" data-act="impcheck" style="margin-top:12px">Check plan</button>'}`;}
 async function impCommit(){if(S.importing) return; S.importing=true; try{await impRun();}finally{S.importing=false;}}
 async function impRun(){let r; try{r=parseImport(S.imp.text);}catch(e){S.imp.err=e.message; S.imp.res=null; render(); return;}
  const have=new Set(lib().map(x=>x.name)); const add=r.newEx.filter(x=>!have.has(x.name));
@@ -2731,7 +2731,7 @@ store.init().then(async()=>{await coachSeed(); const c=cfg(); if(!COACH&&!c.onb&
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.26.022235';
+ var APP_VERSION='2026.12.26.022944';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
