@@ -174,7 +174,7 @@ details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12p
 .bcol small{font-size:11px;color:var(--muted);white-space:nowrap}
 .bcempty{color:var(--muted);font-size:14px;padding:18px 0;text-align:center;border:1px dashed var(--line);border-radius:12px}
 .rvt{width:100%;border-collapse:collapse;margin:6px 0 12px;font-family:var(--mono)}.rvt th{font-family:var(--body);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:500;padding:4px 6px}
-.rvt td{padding:8px 6px;border-top:1px solid var(--line);font-size:16px}.rvt .rl{width:56px;font-weight:700}.rvt .rl.tw{color:var(--muted)}.rvt .rl.tf{color:var(--danger)}.rvt .rl.td{color:var(--gold)}.rvt tr.rd td{background:var(--surface-2)}
+.rvt td{padding:8px 6px;border-top:1px solid var(--line);font-size:16px}.rvt .rl{width:56px;font-weight:700}
 .rvh>span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 
 .csvrl{display:grid;gap:6px}.csvri{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.csvri input{width:20px;height:20px;margin-top:3px;accent-color:var(--gold);flex:none}.csvri .tx{display:grid;gap:2px;min-width:0}.csvri small{color:var(--muted);font-size:13px}.csvri em{font-style:normal;color:var(--gold)}
@@ -430,6 +430,19 @@ tr.drop td{border-top:1px dashed var(--line)}
 tr.drop td:first-child{padding-left:20px}
 .dl{font-family:var(--mono);font-weight:700;color:var(--muted)}
 tr.smenu td{background:var(--surface-2);border-top:0}
+/* Set types stand out: warm-up (grey), to failure (red), drop / rest-pause (indented band). Done rows keep their done colour. */
+table tr.wu>td{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+table tr.wu>td:first-child{box-shadow:inset 4px 0 0 var(--muted)}
+tr.wu .snb,.stp.tw{display:inline-block;text-decoration:none;background:var(--surface-2);border:1px solid var(--muted);color:var(--muted);border-radius:6px;padding:2px 8px;font-weight:700;line-height:1.3;min-width:0}
+table tr.tf>td{background:color-mix(in srgb,var(--danger) 9%,transparent)}
+table tr.tf>td:first-child{box-shadow:inset 4px 0 0 var(--danger)}
+tr.tf .snb{color:var(--danger);font-weight:700}
+.stp.tf{display:inline-block;background:var(--danger);color:var(--danger-fg);border-radius:6px;padding:2px 8px;font-weight:700;line-height:1.3}
+table tr.drop>td{background:var(--surface-2);border-top:0}
+table tr.drop>td:first-child{box-shadow:inset 4px 0 0 var(--line);padding-left:18px}
+table tr.done.wu>td,table tr.done.tf>td,table tr.drop.done>td{background:var(--good-soft)}
+.dl{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fg);border:1px solid var(--muted);border-radius:6px;padding:2px 6px;line-height:1.3;white-space:nowrap}
+
 tr.smenu td:first-child{width:auto}
 .gbar{position:relative;height:14px;border-radius:7px;background:var(--surface-2);margin:14px 0 8px}
 .gfill{height:100%;border-radius:7px;background:var(--cur);transition:width .4s}
@@ -1143,7 +1156,7 @@ function exCardPlan(ex,i,n,inf){
    <button class="ib" data-act="rmex" aria-label="Remove exercise">${ICON.x}</button></div>
   ${isCardio(ex)?cardioBody(ex,i,null,false):`${angleRow(ex)}${bwRow(ex,false)}
   <table class="sets"><thead><tr><th title="Tap a set number for set types">Set ▾</th><th>${loadHead(ex)}</th><th>Reps</th><th></th></tr></thead><tbody>
-  ${(lbls=>ex.sets.map((s,j)=>`<tr data-set="${j}" class="${s.t==='w'?'wu':''}"><td>${setNum(s,lbls[j],i,j)}</td>
+  ${(lbls=>ex.sets.map((s,j)=>`<tr data-set="${j}" class="${s.t==='w'?'wu':s.t==='f'?'tf':''}"><td>${setNum(s,lbls[j],i,j)}</td>
    <td>${loadCell(ex,s,j,false)}</td>
    <td><input class="num" inputmode="numeric" data-f="reps" value="${esc(s.reps)}" placeholder="0" aria-label="Reps set ${j+1}"></td>
    <td><button class="ib" data-act="rmset" ${ex.sets.length===1?'disabled':''} aria-label="Remove set">${ICON.x}</button></td></tr>${S.setMenu===i+':'+j?setMenuRow(s,j):''}${dropRows(ex,s,j,i,null,false)}`).join(''))(setLabels(ex.sets))}
@@ -1222,7 +1235,7 @@ function exPoints(name,metric){const k=nkey(name), cut=Date.now()-RV_RANGE[S.rvR
   let v=0; if(metric==='top') v=Math.max(...D.map(st=>+st.kg||0)); else if(metric==='e1rm') v=Math.max(...D.map(st=>e1rm(st.kg,st.reps))); else if(metric==='vol') v=e.sets.reduce((a,st)=>a+setVol(e,st,x.bw),0); else v=D.reduce((a,st)=>a+(+st.reps||0)+(st.drops||[]).filter(d=>d.done).reduce((b,d)=>b+(+d.reps||0),0),0);
   if(v>0) out.push({t:x.finished,v});}); return out.slice(-16);}
 function rvSetRows(e){let n=0; return e.sets.map(st=>{const lab=st.t==='w'?'W':st.t==='f'?'F':String(++n);
- return `<tr class="${st.t==='w'?'rw':''}"><td class="rl ${st.t?'t'+st.t:''}">${lab}</td><td>${st.kg!==''&&st.kg!=null?wv(st.kg):'–'}</td><td>${st.reps||'–'}</td></tr>`+(st.drops||[]).map(d=>`<tr class="rd"><td class="rl td">D</td><td>${d.kg!==''&&d.kg!=null?wv(d.kg):'–'}</td><td>${d.reps||'–'}</td></tr>`).join('');}).join('');}
+ return `<tr class="${st.t==='w'?'wu':st.t==='f'?'tf':''}"><td class="rl"><span class="stp ${st.t?'t'+st.t:''}">${lab}</span></td><td>${st.kg!==''&&st.kg!=null?wv(st.kg):'–'}</td><td>${st.reps||'–'}</td></tr>`+(st.drops||[]).map(d=>`<tr class="drop"><td class="rl"><span class="dl">${d.rp?'RP':'↓ Drop'}</span></td><td>${d.kg!==''&&d.kg!=null?wv(d.kg):'–'}</td><td>${d.reps||'–'}</td></tr>`).join('');}).join('');}
 function vRoutine(){const w=store.items[S.rvId]; if(!w) return bar('Routine')+'<div class="card"><div class="meta">This routine has been deleted.</div></div>';
  const m=S.rvMetric||'vol', em=S.rvEx||'top', L=rvSessions(w);
  const pts=L.map(x=>({t:x.finished,v:m==='vol'?volume(x):m==='reps'?x.exercises.reduce((a,e)=>a+e.sets.filter(st=>st.done&&st.t!=='w').reduce((b,st)=>b+(+st.reps||0),0),0):Math.round((x.finished-x.started)/6e4)})).filter(p=>p.v>0);
@@ -1256,7 +1269,7 @@ function dropPh(e,x){let prev={kg:val(x,'kg'),band:val(x,'band')};
 function dropRows(e,x,j,i,cur,log){if(!x.drops||!x.drops.length) return ''; const P=dropPh(e,x);
  return x.drops.map((d,k)=>{const isN=log&&cur&&cur.ei===i&&cur.si===j&&cur.di===k, nm=d.rp?'rest-pause':'drop';
   const shown={kg:d.kg,band:d.band,phKg:d.kg!==''&&d.kg!=null?'':P[k].kg,phBand:d.band?'':P[k].band};
-  return `<tr class="drop${d.done?' done':''}${isN?' nx':''}" data-set="${j}" data-drop="${k}"><td><span class="dl" title="${d.rp?'Rest-pause: same weight after a short breather':'Drop: lighter weight, no rest'}">${d.rp?'RP':'↓'}</span></td>
+  return `<tr class="drop${d.done?' done':''}${isN?' nx':''}" data-set="${j}" data-drop="${k}"><td><span class="dl" title="${d.rp?'Rest-pause: same weight after a short breather':'Drop: lighter weight, no rest'}">${d.rp?'RP':'↓ Drop'}</span></td>
    <td>${loadCell(e,shown,j,true)}</td>
    <td><input class="num" inputmode="numeric" data-f="reps" value="${esc(d.reps)}" placeholder="${esc(phv(d.phReps)||'0')}" aria-label="Reps, ${nm} ${k+1}"></td>${log&&rpeOn()?rpeCell(d):''}
    <td><div class="tk"><button class="${log?'skb':'ib'}" data-act="rmdrop" aria-label="Remove ${nm}">${ICON.x}</button>${log?`<button class="tick" data-act="tickdrop" aria-label="Mark ${nm} done" aria-pressed="${!!d.done}">${ICON.check}</button>`:''}</div></td></tr>`;}).join('')+(x.skipped?'':`<tr class="dadd" data-set="${j}"><td></td><td colspan="${log&&rpeOn()?4:3}"><button class="lnk" data-act="adddrop">+ Another drop</button><button class="lnk" data-act="adddrop" data-rp="1">+ Rest-pause</button></td></tr>`);}
@@ -1307,7 +1320,7 @@ function vLog(){
    ${s.freestyle||!e.planned?`<button class="ib" data-act="rmex" aria-label="Remove exercise">${ICON.x}</button>`:''}</div>
    ${open&&isCardio(e)?cardioBody(e,i,cur,true):''}${open&&!isCardio(e)?`${sugBanner(e,i)}${angleRow(e)}${bwRow(e,true)}
    <table class="sets${rpeOn()?' rpe':''}"><thead><tr><th title="Tap a set number for set types">Set ▾</th><th>${loadHead(e)}</th><th>Reps</th>${rpeOn()?'<th>RPE</th>':''}<th>Done</th></tr></thead><tbody>
-   ${(lbls=>e.sets.map((x,j)=>`<tr data-set="${j}" class="${x.done?'done':''}${x.skipped?' skip':''}${x.t==='w'?' wu':''}${cur&&cur.ei===i&&cur.si===j&&cur.di<0?' nx':''}"><td>${setNum(x,lbls[j],i,j)}${effTag(e,x)}</td>
+   ${(lbls=>e.sets.map((x,j)=>`<tr data-set="${j}" class="${x.done?'done':''}${x.skipped?' skip':''}${x.t==='w'?' wu':x.t==='f'?' tf':''}${cur&&cur.ei===i&&cur.si===j&&cur.di<0?' nx':''}"><td>${setNum(x,lbls[j],i,j)}${effTag(e,x)}</td>
     <td>${loadCell(e,x,j,true)}</td>
     <td><input class="num" inputmode="numeric" data-f="reps" value="${esc(x.reps)}" placeholder="${esc(phv(x.phReps)||'0')}" aria-label="Reps set ${j+1}"></td>${rpeOn()?rpeCell(x):''}
     <td><div class="tk"><button class="skb" data-act="skipset" aria-label="${x.skipped?'Unskip':'Skip'} set ${j+1}" aria-pressed="${!!x.skipped}">${ICON.skip}</button><button class="tick" data-act="tick" aria-label="Mark set ${j+1} done" aria-pressed="${x.done}">${ICON.check}</button></div></td></tr>${S.setMenu===i+':'+j?setMenuRow(x,j):''}${dropRows(e,x,j,i,cur,true)}`).join(''))(setLabels(e.sets))}
@@ -1353,7 +1366,7 @@ function vHistDetail(){
  ${x.hy?`<div class="meta" style="color:var(--muted);margin-bottom:6px">${esc(hyLabel(x.hy))} · ${esc(hyDesc(x.hy))}</div>`+hySummary(x.hy,x.id):''}
  ${x.pbs&&x.pbs.length?`<div class="card pbnew"><b>New personal best${x.pbs.length>1?'s':''}</b>${x.pbs.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`:''}
  ${x.exercises.filter(e=>e.sets.some(s=>s.done)).map(e=>isCardio(e)?histCardio(e):`<div class="ex" style="margin-top:12px"><div class="exh"><div class="nm"><b>${esc(dispName(e))}</b><small>${e.ssTag?`<span class="sst">${e.ssTag}</span>Superset · `:''}${esc(e.muscle)}</small></div></div>
-  <table class="sets"><thead><tr><th>${x.circ?'Rnd':'Set'}</th><th>Load</th><th>Reps</th><th></th></tr></thead><tbody>${(D=>{const lb=setLabels(D); return D.map((s,j)=>`<tr class="${s.t==='w'?'wu':''}"><td>${x.circ?j+1:lb[j]}${s.t==='f'?'<sup class="fx">F</sup>':''}</td><td style="font-family:var(--mono)">${histLoad(e,s)}</td><td style="font-family:var(--mono)">${esc(s.reps)}${s.rpe?`<span class="rpet">@${esc(s.rpe)}</span>`:''}</td><td class="prev">${isBW(e)&&x.bw?'≈'+wf(eff(e,s,x.bw)):''}</td></tr>${(s.drops||[]).map(d=>`<tr class="drop"><td><span class="dl">${d.rp?'RP':'↓'}</span></td><td style="font-family:var(--mono)">${histLoad(e,d)}</td><td style="font-family:var(--mono)">${esc(d.reps)}</td><td class="prev">${isBW(e)&&x.bw?'≈'+wf(eff(e,d,x.bw)):''}</td></tr>`).join('')}`).join('');})(e.sets.filter(s=>s.done))}</tbody></table></div>`).join('')}
+  <table class="sets"><thead><tr><th>${x.circ?'Rnd':'Set'}</th><th>Load</th><th>Reps</th><th></th></tr></thead><tbody>${(D=>{const lb=setLabels(D); return D.map((s,j)=>`<tr class="${s.t==='w'?'wu':s.t==='f'?'tf':''}"><td>${x.circ?j+1:lb[j]}${s.t==='f'?'<sup class="fx">F</sup>':''}</td><td style="font-family:var(--mono)">${histLoad(e,s)}</td><td style="font-family:var(--mono)">${esc(s.reps)}${s.rpe?`<span class="rpet">@${esc(s.rpe)}</span>`:''}</td><td class="prev">${isBW(e)&&x.bw?'≈'+wf(eff(e,s,x.bw)):''}</td></tr>${(s.drops||[]).map(d=>`<tr class="drop"><td><span class="dl">${d.rp?'RP':'↓ Drop'}</span></td><td style="font-family:var(--mono)">${histLoad(e,d)}</td><td style="font-family:var(--mono)">${esc(d.reps)}</td><td class="prev">${isBW(e)&&x.bw?'≈'+wf(eff(e,d,x.bw)):''}</td></tr>`).join('')}`).join('');})(e.sets.filter(s=>s.done))}</tbody></table></div>`).join('')}
  <div style="margin-top:18px">${conf?`<div class="confirm">Delete this session for good? <button class="lnk dng" data-act="delhist">Delete</button><button class="lnk" style="color:var(--muted)" data-act="cancel">Keep</button></div>`:`<button class="lnk dng" data-act="askdelhist">Delete session</button>`}</div>`;
 }
 
@@ -2791,7 +2804,7 @@ store.init().then(async()=>{await coachSeed(); render();});
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.26.211239';
+ var APP_VERSION='2026.12.26.211641';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
