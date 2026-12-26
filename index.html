@@ -176,6 +176,7 @@ details.exprev li small{font-family:var(--mono);color:var(--muted);font-size:12p
 .rvt{width:100%;border-collapse:collapse;margin:6px 0 12px;font-family:var(--mono)}.rvt th{font-family:var(--body);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:500;padding:4px 6px}
 .rvt td{padding:8px 6px;border-top:1px solid var(--line);font-size:16px}.rvt .rl{width:56px;font-weight:700}
 .rvexb{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}.rvexb:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}.rvchev::after{content:'▾';color:var(--gold);font-size:18px}.rvex.open .rvchev::after{content:'▴'}.rvmore{margin-top:2px}.rvh .rvseg{margin:0}
+.rvbwn{margin:-4px 0 10px;color:var(--gold)}
 .rvhow{font-family:var(--body);font-style:normal;font-size:12px;color:var(--muted);margin-left:6px}
 .rvt td.rph{color:var(--muted);font-style:italic}
 .rvh>span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
@@ -1237,14 +1238,14 @@ function barChart(P,fmt,empty){if(!P.length) return `<div class="bcempty">${empt
 const RV_RANGE={'3m':91,'1y':365,'all':1e6};
 function rvSessions(w){const k=nkey(w.name), cut=Date.now()-RV_RANGE[S.rvRange||'3m']*864e5; return store.list('session').filter(x=>x.finished&&x.finished>=cut&&(x.templateId===w.id||nkey(x.name)===k)).sort((a,b)=>a.finished-b.finished);}
 /* Bodyweight for a session: what was logged that day, else the nearest logged bodyweight */
-function sessBw(x){if(+x.bw) return +x.bw; const L=store.list('session').filter(y=>+y.bw); if(!L.length) return 0; return +L.sort((a,b)=>Math.abs(a.finished-x.finished)-Math.abs(b.finished-x.finished))[0].bw;}
+function sessBw(x){if(+x.bw) return +x.bw; const L=store.list('session').filter(y=>+y.bw); if(!L.length) return knownBw(); return +L.sort((a,b)=>Math.abs(a.finished-x.finished)-Math.abs(b.finished-x.finished))[0].bw;}
 function exPoints(name,metric){const k=nkey(name), cut=Date.now()-RV_RANGE[S.rvRange||'3m']*864e5, out=[];
  store.list('session').filter(x=>x.finished&&x.finished>=cut).sort((a,b)=>a.finished-b.finished).forEach(x=>{const e=x.exercises.find(e=>nkey(e.name)===k); if(!e) return; const D=e.sets.filter(st=>st.done&&st.t!=='w'); if(!D.length) return;
   const bw=isBW(e)?sessBw(x):0, ld=st=>{if(!isBW(e)) return eff(e,st,0); const m=st.mode||e.bwMode||'add'; const add=m==='add'?(+val(st,'kg')||0):0, ast=m==='band'?((bandOf(val(st,'band'))||{}).a||0):0; return bw?Math.max(0,Math.round((bw+add-ast)*10)/10):0;};
   let v=0; if(metric==='top') v=Math.max(...D.map(ld)); else if(metric==='e1rm') v=Math.max(...D.map(st=>e1rm(ld(st),st.reps))); else if(metric==='vol') v=e.sets.reduce((a,st)=>a+setVol(e,st,bw),0); else v=D.reduce((a,st)=>a+(+st.reps||0)+(st.drops||[]).filter(d=>d.done).reduce((b,d)=>b+(+d.reps||0),0),0);
   if(v>0) out.push({t:x.finished,v});}); return out.slice(-16);}
 function rvLoad(e,st){if(!isBW(e)) return st.kg!==''&&st.kg!=null?wv(st.kg):'–';
- const band=(st.mode||e.bwMode)==='band', b=band?bandOf(st.band):null, add=band?0:(+st.kg||0), ast=b?b.a:0, how=band?(b?b.n+' band':'Band'):(add>0?'BW +'+wv(add):add<0?'BW '+wv(add):'BW'), bw=latestBw();
+ const band=(st.mode||e.bwMode)==='band', b=band?bandOf(st.band):null, add=band?0:(+st.kg||0), ast=b?b.a:0, how=band?(b?b.n+' band':'Band'):(add>0?'BW +'+wv(add):add<0?'BW '+wv(add):'BW'), bw=knownBw();
  if(!bw) return how; const v=Math.max(0,Math.round((bw+add-ast)*10)/10); return `${wv(v)} <small class="rvhow">${how}</small>`;}
 function rvSetRows(e){let n=0; const last=lastFor(e.name,e.angle)||[]; return e.sets.map((st,j)=>{const lab=st.t==='w'?'W':st.t==='f'?'F':String(++n); const ls=last[j]||{}, blankKg=st.kg===''||st.kg==null, blankR=!st.reps; if(blankKg&&ls.kg!==''&&ls.kg!=null) st={...st,kg:ls.kg,_ph:1}; if(blankR&&ls.reps) st={...st,reps:ls.reps,_phr:1};
  return `<tr class="${st.t==='w'?'wu':st.t==='f'?'tf':''}"><td class="rl"><span class="stp ${st.t?'t'+st.t:''}">${lab}</span></td><td class="${st._ph?'rph':''}">${rvLoad(e,st)}</td><td class="${st._phr?'rph':''}">${st.reps||'–'}</td></tr>`+(st.drops||[]).map(d=>`<tr class="drop"><td class="rl"><span class="dl">${d.rp?'RP':'↓ Drop'}</span></td><td>${rvLoad(e,d)}</td><td>${d.reps||'–'}</td></tr>`).join('');}).join('');}
@@ -1263,11 +1264,12 @@ function vRoutine(){const w=store.items[S.rvId]; if(!w) return bar('Routine')+'<
   <div class="sec"><h3>Exercises</h3><span data-id="${w.id}"><button class="lnk" data-act="edit">Edit routine</button></span></div>
   ${w.exercises.map((e,i)=>{const open=S.rvOpen&&S.rvOpen.has(i), em=(S.rvExM&&S.rvExM[i])||'top', bwx=isBW(e);
    const efm=em==='vol'?(v=>fmtVol(v,true)):em==='reps'?(v=>String(v)):(v=>wv(v)+'');
-   let chart=''; if(open){const noBw=bwx&&!latestBw()&&em!=='reps'; const P=exPoints(e.name,em);
+   let chart=''; if(open){const noBw=bwx&&!knownBw()&&em!=='reps'; const P=exPoints(e.name,em);
     chart=`<div class="rvh">${chips('rvexm',em,[['top','Heaviest'],['e1rm','Best 1RM'],['vol','Volume'],['reps','Reps']]).replace(/data-act="rvexm"/g,'data-act="rvexm" data-i="'+i+'"')}
      <span style="margin-top:12px">${em==='top'?(bwx?'Heaviest load: bodyweight ± added or band ('+WU()+')':'Heaviest weight ('+WU()+')'):em==='e1rm'?'Best estimated 1 rep max ('+WU()+')':em==='vol'?'Volume':'Total reps'}</span>${barChart(P,efm,noBw?'Log your bodyweight in a workout to see this. Reps still show under Reps.':'No history for this exercise yet.')}</div>`;}
    return `<div class="card rvex${open?' open':''}"><h4><button class="rvexb" data-act="rvexopen" data-i="${i}" aria-expanded="${!!open}">${esc(dispName(e))}<span class="rvchev" aria-hidden="true"></span></button></h4>
    <table class="rvt"><thead><tr><th>Set</th><th>${isBW(e)?'Load':WU()}</th><th>Reps</th></tr></thead><tbody>${rvSetRows(e)}</tbody></table>
+   ${bwx&&!knownBw()?`<div class="meta rvbwn">Add your bodyweight to see the load: enter it at the top of a workout, or in Lift Levels.</div>`:''}
    ${open?chart:`<button class="lnk rvmore" data-act="rvexopen" data-i="${i}">Show history</button>`}</div>`;}).join('')}`;}
 
 /* ---------- Set types: warm-up, to failure, drop sets and rest-pause ---------- */
@@ -2073,6 +2075,8 @@ const STD_LIFTS=STD_GROUPS.flatMap(g=>g[1]);
 const LVLS=['Beginner','Novice','Intermediate','Advanced','Elite'], LVLS_S=['Beginner','Novice','Inter.','Advanced','Elite'];
 const balCfg=()=>{const b=cfg().bal||{}, o={sex:'m',...b,v:2}; if(b.v!==2||!Array.isArray(b.lifts)) o.lifts=STD_LIFTS.slice(); return o;};
 function latestBw(){const s=store.list('session').filter(x=>+x.bw).sort((a,b)=>b.finished-a.finished)[0]; return s?+s.bw:0;}
+/* Best known bodyweight: latest logged in a workout, else the one set in Lift Levels */
+function knownBw(){return latestBw()||+(balCfg().bw)||0;}
 const balBw=()=>+balCfg().bw||latestBw();
 function interpStd(T,lo,bw,dp){const x=Math.max(0,Math.min(T.length-1,(bw-lo)/10)), i=Math.min(T.length-2,Math.floor(x)), f=x-i, q=10**(dp||0); return T[i].map((v,k)=>Math.round((v+(T[i+1][k]-v)*f)*q)/q);}
 function stdAt(lift,sex,bw){if(!bw) return null; if(BW_STD[lift]){const P=BW_STD[lift][sex]; return P?interpStd(P.reps,P.lo,bw,1):null;} const T=STDS[sex]&&STDS[sex].t[lift]; return T?interpStd(T,STDS[sex].lo,bw):null;}
@@ -2425,7 +2429,7 @@ function phFromLast(e){const p=lastFor(e.name);
  if(p&&p[0]&&p[0].mode) e.bwMode=p[0].mode;}
 function startFrom(w,ft){
  if(w&&w.circuit){w=clone(w); w.exercises.forEach(e=>{const t=e.sets[0]||blankSet(e); e.sets=Array.from({length:w.circuit.rounds},()=>clone(t));});}
- S.session={id:uid('s_'),kind:'session',type:w?w.type:(ft||'mixed'),templateId:w?w.id:null,...(w&&w.program?{program:w.program}:{}),name:w?w.name:(ft==='weights'?'Lift Freestyle':ft==='cardio'?'Move Freestyle':'Hybrid Freestyle'),freestyle:!w,started:Date.now(),bw:'',phBw:(store.list('session').filter(x=>x.bw).sort((a,b)=>b.finished-a.finished)[0]||{}).bw||'',
+ S.session={id:uid('s_'),kind:'session',type:w?w.type:(ft||'mixed'),templateId:w?w.id:null,...(w&&w.program?{program:w.program}:{}),name:w?w.name:(ft==='weights'?'Lift Freestyle':ft==='cardio'?'Move Freestyle':'Hybrid Freestyle'),freestyle:!w,started:Date.now(),bw:'',phBw:(store.list('session').filter(x=>x.bw).sort((a,b)=>b.finished-a.finished)[0]||{}).bw||balCfg().bw||'',
   exercises:w?planToSession(w):[]};
  if(w&&w.circuit) S.session.circuit={...clone(w.circuit),phase:'ready',round:0,st:0};
  if(w&&w.hyrox) S.session.hy={cfg:clone(w.hyrox),laps:hyLaps(w.hyrox),i:0,phase:'ready'};
@@ -2825,7 +2829,7 @@ store.init().then(async()=>{await coachSeed(); render();});
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.26.221313';
+ var APP_VERSION='2026.12.26.221818';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
