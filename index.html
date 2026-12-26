@@ -1233,12 +1233,16 @@ function barChart(P,fmt,empty){if(!P.length) return `<div class="bcempty">${empt
  return `<div class="bch" role="img" aria-label="${esc(P.map(p=>fmtDate(p.t)+': '+fmt(p.v)).join('; '))}">${P.map(p=>`<div class="bcol"><span class="bv">${fmt(p.v)}</span><i style="height:${Math.max(3,Math.round(p.v/mx*100))}%"></i><small>${new Date(p.t).toLocaleDateString('en-NZ',{day:'numeric',month:'short'})}</small></div>`).join('')}</div>`;}
 const RV_RANGE={'3m':91,'1y':365,'all':1e6};
 function rvSessions(w){const k=nkey(w.name), cut=Date.now()-RV_RANGE[S.rvRange||'3m']*864e5; return store.list('session').filter(x=>x.finished&&x.finished>=cut&&(x.templateId===w.id||nkey(x.name)===k)).sort((a,b)=>a.finished-b.finished);}
+/* Bodyweight for a session: what was logged that day, else the nearest logged bodyweight */
+function sessBw(x){if(+x.bw) return +x.bw; const L=store.list('session').filter(y=>+y.bw); if(!L.length) return 0; return +L.sort((a,b)=>Math.abs(a.finished-x.finished)-Math.abs(b.finished-x.finished))[0].bw;}
 function exPoints(name,metric){const k=nkey(name), cut=Date.now()-RV_RANGE[S.rvRange||'3m']*864e5, out=[];
  store.list('session').filter(x=>x.finished&&x.finished>=cut).sort((a,b)=>a.finished-b.finished).forEach(x=>{const e=x.exercises.find(e=>nkey(e.name)===k); if(!e) return; const D=e.sets.filter(st=>st.done&&st.t!=='w'); if(!D.length) return;
-  let v=0; if(metric==='top') v=Math.max(...D.map(st=>+st.kg||0)); else if(metric==='e1rm') v=Math.max(...D.map(st=>e1rm(st.kg,st.reps))); else if(metric==='vol') v=e.sets.reduce((a,st)=>a+setVol(e,st,x.bw),0); else v=D.reduce((a,st)=>a+(+st.reps||0)+(st.drops||[]).filter(d=>d.done).reduce((b,d)=>b+(+d.reps||0),0),0);
+  const bw=isBW(e)?sessBw(x):0, ld=st=>{if(!isBW(e)) return eff(e,st,0); const m=st.mode||e.bwMode||'add'; const add=m==='add'?(+val(st,'kg')||0):0, ast=m==='band'?((bandOf(val(st,'band'))||{}).a||0):0; return bw?Math.max(0,Math.round((bw+add-ast)*10)/10):0;};
+  let v=0; if(metric==='top') v=Math.max(...D.map(ld)); else if(metric==='e1rm') v=Math.max(...D.map(st=>e1rm(ld(st),st.reps))); else if(metric==='vol') v=e.sets.reduce((a,st)=>a+setVol(e,st,bw),0); else v=D.reduce((a,st)=>a+(+st.reps||0)+(st.drops||[]).filter(d=>d.done).reduce((b,d)=>b+(+d.reps||0),0),0);
   if(v>0) out.push({t:x.finished,v});}); return out.slice(-16);}
+function rvLoad(e,st){if(!isBW(e)) return st.kg!==''&&st.kg!=null?wv(st.kg):'–'; if((st.mode||e.bwMode)==='band'){const b=bandOf(st.band); return b?b.n+' band':'Band';} return +st.kg?'BW +'+wv(st.kg):+st.kg<0?'BW '+wv(st.kg):'BW';}
 function rvSetRows(e){let n=0; return e.sets.map(st=>{const lab=st.t==='w'?'W':st.t==='f'?'F':String(++n);
- return `<tr class="${st.t==='w'?'wu':st.t==='f'?'tf':''}"><td class="rl"><span class="stp ${st.t?'t'+st.t:''}">${lab}</span></td><td>${st.kg!==''&&st.kg!=null?wv(st.kg):'–'}</td><td>${st.reps||'–'}</td></tr>`+(st.drops||[]).map(d=>`<tr class="drop"><td class="rl"><span class="dl">${d.rp?'RP':'↓ Drop'}</span></td><td>${d.kg!==''&&d.kg!=null?wv(d.kg):'–'}</td><td>${d.reps||'–'}</td></tr>`).join('');}).join('');}
+ return `<tr class="${st.t==='w'?'wu':st.t==='f'?'tf':''}"><td class="rl"><span class="stp ${st.t?'t'+st.t:''}">${lab}</span></td><td>${rvLoad(e,st)}</td><td>${st.reps||'–'}</td></tr>`+(st.drops||[]).map(d=>`<tr class="drop"><td class="rl"><span class="dl">${d.rp?'RP':'↓ Drop'}</span></td><td>${rvLoad(e,d)}</td><td>${d.reps||'–'}</td></tr>`).join('');}).join('');}
 function vRoutine(){const w=store.items[S.rvId]; if(!w) return bar('Routine')+'<div class="card"><div class="meta">This routine has been deleted.</div></div>';
  const m=S.rvMetric||'vol', em=S.rvEx||'top', L=rvSessions(w);
  const pts=L.map(x=>({t:x.finished,v:m==='vol'?volume(x):m==='reps'?x.exercises.reduce((a,e)=>a+e.sets.filter(st=>st.done&&st.t!=='w').reduce((b,st)=>b+(+st.reps||0),0),0):Math.round((x.finished-x.started)/6e4)})).filter(p=>p.v>0);
@@ -1253,9 +1257,9 @@ function vRoutine(){const w=store.items[S.rvId]; if(!w) return bar('Routine')+'<
   ${chips('rvmetric',m,[['vol','Volume'],['reps','Reps'],['dur','Duration']])}</div>
   <div class="sec"><h3>Exercises</h3><span data-id="${w.id}"><button class="lnk" data-act="edit">Edit routine</button></span></div>
   ${chips('rvex',em,[['top','Heaviest'],['e1rm','Best 1RM'],['vol','Volume'],['reps','Reps']])}
-  ${w.exercises.map(e=>{const P=exPoints(e.name,em); return `<div class="card rvex"><h4>${esc(dispName(e))}</h4>
-   <table class="rvt"><thead><tr><th>Set</th><th>${WU()}</th><th>Reps</th></tr></thead><tbody>${rvSetRows(e)}</tbody></table>
-   <div class="rvh"><span>${em==='top'?'Heaviest weight ('+WU()+')':em==='e1rm'?'Best estimated 1 rep max ('+WU()+')':em==='vol'?'Volume':'Total reps'}</span>${barChart(P,efm,'No history for this exercise yet.')}</div></div>`;}).join('')}`;}
+  ${w.exercises.map(e=>{const bwx=isBW(e), noBw=bwx&&!latestBw()&&(em==='top'||em==='e1rm'||em==='vol'); const P=exPoints(e.name,em); return `<div class="card rvex"><h4>${esc(dispName(e))}</h4>
+   <table class="rvt"><thead><tr><th>Set</th><th>${isBW(e)?'Load':WU()}</th><th>Reps</th></tr></thead><tbody>${rvSetRows(e)}</tbody></table>
+   <div class="rvh"><span>${em==='top'?(bwx?'Heaviest load: bodyweight ± added or band ('+WU()+')':'Heaviest weight ('+WU()+')'):em==='e1rm'?'Best estimated 1 rep max ('+WU()+')':em==='vol'?'Volume':'Total reps'}</span>${barChart(P,efm,noBw?'Log your bodyweight in a workout to see this. Reps still show under Reps.':'No history for this exercise yet.')}</div></div>`;}).join('')}`;}
 
 /* ---------- Set types: warm-up, to failure, drop sets and rest-pause ---------- */
 function setLabels(sets){let n=0; return sets.map(x=>x&&x.t==='w'?'W':String(++n));}
@@ -2810,7 +2814,7 @@ store.init().then(async()=>{await coachSeed(); render();});
 <script>
 /* LMF web app: keeps itself up to date. Data lives in this browser (localStorage) and is never touched by an update. */
 (function(){
- var APP_VERSION='2026.12.26.212052';
+ var APP_VERSION='2026.12.26.215932';
  window.BANKED_VERSION=APP_VERSION;
  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();});}}catch(e){}
  if(!('serviceWorker' in navigator)||location.protocol==='file:') return;
